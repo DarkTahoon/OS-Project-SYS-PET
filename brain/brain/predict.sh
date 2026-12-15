@@ -43,8 +43,8 @@ jq -e '
 # Normalize valid records to timestamp epoch plus numeric metric columns.
 normalized="$(jq -r --argjson now "$(date -u +%s)" --argjson window "$((WINDOW_MINUTES*60))" '
   def epoch: try ((.timestamp | fromdateiso8601)) catch 0;
-  # Accept numeric v1 emitted by the current SENSES branch and the agreed
-  # string version. BRAIN output remains on the shared "1.0" convention.
+  # Accept legacy numeric v1 as well as the agreed shared string version.
+  # BRAIN output remains on the shared "1.0" convention.
   select((.schema_version == "1.0" or .schema_version == 1) and .type == "metrics" and (.metrics|type=="object"))
   | select((epoch) >= ($now - $window) and (epoch) <= $now)
   | [(epoch), (.metrics.cpu.usage_percent // ""),

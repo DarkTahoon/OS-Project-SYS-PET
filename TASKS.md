@@ -16,26 +16,28 @@
 - Added validation for configured threshold ranges and an isolated invalid-config smoke check.
 - Inspected GitHub branches through the repository API: `brain` (`1bfa758`), `face` (`6ad5c2d`), `senses` (`3afbb24`), and `main` (`3e556c1`). The `senses` branch also contains Guard Dog and voice foundations; no separate `guard-dog` branch exists.
 - Confirmed there are no pull requests yet; teammate branches have not been merged into `main`.
-- Reviewed pushed `face` and `senses` branches via GitHub API. BRAIN now tolerates the SENSES integer metric schema version while emitting the agreed string version; prediction output adds `related_metrics` and FACE-compatible `normal`/`warning` statuses.
+- Reviewed pushed `face` and latest `senses` branches via GitHub API. Ziad's latest commit aligns SENSES and shared schemas to string version `"1.0"`; BRAIN retains legacy integer-input tolerance, emits `"1.0"`, and matches the shared prediction fields/statuses.
+- Removed BRAIN's duplicate local prediction schema; BRAIN now references the shared schema owned in `shared/schemas/`.
 - Added a non-root Brain Docker image with jq and the agreed shared data/config paths.
+- Developer reran the updated WSL suite after contract changes: insufficient-history, clear, CPU, memory, disk, temperature, and invalid-config cases all passed.
+- Commit `a642cb8` was pushed to `origin/brain` and verified through the GitHub API.
 
 ## Remaining
 
 - Calibrate thresholds from member stress diaries.
 - Coordinate API and Docker integration with component owners.
-- Coordinate a shared Compose update with Omar to build `brain/Dockerfile`; review schema-version and prediction-status differences with Ziad and Omar before merging branches.
-- Re-run WSL Brain smoke suite after integration-compatibility changes.
+- Coordinate a shared Compose update with Omar to build `brain/Dockerfile` and mount shared config/models.
 - Implement and connect SENSES, GUARD DOG, and FACE in their owner branches.
 - Finish required evidence pack, report, and end-to-end verification.
 
 ## Known issues
 
 - `bash -n brain/brain/predict.sh` passed in WSL (reported by the developer on 2026-12-15).
-- Local validation: prediction schema and thresholds JSON parse successfully; WSL shell suite is pending after the latest branch-compatibility changes.
+- Local validation: prediction schema and thresholds JSON parse; updated WSL smoke suite passes (developer-reported).
 - Validate predictor behavior with real stress diary measurements; current tests use synthetic data.
 - Values in threshold config are placeholders, not measured recommendations.
 - FACE's current Compose service uses bare `debian:bookworm-slim` and mounts Brain scripts without installing `jq`; it must be changed to build `brain/Dockerfile` before Compose integration can run.
-- SENSES schema currently declares numeric `schema_version: 1`; agreed convention and FACE schemas use string `"1.0"`. BRAIN accepts both on input temporarily and emits `"1.0"`.
+- Ziad's newest SENSES commit resolved the numeric/string schema-version mismatch.
 
 ## Next step
 

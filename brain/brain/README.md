@@ -30,7 +30,7 @@ history. Prediction statuses are `normal` and `warning`. A normal result marks
 forecast. Warning predictions include the projected value, latest observed
 value, threshold, and explanation.
 Predictions are append-only JSON Lines records conforming to schema version 1.0.
-The Brain record contract is documented in `prediction.schema.json`.
+The prediction record contract is shared at `shared/schemas/prediction.schema.json`.
 
 ## Docker integration
 
@@ -41,8 +41,8 @@ the FACE branch currently uses a bare Debian image and needs coordination with
 Omar before integration. The image includes Bash, awk, coreutils, and jq.
 
 For transition compatibility, the reader accepts metric `schema_version` as
-either integer `1` (current SENSES branch) or string `"1.0"` (shared convention).
-Brain output always uses the agreed string `"1.0"`. Unless
+either legacy integer `1` or the agreed string `"1.0"`. Brain output always
+uses the agreed string `"1.0"`. Unless
 `SYSPET_HOST_NAME` is explicitly set, predictions reuse the host from recent
 metric records so it matches the collector's host identity.
 The Brain record contract is documented in `prediction.schema.json`.
