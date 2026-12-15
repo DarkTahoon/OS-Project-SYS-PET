@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "cpu_tired_percent": 70,
+  "memory_warning_percent": 85,
+  "disk_free_warning_percent": 15,
+  "temperature_fever_celsius": 80
+}
