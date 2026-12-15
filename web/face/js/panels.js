@@ -194,8 +194,8 @@ export class PanelsView {
     return `
       <h2><span>CPU &amp; Load Average</span><span class="subtitle">Tired threshold: ${t.cpuTiredPercent}% / Load ${t.loadOneTired}</span></h2>
       <div class="metrics-grid">
-        <div class="metric-tile"><div class="metric-label">CPU Usage</div><div class="metric-value">${escapeHtml(cpu)}%</div>${this.#progressBar(cpu, t.cpuTiredPercent)}</div>
-        <div class="metric-tile"><div class="metric-label">Load (1m)</div><div class="metric-value">${escapeHtml(m.load?.one ?? "--")}</div><div class="metric-sub">5m: ${escapeHtml(m.load?.five ?? "--")} &middot; 15m: ${escapeHtml(m.load?.fifteen ?? "--")}</div></div>
+        <div class="metric-tile" data-metric="cpu"><div class="metric-label">CPU Usage</div><div class="metric-value">${escapeHtml(cpu)}%</div>${this.#progressBar(cpu, t.cpuTiredPercent)}</div>
+        <div class="metric-tile" data-metric="cpu"><div class="metric-label">Load (1m)</div><div class="metric-value">${escapeHtml(m.load?.one ?? "--")}</div><div class="metric-sub">5m: ${escapeHtml(m.load?.five ?? "--")} &middot; 15m: ${escapeHtml(m.load?.fifteen ?? "--")}</div></div>
       </div>
       <h3 style="margin-top:14px;">Recent CPU Samples</h3>
       <table class="history-table">
@@ -213,8 +213,8 @@ export class PanelsView {
     return `
       <h2><span>Memory (RAM)</span><span class="subtitle">VM Fever fallback: ${t.vmMemoryFeverPercent}%</span></h2>
       <div class="metrics-grid">
-        <div class="metric-tile"><div class="metric-label">RAM Usage</div><div class="metric-value">${escapeHtml(pct)}%</div>${this.#progressBar(pct, t.vmMemoryFeverPercent)}</div>
-        <div class="metric-tile"><div class="metric-label">Used / Total</div><div class="metric-value">${formatBytes(mem.used_bytes)}</div><div class="metric-sub">Available: ${formatBytes(mem.available_bytes)} of ${formatBytes(mem.total_bytes)}</div></div>
+        <div class="metric-tile" data-metric="ram"><div class="metric-label">RAM Usage</div><div class="metric-value">${escapeHtml(pct)}%</div>${this.#progressBar(pct, t.vmMemoryFeverPercent)}</div>
+        <div class="metric-tile" data-metric="ram"><div class="metric-label">Used / Total</div><div class="metric-value">${formatBytes(mem.used_bytes)}</div><div class="metric-sub">Available: ${formatBytes(mem.available_bytes)} of ${formatBytes(mem.total_bytes)}</div></div>
       </div>
       <h3 style="margin-top:14px;">Recent Memory Samples</h3>
       <table class="history-table">
@@ -231,7 +231,7 @@ export class PanelsView {
       <h2><span>Storage &amp; Mounts</span><span class="subtitle">Hungry threshold: ${t.diskHungryPercent}%</span></h2>
       <div class="metrics-grid">
         ${disks.length === 0 ? `<div class="subtitle">No disk measurements.</div>` : disks.map((d) => `
-          <div class="metric-tile">
+          <div class="metric-tile" data-metric="disk">
             <div class="metric-label">Mount ${escapeHtml(d.mount)}</div>
             <div class="metric-value">${escapeHtml(d.usage_percent)}%</div>
             <div class="metric-sub">Free ${formatBytes(d.free_bytes)} / ${formatBytes(d.total_bytes)}</div>
@@ -247,7 +247,7 @@ export class PanelsView {
       <h2><span>Network Interfaces</span><span class="subtitle">Live RX / TX counters</span></h2>
       <div class="metrics-grid">
         ${nets.length === 0 ? `<div class="subtitle">No network interfaces reported.</div>` : nets.map((n) => `
-          <div class="metric-tile">
+          <div class="metric-tile" data-metric="network">
             <div class="metric-label">${escapeHtml(n.interface)}</div>
             <div class="metric-value">${formatBytes(n.rx_bytes)}</div>
             <div class="metric-sub">RX total &middot; TX ${formatBytes(n.tx_bytes)}</div>
@@ -263,7 +263,7 @@ export class PanelsView {
     return `
       <h2><span>Temperature</span><span class="subtitle">Feverish threshold: ${t.tempFeverCelsius}°C</span></h2>
       <div class="metrics-grid">
-        <div class="metric-tile">
+        <div class="metric-tile" data-metric="temperature">
           <div class="metric-label">CPU Sensor</div>
           <div class="metric-value">${temp !== null && temp !== undefined ? `${escapeHtml(temp)} °C` : "N/A (VM)"}</div>
           <div class="metric-sub">${temp !== null && temp !== undefined ? `Healthy below ${t.tempFeverCelsius}°C` : `VM fallback active: RAM >= ${t.vmMemoryFeverPercent}%`}</div>
