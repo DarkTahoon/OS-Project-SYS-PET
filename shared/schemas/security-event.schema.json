@@ -1,16 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "SysPet Security Event Record",
+  "$id": "https://syspet.local/schemas/security-event.schema.json",
+  "title": "SysPet security event record",
   "type": "object",
   "required": ["schema_version", "timestamp", "host", "type", "event_id", "source", "severity", "message"],
   "properties": {
     "schema_version": { "type": "string", "const": "1.0" },
     "timestamp": { "type": "string", "format": "date-time" },
-    "host": { "type": "string" },
-    "type": { "type": "string", "const": "security_event" },
-    "event_id": { "type": "string" },
-    "source": { "type": "string" },
-    "severity": { "type": "string", "enum": ["info", "warning", "critical", "resolved"] },
-    "message": { "type": "string" }
-  }
+    "host": { "type": "string", "minLength": 1 },
+    "type": { "const": "security_event" },
+    "event_id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+    "message": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": true
 }

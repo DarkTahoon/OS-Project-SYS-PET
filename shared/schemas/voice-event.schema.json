@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syspet.local/schemas/voice-event.schema.json",
+  "title": "SysPet voice WebSocket event",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["type", "timestamp", "status"],
+      "properties": {
+        "type": { "const": "voice.status" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["disabled", "listening", "recognizing", "ready"] }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["type", "timestamp", "message"],
+      "properties": {
+        "type": { "const": "voice.error" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "message": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["type", "timestamp", "command", "command_text", "response_text"],
+      "properties": {
+        "type": { "const": "voice.command_recognized" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "command": { "type": "string", "enum": ["status", "security", "predictions", "cpu", "memory", "temperature", "disk", "network"] },
+        "command_text": { "type": "string" },
+        "response_text": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["type", "timestamp", "command_text", "response_text"],
+      "properties": {
+        "type": { "const": "voice.command_unrecognized" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "command_text": { "type": "string" },
+        "response_text": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["type", "timestamp", "response_text"],
+      "properties": {
+        "type": { "const": "voice.response" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "response_text": { "type": "string", "minLength": 1 },
+        "audio_format": { "const": "audio/wav" },
+        "audio_base64": { "type": "string", "contentEncoding": "base64" }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["type", "timestamp", "wake_word"],
+      "properties": {
+        "type": { "const": "voice.wake_detected" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "wake_word": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    }
+  ]
+}

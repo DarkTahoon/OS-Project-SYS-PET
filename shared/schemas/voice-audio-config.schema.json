@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syspet.local/schemas/voice-audio-config.schema.json",
+  "title": "SysPet voice WebSocket audio configuration",
+  "type": "object",
+  "required": ["type", "sample_rate_hz", "channels", "encoding"],
+  "properties": {
+    "type": { "const": "audio.config" },
+    "sample_rate_hz": { "const": 16000 },
+    "channels": { "const": 1 },
+    "encoding": { "const": "pcm_s16le" }
+  },
+  "additionalProperties": false
+}
