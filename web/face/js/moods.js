@@ -7,6 +7,8 @@ export const MOODS = {
     key: "happy",
     label: "Happy",
     ascii: "(^_^)",
+    thoughtIcon: "✨",
+    thoughtText: "All calm!",
     message: "All systems calm inside the pyramid.",
     trigger: "All metrics normal"
   },
@@ -14,6 +16,8 @@ export const MOODS = {
     key: "tired",
     label: "Tired",
     ascii: "(-_-)z",
+    thoughtIcon: "🪫",
+    thoughtText: "Need a break...",
     message: "The pyramid stones feel heavy. CPU or load is high.",
     trigger: "High CPU / Load"
   },
@@ -21,6 +25,8 @@ export const MOODS = {
     key: "hungry",
     label: "Hungry",
     ascii: "(o_o)~",
+    thoughtIcon: "🍗",
+    thoughtText: "Feed me disk!",
     message: "Storage chambers are filling up. Feed me free disk space.",
     trigger: "Low Free Disk"
   },
@@ -28,6 +34,8 @@ export const MOODS = {
     key: "feverish",
     label: "Feverish",
     ascii: "(>_<)",
+    thoughtIcon: "🔥",
+    thoughtText: "Too hot in here!",
     message: "Desert heat! CPU temperature (or VM memory pressure) is high.",
     trigger: "High Temp / VM Pressure"
   },
@@ -35,6 +43,8 @@ export const MOODS = {
     key: "scared",
     label: "Scared",
     ascii: "(O_O)!",
+    thoughtIcon: "🚨",
+    thoughtText: "Who's there?!",
     message: "The Eye of Horus spotted suspicious activity!",
     trigger: "Guard Dog Alert"
   },
@@ -42,6 +52,8 @@ export const MOODS = {
     key: "worried",
     label: "Worried",
     ascii: "(._.)?",
+    thoughtIcon: "📉",
+    thoughtText: "Trouble in 30m?",
     message: "The Brain predicts a problem within the next 30 minutes.",
     trigger: "30m Brain Prediction"
   },
@@ -49,6 +61,8 @@ export const MOODS = {
     key: "sleeping",
     label: "Sleeping",
     ascii: "(u_u)",
+    thoughtIcon: "🌙",
+    thoughtText: "Zzz...",
     message: "The desert is quiet. Resting in low-activity mode.",
     trigger: "Sustained Inactivity"
   }

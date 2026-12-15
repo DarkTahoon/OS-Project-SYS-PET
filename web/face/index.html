@@ -29,12 +29,21 @@
           <span id="mood-trigger-badge" class="subtitle">Normal</span>
         </h2>
 
-        <!-- Preserved 3D Pyramid Stage -->
+        <!-- Preserved 3D Pyramid Stage with Thought Bubble Above -->
         <div id="pyramid-stage" class="pyramid-stage" data-mood="happy">
+          <div id="thought-bubble" class="thought-bubble" aria-live="polite">
+            <span id="thought-icon" class="thought-icon">&#10024;</span>
+            <span id="thought-text" class="thought-text">All calm!</span>
+          </div>
+          <div class="thought-trail" aria-hidden="true">
+            <span class="trail-dot d1"></span>
+            <span class="trail-dot d2"></span>
+          </div>
+
           <div id="left" class="nav">&larr; HOLD TO ROTATE</div>
           <div id="right" class="nav">HOLD TO ROTATE &rarr;</div>
 
-          <div class="pyramid">
+          <div id="pyramid-3d" class="pyramid">
             <div class="face front">
               <!-- Eye of Horus SVG integrated on the front face with animated iris & eyelids -->
               <svg class="horus-emblem" viewBox="0 0 120 78" aria-label="Eye of Horus">
@@ -48,12 +57,9 @@
                     <path d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" />
                   </clipPath>
                 </defs>
-                <!-- Brow & Horus cheek markings -->
                 <path class="eye-brow" d="M16 19 Q60 2 106 17" stroke-width="4" stroke-linecap="round" />
                 <path class="eye-mark" d="M58 52 L51 71 M66 52 L79 66 Q88 73 95 65" stroke-width="3.8" stroke-linecap="round" />
-                <!-- Sclera (eye white) -->
                 <path class="eye-sclera" d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" />
-                <!-- Animated Iris + Pupil clipped inside eye opening -->
                 <g clip-path="url(#horus-eye-clip)">
                   <g class="eye-gaze">
                     <circle class="eye-iris" cx="60" cy="35" r="14" fill="url(#horus-iris-grad)" />
@@ -62,10 +68,8 @@
                   </g>
                   <rect class="eye-lid-top" x="10" y="6" width="100" height="32" />
                 </g>
-                <!-- Crisp outer eye outline -->
                 <path class="eye-outline" d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" fill="none" stroke-width="3.6" stroke-linejoin="round" />
               </svg>
-              <div id="ascii-face" class="ascii-face">(^_^)</div>
             </div>
             <div class="face right"></div>
             <div class="face back"></div>
@@ -75,7 +79,10 @@
 
         <div class="mood-banner" style="margin-top: 12px;">
           <div class="mood-header">
-            <span id="mood-name" class="mood-name">Happy</span>
+            <span class="mood-title-group">
+              <span id="mood-name" class="mood-name">Happy</span>
+              <code id="ascii-face" class="mood-ascii">(^_^)</code>
+            </span>
             <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
           </div>
           <p id="mood-message" class="mood-message">All systems calm inside the pyramid.</p>

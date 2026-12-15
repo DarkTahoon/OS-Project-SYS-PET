@@ -1,10 +1,9 @@
 /*
- * 3D Pyramid of Horus (centered forward-facing by default, preserving 4-face 3D rotation).
+ * 3D Pyramid of Horus (centered forward-facing, fluid JS-driven 3D rotation).
  * IMPORTANT: Never put `filter` or `opacity < 1` on `.pyramid` itself, because
  * CSS `filter` flattens `transform-style: preserve-3d` into 2D.
  */
 .pyramid-stage {
-  --gold-bright: #ffe680;
   --face-front:
     repeating-linear-gradient(
       to bottom,
@@ -22,53 +21,102 @@
   --eye-iris: #10b981;
   --eye-glow: rgba(16, 185, 129, 0.32);
   --lid-offset: -34px;
-  --speed: 0.6s;
 
   position: relative;
   width: 100%;
-  min-height: 315px;
+  min-height: 360px;
+  padding-top: 64px;
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
   perspective: 950px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 45%, var(--eye-glow), #0b0e15 70%);
+  background: radial-gradient(circle at 50% 54%, var(--eye-glow), #0b0e15 70%);
   border: 1px solid rgba(245, 197, 66, 0.18);
+  cursor: grab;
+  box-sizing: border-box;
+}
+
+.pyramid-stage:active {
+  cursor: grabbing;
 }
 
 /* Ambient floor shadow & glow behind the 3D pyramid (safe for preserve-3d) */
 .pyramid-stage::after {
   content: "";
   position: absolute;
-  bottom: 32px;
-  width: 185px;
+  bottom: 28px;
+  width: 190px;
   height: 24px;
   background: radial-gradient(ellipse at center, var(--eye-glow), transparent 72%);
   filter: blur(8px);
   pointer-events: none;
 }
 
-/* Centered forward-facing default + preserved hold-to-rotate left/right */
+/* ---------------- Thought Bubble Above Pyramid ---------------- */
+.thought-bubble {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(18, 23, 34, 0.94);
+  border: 1.5px solid var(--eye-iris);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 12px var(--eye-glow);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: bubble-bob 3s ease-in-out infinite;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.thought-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.thought-text {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f3f6fc;
+}
+
+.thought-trail {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.trail-dot {
+  display: block;
+  border-radius: 50%;
+  background: rgba(18, 23, 34, 0.94);
+  border: 1.5px solid var(--eye-iris);
+  transition: border-color 0.35s ease;
+}
+
+.trail-dot.d1 { width: 9px; height: 9px; }
+.trail-dot.d2 { width: 6px; height: 6px; }
+
+/* ---------------- 3D Pyramid Geometry ---------------- */
 .pyramid {
   position: relative;
   width: 200px;
   height: 200px;
-  margin-top: -16px;
   transform-style: preserve-3d;
-  transform: rotateX(-8deg) rotateY(0deg);
-  transition: transform var(--speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  animation: pyramid-float 4.2s ease-in-out infinite;
-}
-
-.pyramid-stage:has(#left:active) .pyramid {
-  animation: none;
-  transform: rotateX(-8deg) rotateY(-90deg);
-}
-
-.pyramid-stage:has(#right:active) .pyramid {
-  animation: none;
-  transform: rotateX(-8deg) rotateY(90deg);
+  will-change: transform;
 }
 
 .face {
@@ -81,8 +129,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding-bottom: 16px;
+  justify-content: center;
+  padding-top: 46px;
   box-sizing: border-box;
   transition: background 0.4s ease;
 }
@@ -93,23 +141,16 @@
 .back  { transform: rotateY(180deg) translateZ(100px) rotateX(30deg); background: var(--face-back); }
 .left  { transform: rotateY(-90deg) translateZ(100px) rotateX(30deg); background: var(--face-left); }
 
-/* Eye of Horus + ASCII face inside the front pyramid face */
+/* Eye of Horus inside the front pyramid face */
 .horus-emblem {
-  width: 92px;
-  height: 60px;
-  margin-bottom: 6px;
+  width: 96px;
+  height: 62px;
   pointer-events: none;
 }
 
-.horus-emblem .eye-outline {
-  stroke: var(--eye-stroke);
-}
-
+.horus-emblem .eye-outline { stroke: var(--eye-stroke); }
 .horus-emblem .eye-brow,
-.horus-emblem .eye-mark {
-  stroke: var(--eye-stroke);
-  fill: none;
-}
+.horus-emblem .eye-mark { stroke: var(--eye-stroke); fill: none; }
 
 .horus-emblem .eye-sclera {
   fill: var(--eye-sclera);
@@ -129,7 +170,7 @@
 
 .horus-emblem .eye-glint {
   fill: #ffffff;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .horus-emblem .eye-lid-top {
@@ -139,35 +180,22 @@
   animation: horus-blink 4.8s ease-in-out infinite;
 }
 
-.ascii-face {
-  font-family: "Consolas", "Courier New", monospace;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #ffe680;
-  background: rgba(11, 13, 18, 0.88);
-  border: 1px solid rgba(255, 230, 128, 0.35);
-  padding: 2px 10px;
-  border-radius: 999px;
-  letter-spacing: 0.6px;
-  pointer-events: none;
-}
-
 /* Rotation nav hit-areas inside the stage */
 .pyramid-stage .nav {
   position: absolute;
-  top: 0;
-  width: 50%;
-  height: 100%;
+  bottom: 0;
+  width: 44%;
+  height: 44px;
   z-index: 5;
   cursor: pointer;
   display: flex;
-  align-items: flex-end;
-  padding: 12px 14px;
+  align-items: center;
+  padding: 0 14px;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   white-space: nowrap;
-  color: rgba(232, 236, 245, 0.42);
+  color: rgba(232, 236, 245, 0.48);
   font-family: inherit;
   user-select: none;
   box-sizing: border-box;
@@ -175,59 +203,50 @@
 }
 
 .pyramid-stage .nav:hover {
-  color: rgba(245, 197, 66, 0.92);
+  color: rgba(245, 197, 66, 0.95);
 }
 
 #left { left: 0; justify-content: flex-start; }
 #right { right: 0; justify-content: flex-end; }
 
-/* ---------------- Seven Mood Visual Themes & Eye Life ---------------- */
+/* ---------------- Seven Mood Themes (Intuitive Colors & Eye Life) ---------------- */
 
-/* 1. Happy: bright gold, emerald iris, natural gaze & blink */
+/* 1. Happy: Pharaoh Gold + Emerald */
 .pyramid-stage[data-mood="happy"] {
   --eye-iris: #10b981;
   --eye-glow: rgba(16, 185, 129, 0.34);
   --lid-offset: -34px;
 }
 
-/* 2. Tired: amber stone, half-closed heavy eyelid, slower float */
+/* 2. Tired: Dusk Bronze / Muted Sand + Half-Closed Eyelid */
 .pyramid-stage[data-mood="tired"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #e6aa3a 0%, #a87014 60%, #6b4508 100%);
-  --face-right: linear-gradient(165deg, #a87014 0%, #734b09 70%, #472d04 100%);
-  --face-back: linear-gradient(165deg, #7d530b 0%, #4d3104 100%);
-  --face-left: linear-gradient(165deg, #c78b22 0%, #87590c 70%, #523405 100%);
-  --eye-iris: #f59e0b;
-  --eye-glow: rgba(245, 158, 11, 0.34);
+    linear-gradient(165deg, #c7a977 0%, #8a7048 60%, #524228 100%);
+  --face-right: linear-gradient(165deg, #8a7048 0%, #5c4a2e 70%, #362b19 100%);
+  --face-back: linear-gradient(165deg, #6b5636 0%, #3d301c 100%);
+  --face-left: linear-gradient(165deg, #ab8e5e 0%, #735c3a 70%, #453721 100%);
+  --eye-iris: #d6a146;
+  --eye-glow: rgba(214, 161, 70, 0.28);
   --lid-offset: -14px;
-  --speed: 1.1s;
 }
-.pyramid-stage[data-mood="tired"] .eye-lid-top {
-  fill: #a87014;
-  animation: none;
-}
-.pyramid-stage[data-mood="tired"] .eye-gaze {
-  animation: none;
-  transform: translateY(2px);
-}
+.pyramid-stage[data-mood="tired"] .eye-lid-top { fill: #8a7048; animation: none; }
+.pyramid-stage[data-mood="tired"] .eye-gaze { animation: none; transform: translateY(2px); }
 
-/* 3. Hungry: warm copper-orange, wide focused eye */
+/* 3. Hungry: Warm Honey-Amber (distinct from Feverish red!) + Dilated Eye */
 .pyramid-stage[data-mood="hungry"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #f2944d 0%, #bf5b1c 60%, #7a360b 100%);
-  --face-right: linear-gradient(165deg, #bd5a1b 0%, #853b0d 70%, #4f2205 100%);
-  --face-back: linear-gradient(165deg, #944310 0%, #592606 100%);
-  --face-left: linear-gradient(165deg, #d9732e 0%, #994914 70%, #612c09 100%);
-  --eye-iris: #fb923c;
-  --eye-glow: rgba(251, 146, 60, 0.4);
+    repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
+    linear-gradient(165deg, #fde047 0%, #eab308 55%, #a16207 100%);
+  --face-right: linear-gradient(165deg, #ca8a04 0%, #854d0e 70%, #422006 100%);
+  --face-back: linear-gradient(165deg, #a16207 0%, #543106 100%);
+  --face-left: linear-gradient(165deg, #facc15 0%, #b45309 70%, #613606 100%);
+  --eye-iris: #f59e0b;
+  --eye-glow: rgba(245, 158, 11, 0.42);
 }
-.pyramid-stage[data-mood="hungry"] .eye-pupil {
-  transform: scale(1.25);
-}
+.pyramid-stage[data-mood="hungry"] .eye-pupil { transform: scale(1.28); }
 
-/* 4. Feverish: crimson heat, glowing golden iris, pulsing pyramid */
+/* 4. Feverish: Crimson Heat + Glowing Yellow Iris + Pulse */
 .pyramid-stage[data-mood="feverish"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -237,16 +256,12 @@
   --face-left: linear-gradient(165deg, #ef4444 0%, #991b1b 70%, #5c1010 100%);
   --eye-sclera: #ffe4e6;
   --eye-iris: #fde047;
-  --eye-glow: rgba(239, 68, 68, 0.5);
+  --eye-glow: rgba(239, 68, 68, 0.52);
 }
-.pyramid-stage[data-mood="feverish"] .pyramid {
-  animation: fever-pulse 1.2s ease-in-out infinite;
-}
-.pyramid-stage[data-mood="feverish"] .eye-lid-top {
-  fill: #b91c1c;
-}
+.pyramid-stage[data-mood="feverish"] .eye-lid-top { fill: #b91c1c; }
+.pyramid-stage[data-mood="feverish"] .horus-emblem { animation: eye-pulse 1.1s ease-in-out infinite; }
 
-/* 5. Scared: violet alert, nervous darting eye + trembling pyramid */
+/* 5. Scared: Electric Violet + Rapid Darting Eye + Shiver */
 .pyramid-stage[data-mood="scared"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -255,22 +270,14 @@
   --face-back: linear-gradient(165deg, #5b21b6 0%, #2e1065 100%);
   --face-left: linear-gradient(165deg, #8b5cf6 0%, #5b21b6 70%, #3b0764 100%);
   --eye-iris: #f43f5e;
-  --eye-glow: rgba(139, 92, 246, 0.5);
+  --eye-glow: rgba(139, 92, 246, 0.52);
 }
-.pyramid-stage[data-mood="scared"] .pyramid {
-  animation: scared-shake 0.35s ease-in-out infinite;
-}
-.pyramid-stage[data-mood="scared"] .eye-gaze {
-  animation: horus-dart 0.9s steps(3, end) infinite;
-}
-.pyramid-stage[data-mood="scared"] .eye-pupil {
-  transform: scale(0.75);
-}
-.pyramid-stage[data-mood="scared"] .eye-lid-top {
-  animation: none;
-}
+.pyramid-stage[data-mood="scared"] .eye-gaze { animation: horus-dart 0.85s steps(3, end) infinite; }
+.pyramid-stage[data-mood="scared"] .eye-pupil { transform: scale(0.72); }
+.pyramid-stage[data-mood="scared"] .eye-lid-top { animation: none; }
+.pyramid-stage[data-mood="scared"] .thought-bubble { animation: bubble-jitter 0.35s ease-in-out infinite; }
 
-/* 6. Worried: sapphire blue, sideways anxious glance */
+/* 6. Worried: Storm Blue + Anxious Sideways Glance */
 .pyramid-stage[data-mood="worried"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -281,14 +288,10 @@
   --eye-iris: #bae6fd;
   --eye-glow: rgba(59, 130, 246, 0.42);
 }
-.pyramid-stage[data-mood="worried"] .eye-gaze {
-  animation: horus-worried 3.2s ease-in-out infinite;
-}
-.pyramid-stage[data-mood="worried"] .eye-lid-top {
-  fill: #1d4ed8;
-}
+.pyramid-stage[data-mood="worried"] .eye-gaze { animation: horus-worried 3s ease-in-out infinite; }
+.pyramid-stage[data-mood="worried"] .eye-lid-top { fill: #1d4ed8; }
 
-/* 7. Sleeping: cool slate, eyelid closed, calm breathing */
+/* 7. Sleeping: Night Slate + Closed Eyelid */
 .pyramid-stage[data-mood="sleeping"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.04) 0 2px, transparent 2px 22px),
@@ -299,20 +302,20 @@
   --eye-iris: #94a3b8;
   --eye-glow: rgba(100, 116, 139, 0.24);
   --lid-offset: 2px;
-  --speed: 1.4s;
 }
-.pyramid-stage[data-mood="sleeping"] .eye-lid-top {
-  fill: #475569;
-  animation: none;
-}
-.pyramid-stage[data-mood="sleeping"] .eye-gaze {
-  animation: none;
-}
+.pyramid-stage[data-mood="sleeping"] .eye-lid-top { fill: #475569; animation: none; }
+.pyramid-stage[data-mood="sleeping"] .eye-gaze { animation: none; }
 
 /* ---------------- Keyframes ---------------- */
-@keyframes pyramid-float {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) translateY(0px); }
-  50% { transform: rotateX(-6deg) rotateY(0deg) translateY(-7px); }
+@keyframes bubble-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+@keyframes bubble-jitter {
+  0%, 100% { transform: translateX(-50%); }
+  25% { transform: translateX(calc(-50% - 3px)); }
+  75% { transform: translateX(calc(-50% + 3px)); }
 }
 
 @keyframes horus-gaze {
@@ -338,13 +341,7 @@
   96% { transform: translateY(2px); }
 }
 
-@keyframes fever-pulse {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) scale(1); }
-  50% { transform: rotateX(-8deg) rotateY(0deg) scale(1.04); }
-}
-
-@keyframes scared-shake {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) translateX(0); }
-  25% { transform: rotateX(-8deg) rotateY(-3deg) translateX(-3px); }
-  75% { transform: rotateX(-8deg) rotateY(3deg) translateX(3px); }
+@keyframes eye-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
 }
