@@ -10,3 +10,4 @@
 - Follow-up: researched local wake detection, offline streaming recognition, and speech synthesis. Added an opt-in openWakeWord/Vosk/eSpeak NG adapter with local model paths and no runtime model download. Model licensing, Linux architecture support, resource use, and microphone accuracy still require review on the project target.
 - Follow-up: added CPU-named hwmon temperature discovery, configurable auth-log fallback paths, and explicit single-pipeline WebSocket lifecycle documentation.
 - Follow-up: hardened spoken response formatting so absent and invalid measurements are not presented as real values, and recorded the FACE/BRAIN commits needed for integration.
+- Follow-up: added isolated tests for SENSES JSONL records, all four GUARD DOG event sources, and voice command routing. Ran them in Ubuntu WSL; all passed. Reviewed the pushed FACE and BRAIN branches and recorded unresolved shared-contract differences for team coordination.
