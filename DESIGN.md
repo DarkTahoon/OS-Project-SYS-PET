@@ -12,7 +12,9 @@ them from each member's stress diary before relying on them as team thresholds.
 
 ## Personality
 
-Pending team decision.
+Name: Ramses, a wordplay on RAM, written and pronounced `ram-sys`. The selected
+voice wake phrase is `ram-sys`. Further speech style/personality details remain
+for the team to define.
 
 ## Extra metric and mood
 
