@@ -13,3 +13,7 @@ Document the options considered, the team's choice, and why for each main compon
 - **Options:** CSV with header vs. JSON Lines (`.jsonl`).
 - **Choice:** JSON Lines (`data/*.jsonl`) with UTC RFC 3339 timestamps and `schema_version: "1.0"`.
 - **Why:** Eliminates column-index fragility between Bash (`SENSES`/`BRAIN`/`GUARD DOG`) and JavaScript (`FACE`) while staying append-only and line-oriented.
+
+## 3. Feverish VM Fallback
+- **Choice:** When `temperature.celsius` is `null`, use `memory.usage_percent >= 85` to trigger the Feverish mood.
+- **Why:** Memory usage is already collected and remains available in virtualized environments that do not expose thermal sensors. The 85% cutoff is provisional and must be checked against team stress-diary measurements.
