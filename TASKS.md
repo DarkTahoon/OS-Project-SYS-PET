@@ -1,9 +1,13 @@
 # SysPet — Tasks & Session Handoff
 
 ## Current Branch
-- `face` (Omar — FACE & Voice UI)
+- `face` (Unified integration of `senses`, `guard-dog`, `brain`, `voice`, `face`, and `docker-compose.yml` — ready to merge into `main` via PR)
 
-## Completed (FACE)
+## Completed (Full Stack)
+- **SENSES (`collector/senses/`):** `collect.sh`, `Dockerfile`, threshold alerts, and `test-collect.sh`.
+- **GUARD DOG (`guard/guarddog/`):** `monitor.sh`, `Dockerfile`, and `test-monitor.sh`.
+- **BRAIN (`brain/brain/`):** `predict.sh`, `Dockerfile`, `shared/config/thresholds.json`, and `test-predict.sh`.
+- **VOICE (`voice/`):** Local `LocalVoicePipeline` (openWakeWord + Vosk + `espeak-ng`), `command_router.py`, `speech_synthesis.py`, and Python tests.
 - **3D Pyramid & Eye of Horus (`web/face/index.html`, `web/face/css/pyramid.css`):**
   - Preserved original 3D pyramid in `web/face/assets/pyramid-original.html`.
   - Centered forward-facing 3D pyramid on the right side watching the statistics, with orbital aura rings and floating thought bubbles above the apex.
@@ -22,7 +26,7 @@
   - Non-root `web/Dockerfile` (`python:3.12-slim` + `espeak-ng`, UID `10001`, port `8080`) and root `docker-compose.yml` (`collector`, `guard`, `brain`, `web` sharing `syspet_data` volume).
   - Shared JSON schemas (`shared/schemas/*.json`), `README.md`, `ARCHITECTURE.md`, `DESIGN.md`, `INTEGRATION.md`, `CHANGELOG.md`, `AI_LOG.md`, `evidence/` templates, and `tests/face-moods.test.mjs` (passing).
 
-## Next Integration Steps (PRs & Full Compose)
-1. Open & review Pull Requests on GitHub: `senses` -> `main`, `brain` -> `main`, and `face` -> `main`.
-2. Team decision: finalize VM fallback metric for **Feverish** mood and record mood face credits in `README.md`. (Pet name & wake word finalized: `Ram-Sys`.)
-3. Run `docker compose up --build` after merging all 3 branches into `main`, then collect `evidence/stress-diary/` and `evidence/bug-stories.md`.
+## Final Handoff
+1. Open/merge the Pull Request `face` -> `main` on GitHub.
+2. Run `docker compose up --build` on a Linux/WSL2/Docker Desktop host and open `http://localhost:8080`.
+3. Capture live `evidence/stress-diary/` screenshots (with username & hostname visible) and `evidence/bug-stories.md` during your machine runs.

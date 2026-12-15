@@ -15,7 +15,9 @@
 *All three members share responsibility for `INTEGRATION.md`, `DESIGN.md`, `docker-compose.yml`, testing, and pull-request reviews.*
 
 ### Mood Face Credits
-- All 7 mood faces (`happy`, `tired`, `hungry`, `feverish`, `scared`, `worried`, `sleeping`) are defined in `DESIGN.md` and `web/face/js/moods.js` (to be finalized with per-member face credits before Stage 1 sign-off).
+- **Omar (`face`):** **Happy** `(^_^)`, **Scared** `(O_O)!`, **Sleeping** `(u_u)` + 3D Pyramid & Eye of Horus visual themes.
+- **Ziad (`senses` / `guard-dog`):** **Tired** `(-_-)z`, **Feverish** `(>_<)`.
+- **Garf (`brain`):** **Hungry** `(o_o)~`, **Worried** `(._.)?`.
 
 ---
 
