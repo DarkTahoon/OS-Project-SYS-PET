@@ -103,18 +103,49 @@ body {
 }
 
 .dashboard {
-  max-width: 1320px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 20px;
-  display: grid;
-  grid-template-columns: 360px 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
 }
 
-@media (max-width: 960px) {
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
+.hero-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-header h2 {
+  margin: 0;
+  gap: 12px;
+}
+
+.hero-mood-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.mood-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .card {

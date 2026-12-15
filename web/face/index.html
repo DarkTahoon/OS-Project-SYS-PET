@@ -21,98 +21,84 @@
   </header>
 
   <main class="dashboard">
-    <!-- Left Column: 3D Pyramid Creature + Mood + Voice UI -->
-    <section class="pet-column">
-      <div class="card">
+    <!-- Hero Centerpiece: The Pyramid of Horus -->
+    <section class="hero-stage card">
+      <div class="hero-header">
         <h2>
-          <span>The Creature</span>
-          <span id="mood-trigger-badge" class="subtitle">Normal</span>
+          <span>Pyramid of Horus</span>
+          <span id="mood-trigger-badge" class="subtitle">All metrics normal</span>
         </h2>
-
-        <!-- Preserved 3D Pyramid Stage with Thought Bubble Above -->
-        <div id="pyramid-stage" class="pyramid-stage" data-mood="happy">
-          <div id="thought-bubble" class="thought-bubble" aria-live="polite">
-            <span id="thought-icon" class="thought-icon">&#10024;</span>
-            <span id="thought-text" class="thought-text">All calm!</span>
-          </div>
-          <div class="thought-trail" aria-hidden="true">
-            <span class="trail-dot d1"></span>
-            <span class="trail-dot d2"></span>
-          </div>
-
-          <div id="left" class="nav">&larr; HOLD TO ROTATE</div>
-          <div id="right" class="nav">HOLD TO ROTATE &rarr;</div>
-
-          <div id="pyramid-3d" class="pyramid">
-            <div class="face front">
-              <!-- Eye of Horus SVG integrated on the front face with animated iris & eyelids -->
-              <svg class="horus-emblem" viewBox="0 0 120 78" aria-label="Eye of Horus">
-                <defs>
-                  <radialGradient id="horus-iris-grad" cx="45%" cy="40%" r="55%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7" />
-                    <stop offset="45%" stop-color="var(--eye-iris, #10b981)" />
-                    <stop offset="100%" stop-color="#071318" />
-                  </radialGradient>
-                  <clipPath id="horus-eye-clip">
-                    <path d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" />
-                  </clipPath>
-                </defs>
-                <path class="eye-brow" d="M16 19 Q60 2 106 17" stroke-width="4" stroke-linecap="round" />
-                <path class="eye-mark" d="M58 52 L51 71 M66 52 L79 66 Q88 73 95 65" stroke-width="3.8" stroke-linecap="round" />
-                <path class="eye-sclera" d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" />
-                <g clip-path="url(#horus-eye-clip)">
-                  <g class="eye-gaze">
-                    <circle class="eye-iris" cx="60" cy="35" r="14" fill="url(#horus-iris-grad)" />
-                    <circle class="eye-pupil" cx="60" cy="35" r="6" />
-                    <circle class="eye-glint" cx="64" cy="30" r="2.4" />
-                  </g>
-                  <rect class="eye-lid-top" x="10" y="6" width="100" height="32" />
-                </g>
-                <path class="eye-outline" d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" fill="none" stroke-width="3.6" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <div class="face right"></div>
-            <div class="face back"></div>
-            <div class="face left"></div>
-          </div>
-        </div>
-
-        <div class="mood-banner" style="margin-top: 12px;">
-          <div class="mood-header">
-            <span class="mood-title-group">
-              <span id="mood-name" class="mood-name">Happy</span>
-              <code id="ascii-face" class="mood-ascii">(^_^)</code>
-            </span>
-            <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
-          </div>
-          <p id="mood-message" class="mood-message">All systems calm inside the pyramid.</p>
-          <div id="mood-pills" class="mood-pills" aria-label="Preview moods"></div>
+        <div class="hero-controls">
+          <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
         </div>
       </div>
 
-      <!-- Omar's Voice UI (connects to Ziad's /api/v1/voice WebSocket) -->
-      <div class="card">
-        <h2>
-          <span>Voice Interface</span>
-          <span class="subtitle">Wake word: <code id="wake-word-label">[UNDECIDED]</code></span>
-        </h2>
-        <div class="voice-controls">
-          <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
-          <button id="voice-ptt-btn" class="btn" type="button" disabled>Hold to Talk (PTT)</button>
+      <!-- Centered 3D Pyramid Stage with Thought Bubble & Live Pet Speech -->
+      <div id="pyramid-stage" class="pyramid-stage" data-mood="happy">
+        <div id="thought-bubble" class="thought-bubble" aria-live="polite">
+          <span id="thought-icon" class="thought-icon">&#10024;</span>
+          <span id="thought-text" class="thought-text">All calm!</span>
         </div>
-        <div class="voice-status-box">
-          <div>
-            <span id="voice-dot" class="voice-dot"></span>
-            <strong id="voice-state-text">Idle (microphone off)</strong>
+        <div class="thought-trail" aria-hidden="true">
+          <span class="trail-dot d1"></span>
+          <span class="trail-dot d2"></span>
+        </div>
+
+        <div id="pyramid-3d" class="pyramid">
+          <div class="face front">
+            <!-- Eye of Horus SVG with rich multi-stop jewel iris & animated eyelids -->
+            <svg class="horus-emblem" viewBox="0 0 120 78" aria-label="Eye of Horus">
+              <defs>
+                <radialGradient id="horus-iris-grad" cx="42%" cy="38%" r="58%">
+                  <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.9" />
+                  <stop offset="30%" stop-color="var(--eye-iris-inner, #34d399)" />
+                  <stop offset="72%" stop-color="var(--eye-iris, #0ea5e9)" />
+                  <stop offset="100%" stop-color="#070b14" />
+                </radialGradient>
+                <clipPath id="horus-eye-clip">
+                  <path d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" />
+                </clipPath>
+              </defs>
+              <path class="eye-brow" d="M16 19 Q60 2 106 17" stroke-width="4" stroke-linecap="round" />
+              <path class="eye-mark" d="M58 52 L51 71 M66 52 L79 66 Q88 73 95 65" stroke-width="3.8" stroke-linecap="round" />
+              <path class="eye-sclera" d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" />
+              <g clip-path="url(#horus-eye-clip)">
+                <g class="eye-gaze">
+                  <circle class="eye-iris-ring" cx="60" cy="35" r="15.5" />
+                  <circle class="eye-iris" cx="60" cy="35" r="14" fill="url(#horus-iris-grad)" />
+                  <circle class="eye-pupil" cx="60" cy="35" r="5.8" />
+                  <circle class="eye-glint" cx="64.5" cy="30" r="2.4" />
+                </g>
+                <rect class="eye-lid-top" x="10" y="6" width="100" height="32" />
+              </g>
+              <path class="eye-outline" d="M14 36 Q60 10 106 36 Q60 60 14 36 Z" fill="none" stroke-width="3.6" stroke-linejoin="round" />
+            </svg>
           </div>
-          <div class="subtitle">Last command: <span id="voice-last-cmd">None</span></div>
-          <div class="subtitle">Spoken reply: <span id="voice-spoken-text">--</span></div>
-          <div id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></div>
+          <div class="face right"></div>
+          <div class="face back"></div>
+          <div class="face left"></div>
         </div>
+
+        <!-- Live Pet Status Readout -->
+        <div id="pet-vitals" class="pet-vitals">
+          <span>CPU <strong id="pet-cpu">--%</strong></span>
+          <span>RAM <strong id="pet-ram">--%</strong></span>
+          <span>Disk <strong id="pet-disk">--%</strong></span>
+          <span>Temp <strong id="pet-temp">--</strong></span>
+        </div>
+      </div>
+
+      <div class="hero-mood-bar">
+        <div class="mood-summary">
+          <span id="mood-name" class="mood-name">Happy</span>
+          <code id="ascii-face" class="mood-ascii">(^_^)</code>
+          <span id="mood-message" class="mood-message">All systems calm inside the pyramid.</span>
+        </div>
+        <div id="mood-pills" class="mood-pills" aria-label="Preview moods"></div>
       </div>
     </section>
 
-    <!-- Right Column: Navigation, Live Stats, Alerts, Brain, Guard Dog, History -->
+    <!-- Secondary Grid: Navigation, Metrics, Voice, Alerts, Brain, Guard Dog, History -->
     <section class="content-column">
       <nav class="panel-tabs" aria-label="Dashboard panels">
         <button class="tab-btn active" data-panel="status">Status</button>
@@ -134,7 +120,7 @@
         <div id="metrics-grid" class="metrics-grid"></div>
       </div>
 
-      <!-- Last 5 Alerts + Brain Prediction / Guard Dog -->
+      <!-- Last 5 Alerts + Brain Prediction -->
       <div class="split-grid">
         <div id="panel-alerts" class="card">
           <h2>
@@ -153,12 +139,35 @@
         </div>
       </div>
 
-      <div id="panel-danger" class="card">
-        <h2>
-          <span>Guard Dog (Security Events)</span>
-          <span id="security-count" class="subtitle">0</span>
-        </h2>
-        <ul id="security-list" class="list-items"></ul>
+      <!-- Guard Dog + Voice Interface -->
+      <div class="split-grid">
+        <div id="panel-danger" class="card">
+          <h2>
+            <span>Guard Dog (Security Events)</span>
+            <span id="security-count" class="subtitle">0</span>
+          </h2>
+          <ul id="security-list" class="list-items"></ul>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Voice Interface</span>
+            <span class="subtitle">Wake word: <code id="wake-word-label">[UNDECIDED]</code></span>
+          </h2>
+          <div class="voice-controls">
+            <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
+            <button id="voice-ptt-btn" class="btn" type="button" disabled>Hold to Talk (PTT)</button>
+          </div>
+          <div class="voice-status-box">
+            <div>
+              <span id="voice-dot" class="voice-dot"></span>
+              <strong id="voice-state-text">Idle (microphone off)</strong>
+            </div>
+            <div class="subtitle">Last command: <span id="voice-last-cmd">None</span></div>
+            <div class="subtitle">Spoken reply: <span id="voice-spoken-text">--</span></div>
+            <div id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Recent History Table -->

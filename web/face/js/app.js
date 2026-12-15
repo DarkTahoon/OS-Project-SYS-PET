@@ -51,7 +51,7 @@ async function bootstrap() {
           config
         });
 
-    pyramidView.render(mood, Boolean(manualMoodKey));
+    pyramidView.render(mood, Boolean(manualMoodKey), latestMetric);
     panelsView.render(state, config);
 
     badgeEl.textContent = mode === "live" ? "Mode: Live SSE" : "Mode: Mock Data";
