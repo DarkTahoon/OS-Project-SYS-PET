@@ -23,7 +23,7 @@ The Web service owns the `/api/v1/` HTTP API and `/api/v1/events` server-sent ev
 
 The voice router's system snapshot uses this shape: `mood` is the current mood string; `metrics` contains the latest metrics object from a metrics record; `security_alert_count` is the number of current security alerts; `prediction_summary` is the latest plain-language prediction reason. Missing fields must be represented as unavailable in spoken responses rather than replaced with invented values.
 
-Voice command event names are `voice.status`, `voice.error`, `voice.wake_detected`, `voice.command_recognized`, `voice.command_unrecognized`, and `voice.response`; their JSON shape is defined by `shared/schemas/voice-event.schema.json`. Events include `type` and UTC `timestamp`. Recognized command action names are `status`, `security`, `predictions`, `cpu`, `memory`, `temperature`, `disk`, and `network`. The wake word comes from `SYSPET_WAKE_WORD` and is not fixed in the UI. Audio models load only after voice is enabled and are released when it is disabled.
+Voice command event names are `voice.status`, `voice.error`, `voice.wake_detected`, `voice.command_recognized`, `voice.command_unrecognized`, and `voice.response`; their JSON shape is defined by `shared/schemas/voice-event.schema.json`. Events include `type` and UTC `timestamp`. Recognized command action names are `status`, `security`, `predictions`, `cpu`, `memory`, `temperature`, `disk`, and `network`. The pet is named **Ram-Sys**; say **“Ramses”** to wake it (`SYSPET_WAKE_WORD=Ramses`). The UI displays the configured spoken phrase. Audio models load only after voice is enabled and are released when it is disabled.
 
 Voice processing must remain local. The WebSocket stream is active only while the user has enabled the microphone. If a local engine cannot support reliable continuous detection within the resource limits, provide push-to-talk through the same interface.
 
@@ -53,7 +53,7 @@ The shared `shared/config/thresholds.json` file supplies SENSES and BRAIN with p
 | `SYSPET_UNKNOWN_PROCESS_CPU_THRESHOLD` | `80` | CPU percent threshold for unallowlisted processes; first scan above 80% on one logical CPU is flagged, once per sustained process PID |
 | `SYSPET_ALLOWED_PROCESSES` | built-in common process list | Comma-separated process allowlist |
 | `SYSPET_INTEGRITY_PATHS` | unset | Colon-separated files to hash and monitor |
-| `SYSPET_WAKE_WORD` | unset (voice routing stays disabled until configured) | Configurable local wake word |
+| `SYSPET_WAKE_WORD` | `Ramses` | Spoken wake word for the Ram-Sys pet; provide a matching local model |
 | `SYSPET_WAKE_MODEL_PATH` | unset | Local openWakeWord model file matching `SYSPET_WAKE_WORD` |
 | `SYSPET_VOSK_MODEL_PATH` | unset | Local Vosk model directory for post-wake speech recognition |
 | `SYSPET_WAKE_THRESHOLD` | `0.5` | Configurable wake model score cutoff; calibrate with the target microphone |

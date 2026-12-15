@@ -38,28 +38,28 @@
 ## Remaining work
 
 - Team: choose and document the extra metric used for the Feverish mood when CPU temperature is unavailable in a VM.
-- Team: select the configurable wake word and provide licensed local wake-word and Vosk models for the voice demonstration.
+- Team: provide licensed local wake-word and Vosk models matching the spoken **“Ramses”** wake word.
 - Reviewers: review the `senses`, `brain`, and `face` pull requests before they are merged, as required by the assignment.
 - Integration: build and exercise the complete Compose stack after review and integration; Docker CLI is not available in this environment.
 - Evidence: calibrate thresholds from team stress diary data and complete the stress diary, bug stories, decision log, and component-level validation evidence.
 
 ## Known limits
 
-- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`a07b19e`) and `origin/brain` (`a642cb8`); neither is merged into `main` yet.
+- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`a07b19e`) and `origin/brain` (`bf42fbe`); neither is merged into `main` yet.
 - FACE and BRAIN now use the shared string record version `"1.0"`; SENSES, GUARD DOG, and the local record schemas have been aligned to that convention.
 - Latest FACE commit `a07b19e` updates the integration document to the PCM/`voice.*` contract, builds BRAIN from `brain/Dockerfile`, mounts shared thresholds into SENSES, mounts `./models` read-only into Web, and gates PTT-only audio across microphone and WebSocket startup. Confirm behavior during integrated review, including interaction with continuous voice.
-- Voice processing still requires locally supplied wake-word and Vosk models and a selected `SYSPET_WAKE_WORD`; the Compose mounts and environment hooks are present, but model availability is a team dependency.
+- Voice processing still requires locally supplied wake-word and Vosk models matching `SYSPET_WAKE_WORD=Ramses`; model availability is a team dependency.
 - SENSES and GUARD DOG smoke checks and voice-router unit tests passed in Ubuntu WSL. The Brain test suite could not run because `jq` is not installed in that WSL distro. Docker Compose could not be checked because Docker CLI is unavailable here.
 - Authentication log access depends on host permissions. Temperature is null when no readable thermal zone exists.
 
 ## Remote branch review and integration blockers
 
 - **Ziad / FACE integration:** pushed `origin/face` at `a07b19e`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, and updated Compose file are present there. The voice PCM/event contract and shared voice documentation are aligned.
-- **Garf / BRAIN:** pushed `origin/brain`; the predictor accepts SENSES records and emits the aligned prediction contract. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
+- **Garf / BRAIN:** pushed `origin/brain` at `bf42fbe`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
 - **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
 
 ## Next steps
 
-1. Get the team decision for the Feverish VM fallback metric and the configurable wake word/model files.
+1. Get the team decision for the Feverish VM fallback metric and obtain licensed local models matching the spoken “Ramses” wake word for the Ram-Sys pet.
 2. Review the component PRs, then integrate the reviewed branches.
 3. Exercise the full Compose stack and finish threshold calibration and assignment evidence.
