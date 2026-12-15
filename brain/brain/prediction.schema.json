@@ -3,24 +3,35 @@
   "$id": "https://syspet.local/schemas/prediction-v1.json",
   "title": "SysPet prediction record",
   "type": "object",
-  "required": ["schema_version", "timestamp", "host", "type", "prediction_id", "status", "horizon_minutes", "reason"],
+  "required": ["schema_version", "timestamp", "host", "type", "prediction_id", "status", "horizon_minutes", "reason", "related_metrics"],
   "properties": {
     "schema_version": { "const": "1.0" },
     "timestamp": { "type": "string", "format": "date-time" },
     "host": { "type": "string", "minLength": 1 },
     "type": { "const": "prediction" },
     "prediction_id": { "type": "string", "minLength": 1 },
-    "status": { "enum": ["warning", "clear", "insufficient_data"] },
+    "status": { "enum": ["normal", "warning"] },
     "horizon_minutes": { "type": "integer", "minimum": 1 },
     "reason": { "type": "string", "minLength": 1 },
     "metric": { "enum": ["cpu", "memory", "disk_free_percent", "temperature_celsius"] },
     "projected_value": { "type": "number" },
     "observed_value": { "type": "number" },
-    "threshold": { "type": "number" }
+    "threshold": { "type": "number" },
+    "related_metrics": {
+      "type": "object",
+      "required": ["data_sufficient"],
+      "properties": {
+        "data_sufficient": { "type": "boolean" },
+        "metric": { "type": "string" },
+        "projected_value": { "type": "number" },
+        "observed_value": { "type": "number" },
+        "threshold": { "type": "number" }
+      }
+    }
   },
   "allOf": [{
     "if": { "properties": { "status": { "const": "warning" } } },
     "then": { "required": ["metric", "projected_value", "observed_value", "threshold"] }
   }],
-  "additionalProperties": false
+  "additionalProperties": true
 }

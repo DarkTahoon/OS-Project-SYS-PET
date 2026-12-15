@@ -23,7 +23,7 @@ run_case() {
     printf 'FAIL %s: expected %s, got %s\n' "$name" "$expected" "$actual" >&2
     exit 1
   }
-  jq -e '(.schema_version == "1.0") and (.timestamp|type=="string") and (.host|type=="string" and length>0) and (.type == "prediction") and (.prediction_id|type=="string" and length>0) and (.horizon_minutes|type=="number" and .>=1) and (.reason|type=="string" and length>0) and (if .status == "warning" then has("metric") and has("projected_value") and has("observed_value") and has("threshold") else true end)' \
+  jq -e '(.schema_version == "1.0") and (.timestamp|type=="string") and (.host|type=="string" and length>0) and (.type == "prediction") and (.prediction_id|type=="string" and length>0) and (.horizon_minutes|type=="number" and .>=1) and (.reason|type=="string" and length>0) and (.related_metrics|type=="object" and has("data_sufficient")) and (if .status == "warning" then has("metric") and has("projected_value") and has("observed_value") and has("threshold") else true end)' \
     "$TMP_DIR/$name/predictions.jsonl" >/dev/null || {
       printf 'FAIL %s: prediction record violates required fields\n' "$name" >&2
       exit 1
@@ -41,7 +41,8 @@ run_case() {
 # Empty but valid history exercises the explicit insufficient-data response.
 mkdir -p "$TMP_DIR/insufficient"
 : > "$TMP_DIR/insufficient/metrics.jsonl"
-run_case insufficient insufficient_data
+run_case insufficient normal
+jq -e '.related_metrics.data_sufficient == false' "$TMP_DIR/insufficient/predictions.jsonl" >/dev/null
 
 write_series() {
   local dir="$1" mode="$2"
@@ -63,13 +64,14 @@ write_series() {
       --argjson cpu "$cpu" --argjson memory "$memory" \
       --argjson free_percent "$free_percent" --argjson used_percent "$used_percent" \
       --argjson temperature "$temperature" \
-      '{schema_version:"1.0",timestamp:$timestamp,host:$host,type:"metrics",metrics:{cpu:{usage_percent:$cpu},memory:{usage_percent:$memory},disk:[{mount:"/",total_bytes:1000000,used_bytes:(10000*$used_percent),free_bytes:(10000*$free_percent),usage_percent:$used_percent}],temperature:{celsius:$temperature}}}' \
+      '{schema_version:1,timestamp:$timestamp,host:$host,type:"metrics",metrics:{cpu:{usage_percent:$cpu},memory:{usage_percent:$memory},disk:[{mount:"/",total_bytes:1000000,used_bytes:(10000*$used_percent),free_bytes:(10000*$free_percent),usage_percent:$used_percent}],temperature:{celsius:$temperature}}}' \
       >> "$TMP_DIR/$dir/metrics.jsonl"
   done
 }
 
 write_series clear steady
-run_case clear clear
+run_case clear normal
+jq -e '.related_metrics.data_sufficient == true' "$TMP_DIR/clear/predictions.jsonl" >/dev/null
 
 write_series cpu-warning cpu
 run_case cpu-warning warning cpu

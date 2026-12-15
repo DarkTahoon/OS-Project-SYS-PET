@@ -43,13 +43,26 @@ jq -e '
 # Normalize valid records to timestamp epoch plus numeric metric columns.
 normalized="$(jq -r --argjson now "$(date -u +%s)" --argjson window "$((WINDOW_MINUTES*60))" '
   def epoch: try ((.timestamp | fromdateiso8601)) catch 0;
-  select(.schema_version == "1.0" and .type == "metrics" and (.metrics|type=="object"))
+  # Accept numeric v1 emitted by the current SENSES branch and the agreed
+  # string version. BRAIN output remains on the shared "1.0" convention.
+  select((.schema_version == "1.0" or .schema_version == 1) and .type == "metrics" and (.metrics|type=="object"))
   | select((epoch) >= ($now - $window) and (epoch) <= $now)
   | [(epoch), (.metrics.cpu.usage_percent // ""),
      (.metrics.memory.usage_percent // ""),
      ([.metrics.disk[]? | select(.total_bytes > 0) | (.free_bytes / .total_bytes * 100)] | if length==0 then "" else min end),
      (.metrics.temperature.celsius // "")]
   | @tsv' "$METRICS_FILE" 2>/dev/null)" || die 'failed to read metrics history'
+
+# Keep prediction host identity aligned with the collector record when the
+# deployment has not explicitly supplied SYSPET_HOST_NAME.
+if [[ -z "${SYSPET_HOST_NAME:-}" ]]; then
+  latest_metric_host="$(jq -r --argjson now "$(date -u +%s)" --argjson window "$((WINDOW_MINUTES*60))" '
+    def epoch: try ((.timestamp | fromdateiso8601)) catch 0;
+    select((.schema_version == "1.0" or .schema_version == 1) and .type == "metrics")
+    | select((epoch) >= ($now - $window) and (epoch) <= $now)
+    | .host // empty' "$METRICS_FILE" 2>/dev/null | tail -n 1)"
+  [[ -z "$latest_metric_host" ]] || HOST_NAME="$latest_metric_host"
+fi
 
 result="$(printf '%s\n' "$normalized" | awk -F '\t' \
   -v cpu_limit="$cpu_limit" -v mem_limit="$memory_limit" \
@@ -89,7 +102,7 @@ END {
 if [[ "$result" == insufficient_history ]]; then
   jq -cn --arg ts "$timestamp" --arg host "$HOST_NAME" --arg id "$prediction_id" \
     --argjson horizon "$HORIZON_MINUTES" \
-    '{schema_version:"1.0",timestamp:$ts,host:$host,type:"prediction",prediction_id:$id,status:"insufficient_data",horizon_minutes:$horizon,reason:"Fewer than three valid measurements are available in the recent history window."}' \
+    '{schema_version:"1.0",timestamp:$ts,host:$host,type:"prediction",prediction_id:$id,status:"normal",horizon_minutes:$horizon,reason:"Insufficient recent measurements for a reliable prediction.",related_metrics:{data_sufficient:false}}' \
     >> "$PREDICTIONS_FILE"
   exit 0
 fi
@@ -97,7 +110,7 @@ fi
 if [[ "$result" == no_issue ]]; then
   jq -cn --arg ts "$timestamp" --arg host "$HOST_NAME" --arg id "$prediction_id" \
     --argjson horizon "$HORIZON_MINUTES" \
-    '{schema_version:"1.0",timestamp:$ts,host:$host,type:"prediction",prediction_id:$id,status:"clear",horizon_minutes:$horizon,reason:"Recent measurements do not project any configured warning threshold within the prediction horizon."}' \
+    '{schema_version:"1.0",timestamp:$ts,host:$host,type:"prediction",prediction_id:$id,status:"normal",horizon_minutes:$horizon,reason:"Recent measurements do not project any configured warning threshold within the prediction horizon.",related_metrics:{data_sufficient:true}}' \
     >> "$PREDICTIONS_FILE"
   exit 0
 fi
@@ -108,5 +121,5 @@ jq -cn --arg schema_version '1.0' --arg timestamp "$timestamp" --arg host "$HOST
   --arg prediction_id "$prediction_id" --arg metric "$metric" --arg reason "$reason" \
   --argjson horizon_minutes "$HORIZON_MINUTES" --argjson projected_value "$projected" \
   --argjson observed_value "$observed" --argjson threshold "$threshold" \
-  '{schema_version:$schema_version,timestamp:$timestamp,host:$host,type:"prediction",prediction_id:$prediction_id,status:"warning",horizon_minutes:$horizon_minutes,reason:$reason,metric:$metric,projected_value:$projected_value,observed_value:$observed_value,threshold:$threshold}' \
+  '{schema_version:$schema_version,timestamp:$timestamp,host:$host,type:"prediction",prediction_id:$prediction_id,status:"warning",horizon_minutes:$horizon_minutes,reason:$reason,metric:$metric,projected_value:$projected_value,observed_value:$observed_value,threshold:$threshold,related_metrics:{data_sufficient:true,metric:$metric,projected_value:$projected_value,observed_value:$observed_value,threshold:$threshold}}' \
   >> "$PREDICTIONS_FILE"

@@ -25,10 +25,26 @@ with `SYSPET_HISTORY_WINDOW_MINUTES` and
 The predictor fits a linear trend against actual UTC sample times, projects from
 the latest observed value to the configured horizon, and bounds CPU, memory,
 and disk percentages to 0–100%. It evaluates metrics using the latest available
-history. Statuses are `warning`, `clear`, or `insufficient_data`. Warning
-predictions include the projected value, latest observed value, threshold, and
-explanation.
+history. Prediction statuses are `normal` and `warning`. A normal result marks
+`related_metrics.data_sufficient` false when there is not enough history to
+forecast. Warning predictions include the projected value, latest observed
+value, threshold, and explanation.
 Predictions are append-only JSON Lines records conforming to schema version 1.0.
+The Brain record contract is documented in `prediction.schema.json`.
+
+## Docker integration
+
+Build from the repository root with `docker build -f brain/Dockerfile -t syspet-brain .`.
+The image runs as UID/GID 10001 and needs a writable `/data` mount. The shared
+Compose file should build it with `context: .` and `dockerfile: brain/Dockerfile`;
+the FACE branch currently uses a bare Debian image and needs coordination with
+Omar before integration. The image includes Bash, awk, coreutils, and jq.
+
+For transition compatibility, the reader accepts metric `schema_version` as
+either integer `1` (current SENSES branch) or string `"1.0"` (shared convention).
+Brain output always uses the agreed string `"1.0"`. Unless
+`SYSPET_HOST_NAME` is explicitly set, predictions reuse the host from recent
+metric records so it matches the collector's host identity.
 The Brain record contract is documented in `prediction.schema.json`.
 
 The predictor rejects percentage thresholds outside 0–100 and temperature
