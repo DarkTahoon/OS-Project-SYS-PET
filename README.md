@@ -46,3 +46,13 @@ The web dashboard will be available at `http://localhost:8080`.
 - `shared/schemas/` — Shared JSON Lines schemas
 - `data/` — Shared runtime JSONL volume
 - `evidence/` — Stress diary, bug stories, and decision log
+
+---
+
+## Troubleshooting & Resolved Errors
+- **`ERROR: No matching distribution found for tflite-runtime` during `web` Docker build:** `openwakeword` requires `tflite-runtime`, which lacks Linux wheels for Python 3.12. Fixed by using `python:3.11-slim` in `web/Dockerfile`.
+- **`: invalid option name ... line 2: set: pipefail` in `collector` / `guard`:** Git on Windows checked out `.sh` files with `CRLF` (`\r\n`). Fixed by adding `.gitattributes` (`*.sh text eol=lf`) and normalizing all `.sh` files to `LF`.
+- **`guard-1 | wc: 'standard input': Is a directory` on Windows Docker Desktop:** When `/var/log/auth.log` does not exist on the host, Docker creates an empty directory at the mount target. Fixed in `guard/guarddog/monitor.sh` by checking `-f "$AUTH_LOG_PATH" && -r "$AUTH_LOG_PATH"`.
+- **Flat 2D pyramid / empty `Waiting for metrics...` in UI:** CSS `filter: drop-shadow` on `.pyramid` flattened `transform-style: preserve-3d` (moved glow to `.pyramid-stage::after`), and `data-client.js` now falls back to mock preview when `/api/v1/metrics` returns `[]`.
+
+*(Full error stories and root causes are also recorded in `evidence/bug-stories.md`.)*

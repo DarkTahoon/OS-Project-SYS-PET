@@ -83,3 +83,13 @@ review rather than presented as a captured runtime failure.
 - **Root cause:** Git on Windows checked out `.sh` files with `CRLF` (`\r\n`) line endings, so Linux `bash` inside the containers read `pipefail\r` as an invalid option name.
 - **Fix:** Added `.gitattributes` (`*.sh text eol=lf`) and normalized all `.sh` files (`collect.sh`, `monitor.sh`, `predict.sh`, and test scripts) to `LF`. See commit `37ea193`.
 - **Verification evidence:** Observed in `docker compose up --build` container logs.
+
+## 7. `wc: 'standard input': Is a directory` on Windows Docker Desktop (`guard-1`)
+
+- **Component:** GUARD DOG (`guard/guarddog/monitor.sh`)
+- **Owner:** Omar (Windows Docker integration) & Ziad (GUARD DOG)
+- **Error / observation:** `docker compose up --build` showed `guard-1 | wc: 'standard input': Is a directory` on every scan cycle.
+- **Initial assumption:** `wc -c` was receiving invalid shell redirection inside `monitor.sh`.
+- **Root cause:** On Windows Docker Desktop, `/var/log/auth.log` does not exist on the host, so Docker mounts an empty directory at `/var/log/auth.log`. `[[ -r "$AUTH_LOG_PATH" ]]` returned true for a directory, causing `wc -c < "$auth_file"` to fail.
+- **Fix:** Updated `guard/guarddog/monitor.sh` to check `[[ -f "$AUTH_LOG_PATH" && -r "$AUTH_LOG_PATH" ]]` so directories are skipped cleanly.
+- **Verification evidence:** Observed in `docker compose up --build` terminal output.

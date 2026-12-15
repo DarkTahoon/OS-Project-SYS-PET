@@ -77,7 +77,7 @@ get_failed_logins() {
       return 0
     fi
   fi
-  if [[ -r "$AUTH_LOG_PATH" ]]; then
+  if [[ -f "$AUTH_LOG_PATH" && -r "$AUTH_LOG_PATH" ]]; then
     local auth_file="$AUTH_LOG_PATH"
     local cursor_file="$STATE_DIR/auth-log.cursor"
     local inode size previous_inode previous_size
