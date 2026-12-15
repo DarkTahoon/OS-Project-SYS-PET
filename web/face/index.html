@@ -20,21 +20,56 @@
     </div>
   </header>
 
-  <main class="dashboard">
-    <!-- Hero Centerpiece: The Pyramid of Horus -->
-    <section class="hero-stage card">
-      <div class="hero-header">
-        <h2>
-          <span>Pyramid of Horus</span>
-          <span id="mood-trigger-badge" class="subtitle">All metrics normal</span>
-        </h2>
-        <div class="hero-controls">
-          <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
+  <main class="workspace">
+    <!-- Left / Main Area: True Instant Tabs (zero scrolling, voice-ready) -->
+    <section class="stats-workspace">
+      <nav class="panel-tabs" aria-label="Dashboard panels">
+        <button class="tab-btn active" data-panel="status">Status</button>
+        <button class="tab-btn" data-panel="cpu">CPU</button>
+        <button class="tab-btn" data-panel="ram">RAM</button>
+        <button class="tab-btn" data-panel="disk">Disk</button>
+        <button class="tab-btn" data-panel="network">Network</button>
+        <button class="tab-btn" data-panel="temperature">Temperature</button>
+        <button class="tab-btn" data-panel="brain">Brain</button>
+        <button class="tab-btn" data-panel="danger">Danger</button>
+      </nav>
+
+      <!-- Dynamic Tab Content Container -->
+      <div id="tab-view" class="tab-view card"></div>
+
+      <!-- Compact Voice Interface Bar (always reachable without scrolling) -->
+      <div class="card voice-bar">
+        <div class="voice-bar-left">
+          <span class="voice-dot" id="voice-dot"></span>
+          <strong id="voice-state-text">Voice Idle</strong>
+          <span class="subtitle">&middot; Wake: <code id="wake-word-label">[UNDECIDED]</code></span>
+          <span class="subtitle">&middot; Cmd: <span id="voice-last-cmd">None</span></span>
+          <span id="voice-spoken-text" class="subtitle"></span>
+          <span id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></span>
+        </div>
+        <div class="voice-controls">
+          <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
+          <button id="voice-ptt-btn" class="btn" type="button" disabled>Hold to Talk (PTT)</button>
         </div>
       </div>
+    </section>
 
-      <!-- Centered 3D Pyramid Stage with Thought Bubble & Live Pet Speech -->
+    <!-- Right Overlay Stage: Pyramid of Horus watching the statistics -->
+    <aside class="pet-stage-card card">
+      <div class="hero-header">
+        <h2>
+          <span>The Creature</span>
+          <span id="mood-trigger-badge" class="subtitle">All metrics normal</span>
+        </h2>
+        <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
+      </div>
+
       <div id="pyramid-stage" class="pyramid-stage" data-mood="happy">
+        <!-- Animated Aura Rings -->
+        <div class="pyramid-aura ring-1" aria-hidden="true"></div>
+        <div class="pyramid-aura ring-2" aria-hidden="true"></div>
+
+        <!-- Thought Bubble -->
         <div id="thought-bubble" class="thought-bubble" aria-live="polite">
           <span id="thought-icon" class="thought-icon">&#10024;</span>
           <span id="thought-text" class="thought-text">All calm!</span>
@@ -46,7 +81,6 @@
 
         <div id="pyramid-3d" class="pyramid">
           <div class="face front">
-            <!-- Eye of Horus SVG with rich multi-stop jewel iris & animated eyelids -->
             <svg class="horus-emblem" viewBox="0 0 120 78" aria-label="Eye of Horus">
               <defs>
                 <radialGradient id="horus-iris-grad" cx="42%" cy="38%" r="58%">
@@ -79,7 +113,6 @@
           <div class="face left"></div>
         </div>
 
-        <!-- Live Pet Status Readout -->
         <div id="pet-vitals" class="pet-vitals">
           <span>CPU <strong id="pet-cpu">--%</strong></span>
           <span>RAM <strong id="pet-ram">--%</strong></span>
@@ -88,116 +121,18 @@
         </div>
       </div>
 
-      <div class="hero-mood-bar">
-        <div class="mood-summary">
-          <span id="mood-name" class="mood-name">Happy</span>
-          <code id="ascii-face" class="mood-ascii">(^_^)</code>
-          <span id="mood-message" class="mood-message">All systems calm inside the pyramid.</span>
+      <div class="mood-banner">
+        <div class="mood-header">
+          <span class="mood-title-group">
+            <span id="mood-name" class="mood-name">Happy</span>
+            <code id="ascii-face" class="mood-ascii">(^_^)</code>
+          </span>
         </div>
+        <p id="mood-message" class="mood-message">All systems calm inside the pyramid.</p>
         <div id="mood-pills" class="mood-pills" aria-label="Preview moods"></div>
       </div>
-    </section>
-
-    <!-- Secondary Grid: Navigation, Metrics, Voice, Alerts, Brain, Guard Dog, History -->
-    <section class="content-column">
-      <nav class="panel-tabs" aria-label="Dashboard panels">
-        <button class="tab-btn active" data-panel="status">Status</button>
-        <button class="tab-btn" data-panel="cpu">CPU</button>
-        <button class="tab-btn" data-panel="ram">RAM</button>
-        <button class="tab-btn" data-panel="disk">Disk</button>
-        <button class="tab-btn" data-panel="network">Network</button>
-        <button class="tab-btn" data-panel="temperature">Temperature</button>
-        <button class="tab-btn" data-panel="brain">Brain</button>
-        <button class="tab-btn" data-panel="danger">Danger</button>
-      </nav>
-
-      <!-- Live System Statistics -->
-      <div id="panel-metrics" class="card">
-        <h2>
-          <span>Live System Metrics</span>
-          <span id="panel-focus-label" class="subtitle">Overview</span>
-        </h2>
-        <div id="metrics-grid" class="metrics-grid"></div>
-      </div>
-
-      <!-- Last 5 Alerts + Brain Prediction -->
-      <div class="split-grid">
-        <div id="panel-alerts" class="card">
-          <h2>
-            <span>Last 5 Alerts</span>
-            <span id="alerts-count" class="subtitle">0</span>
-          </h2>
-          <ul id="alerts-list" class="list-items"></ul>
-        </div>
-
-        <div id="panel-brain" class="card">
-          <h2>
-            <span>Brain (30m Prediction)</span>
-            <span id="brain-status" class="subtitle">--</span>
-          </h2>
-          <div id="brain-content" class="list-items"></div>
-        </div>
-      </div>
-
-      <!-- Guard Dog + Voice Interface -->
-      <div class="split-grid">
-        <div id="panel-danger" class="card">
-          <h2>
-            <span>Guard Dog (Security Events)</span>
-            <span id="security-count" class="subtitle">0</span>
-          </h2>
-          <ul id="security-list" class="list-items"></ul>
-        </div>
-
-        <div class="card">
-          <h2>
-            <span>Voice Interface</span>
-            <span class="subtitle">Wake word: <code id="wake-word-label">[UNDECIDED]</code></span>
-          </h2>
-          <div class="voice-controls">
-            <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
-            <button id="voice-ptt-btn" class="btn" type="button" disabled>Hold to Talk (PTT)</button>
-          </div>
-          <div class="voice-status-box">
-            <div>
-              <span id="voice-dot" class="voice-dot"></span>
-              <strong id="voice-state-text">Idle (microphone off)</strong>
-            </div>
-            <div class="subtitle">Last command: <span id="voice-last-cmd">None</span></div>
-            <div class="subtitle">Spoken reply: <span id="voice-spoken-text">--</span></div>
-            <div id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Recent History Table -->
-      <div class="card">
-        <h2>
-          <span>Recent Measurements</span>
-          <span class="subtitle">Latest records from metrics.jsonl</span>
-        </h2>
-        <div style="overflow-x: auto;">
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th>Time (UTC)</th>
-                <th>CPU %</th>
-                <th>RAM %</th>
-                <th>Disk %</th>
-                <th>Load (1m)</th>
-                <th>Temp (&deg;C)</th>
-              </tr>
-            </thead>
-            <tbody id="history-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    </aside>
   </main>
-
-  <footer class="meta-footer">
-    SysPet &middot; FACE Component (Omar) &middot; Plain HTML, CSS &amp; JavaScript
-  </footer>
 
   <script type="module" src="js/app.js"></script>
 </body>

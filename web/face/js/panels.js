@@ -1,6 +1,6 @@
 /**
- * Renders live system metrics, last 5 alerts, Brain predictions,
- * Guard Dog security events, and recent measurement history.
+ * Renders instant-switch tabbed views inside #tab-view (zero scrolling).
+ * Voice commands call focusPanel(panelName) to open the matching tab immediately.
  */
 function formatBytes(bytes) {
   if (bytes === null || bytes === undefined) return "--";
@@ -24,17 +24,10 @@ function escapeHtml(str) {
 
 export class PanelsView {
   constructor() {
-    this.metricsGrid = document.getElementById("metrics-grid");
-    this.alertsList = document.getElementById("alerts-list");
-    this.alertsCount = document.getElementById("alerts-count");
-    this.brainStatus = document.getElementById("brain-status");
-    this.brainContent = document.getElementById("brain-content");
-    this.securityCount = document.getElementById("security-count");
-    this.securityList = document.getElementById("security-list");
-    this.historyTbody = document.getElementById("history-tbody");
-    this.focusLabel = document.getElementById("panel-focus-label");
+    this.tabView = document.getElementById("tab-view");
     this.activePanel = "status";
-
+    this.lastState = null;
+    this.lastConfig = null;
     this.#bindTabs();
   }
 
@@ -47,212 +40,291 @@ export class PanelsView {
   }
 
   /**
-   * Highlights the requested panel/metric (also called by Voice UI on recognized commands).
+   * Immediately switches to the requested tab (also called by Voice UI).
    */
   focusPanel(panelName) {
+    const valid = ["status", "cpu", "ram", "disk", "network", "temperature", "brain", "danger"];
     const normalized = String(panelName || "status").toLowerCase();
-    this.activePanel = normalized;
-    this.focusLabel.textContent = normalized.toUpperCase();
+    this.activePanel = valid.includes(normalized) ? normalized : "status";
 
     for (const btn of document.querySelectorAll(".tab-btn")) {
-      btn.classList.toggle("active", btn.dataset.panel === normalized);
+      btn.classList.toggle("active", btn.dataset.panel === this.activePanel);
     }
 
-    for (const tile of this.metricsGrid.querySelectorAll(".metric-tile")) {
-      tile.classList.toggle("highlighted", tile.dataset.metric === normalized);
-    }
-
-    const scrollTargets = {
-      brain: document.getElementById("panel-brain"),
-      danger: document.getElementById("panel-danger")
-    };
-    const target = scrollTargets[normalized] || document.getElementById("panel-metrics");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (this.lastState && this.lastConfig) {
+      this.render(this.lastState, this.lastConfig, true);
     }
   }
 
-  render(state, config) {
+  render(state, config, animate = false) {
+    this.lastState = state;
+    this.lastConfig = config;
+
+    if (animate) {
+      this.tabView.classList.remove("tab-enter");
+      void this.tabView.offsetWidth;
+      this.tabView.classList.add("tab-enter");
+    }
+
     const latest = state.metricsHistory[state.metricsHistory.length - 1];
-    this.#renderMetrics(latest, config);
-    this.#renderAlerts(state.alerts);
-    this.#renderBrain(state.predictions);
-    this.#renderSecurity(state.securityEvents);
-    this.#renderHistory(state.metricsHistory);
+    switch (this.activePanel) {
+      case "cpu":
+        this.tabView.innerHTML = this.#renderCpuTab(latest, state.metricsHistory, config);
+        break;
+      case "ram":
+        this.tabView.innerHTML = this.#renderRamTab(latest, state.metricsHistory, config);
+        break;
+      case "disk":
+        this.tabView.innerHTML = this.#renderDiskTab(latest, config);
+        break;
+      case "network":
+        this.tabView.innerHTML = this.#renderNetworkTab(latest);
+        break;
+      case "temperature":
+        this.tabView.innerHTML = this.#renderTempTab(latest, state.metricsHistory, config);
+        break;
+      case "brain":
+        this.tabView.innerHTML = this.#renderBrainTab(state.predictions);
+        break;
+      case "danger":
+        this.tabView.innerHTML = this.#renderDangerTab(state.securityEvents, state.alerts);
+        break;
+      case "status":
+      default:
+        this.tabView.innerHTML = this.#renderStatusTab(latest, state, config);
+        this.#bindOverviewClicks();
+        break;
+    }
   }
 
-  #renderMetrics(record, config) {
-    if (!record || !record.metrics) {
-      this.metricsGrid.innerHTML = `<div class="subtitle">Waiting for metrics...</div>`;
-      return;
-    }
-
-    const m = record.metrics;
-    const t = config.thresholds;
-    const primaryDisk = (m.disk && m.disk[0]) || { mount: "/", usage_percent: 0, free_bytes: 0, total_bytes: 0 };
-    const netRx = (m.network || []).reduce((acc, n) => acc + (n.rx_bytes || 0), 0);
-    const netTx = (m.network || []).reduce((acc, n) => acc + (n.tx_bytes || 0), 0);
-    const tempC = m.temperature ? m.temperature.celsius : null;
-
-    const tiles = [
-      {
-        key: "cpu",
-        label: "CPU Usage",
-        value: `${m.cpu?.usage_percent ?? "--"}%`,
-        sub: `Load: ${m.load?.one ?? "--"} / ${m.load?.five ?? "--"} / ${m.load?.fifteen ?? "--"}`,
-        pct: m.cpu?.usage_percent ?? 0,
-        warn: t.cpuTiredPercent
-      },
-      {
-        key: "ram",
-        label: "Memory (RAM)",
-        value: `${m.memory?.usage_percent ?? "--"}%`,
-        sub: `${formatBytes(m.memory?.used_bytes)} / ${formatBytes(m.memory?.total_bytes)}`,
-        pct: m.memory?.usage_percent ?? 0,
-        warn: t.vmMemoryFeverPercent
-      },
-      {
-        key: "disk",
-        label: `Disk (${primaryDisk.mount})`,
-        value: `${primaryDisk.usage_percent}%`,
-        sub: `Free: ${formatBytes(primaryDisk.free_bytes)}`,
-        pct: primaryDisk.usage_percent,
-        warn: t.diskHungryPercent
-      },
-      {
-        key: "network",
-        label: "Network I/O",
-        value: `${formatBytes(netRx)}`,
-        sub: `RX total · TX ${formatBytes(netTx)}`,
-        pct: null
-      },
-      {
-        key: "temperature",
-        label: "Temperature",
-        value: tempC !== null && tempC !== undefined ? `${tempC} °C` : "N/A (VM)",
-        sub: tempC !== null && tempC !== undefined ? `Fever >= ${t.tempFeverCelsius}°C` : `VM fallback: RAM >= ${t.vmMemoryFeverPercent}%`,
-        pct: tempC !== null && tempC !== undefined ? Math.min(100, tempC) : null,
-        warn: t.tempFeverCelsius
-      }
-    ];
-
-    this.metricsGrid.innerHTML = tiles
-      .map((tile) => {
-        const cls = this.activePanel === tile.key ? "metric-tile highlighted" : "metric-tile";
-        let barHtml = "";
-        if (tile.pct !== null) {
-          const level = tile.pct >= tile.warn ? "crit" : tile.pct >= tile.warn * 0.8 ? "warn" : "";
-          barHtml = `<div class="progress-track"><div class="progress-fill ${level}" style="width:${Math.min(100, Math.max(0, tile.pct))}%"></div></div>`;
-        }
-        return `
-          <div class="${cls}" data-metric="${tile.key}">
-            <div class="metric-label">${escapeHtml(tile.label)}</div>
-            <div class="metric-value">${escapeHtml(tile.value)}</div>
-            <div class="metric-sub">${escapeHtml(tile.sub)}</div>
-            ${barHtml}
-          </div>
-        `;
-      })
-      .join("");
-
-    for (const el of this.metricsGrid.querySelectorAll(".metric-tile")) {
+  #bindOverviewClicks() {
+    for (const el of this.tabView.querySelectorAll(".metric-tile[data-metric]")) {
       el.addEventListener("click", () => this.focusPanel(el.dataset.metric));
     }
   }
 
-  #renderAlerts(alerts) {
-    // Assignment minimum requirement: show the last 5 alerts
-    const lastFive = (alerts || []).slice(-5).reverse();
-    this.alertsCount.textContent = `${(alerts || []).length} total`;
-
-    if (lastFive.length === 0) {
-      this.alertsList.innerHTML = `<li class="list-item">No alerts recorded.</li>`;
-      return;
-    }
-
-    this.alertsList.innerHTML = lastFive
-      .map(
-        (a) => `
-        <li class="list-item ${escapeHtml(a.severity || "info")}">
-          <div class="item-meta">
-            <span>${escapeHtml(a.source || "system")} &middot; ${escapeHtml(a.severity || "info")}</span>
-            <span>${escapeHtml(a.timestamp || "")}</span>
-          </div>
-          <div>${escapeHtml(a.message || "")}</div>
-        </li>
-      `
-      )
-      .join("");
+  #progressBar(pct, warnThreshold) {
+    if (pct === null || pct === undefined) return "";
+    const level = pct >= warnThreshold ? "crit" : pct >= warnThreshold * 0.8 ? "warn" : "";
+    return `<div class="progress-track"><div class="progress-fill ${level}" style="width:${Math.min(100, Math.max(0, pct))}%"></div></div>`;
   }
 
-  #renderBrain(predictions) {
-    const latest = (predictions || [])[predictions.length - 1];
-    if (!latest) {
-      this.brainStatus.textContent = "Waiting";
-      this.brainContent.innerHTML = `<div class="list-item">No 30-minute predictions published yet.</div>`;
-      return;
+  #renderStatusTab(record, state, config) {
+    if (!record || !record.metrics) {
+      return `<h2><span>System Status</span></h2><p class="subtitle">Waiting for metrics...</p>`;
     }
+    const m = record.metrics;
+    const t = config.thresholds;
+    const disk = (m.disk && m.disk[0]) || { mount: "/", usage_percent: 0, free_bytes: 0 };
+    const netRx = (m.network || []).reduce((acc, n) => acc + (n.rx_bytes || 0), 0);
+    const netTx = (m.network || []).reduce((acc, n) => acc + (n.tx_bytes || 0), 0);
+    const tempC = m.temperature ? m.temperature.celsius : null;
+    const lastFiveAlerts = (state.alerts || []).slice(-5).reverse();
+    const latestPred = (state.predictions || [])[state.predictions.length - 1];
 
-    this.brainStatus.textContent = `${latest.status || "ok"} (${latest.horizon_minutes || 30}m)`;
-    const sev = latest.status === "ok" || latest.status === "normal" ? "info" : "warning";
-    this.brainContent.innerHTML = `
-      <div class="list-item ${sev}">
-        <div class="item-meta">
-          <span>Horizon: ${escapeHtml(latest.horizon_minutes ?? 30)} min</span>
-          <span>${escapeHtml(latest.timestamp || "")}</span>
+    return `
+      <h2><span>System Status Overview</span><span class="subtitle">Click any card to inspect</span></h2>
+      <div class="metrics-grid">
+        <div class="metric-tile" data-metric="cpu">
+          <div class="metric-label">CPU Usage</div>
+          <div class="metric-value">${escapeHtml(m.cpu?.usage_percent ?? "--")}%</div>
+          <div class="metric-sub">Load: ${escapeHtml(m.load?.one ?? "--")} / ${escapeHtml(m.load?.five ?? "--")}</div>
+          ${this.#progressBar(m.cpu?.usage_percent ?? 0, t.cpuTiredPercent)}
         </div>
-        <div>${escapeHtml(latest.reason || "No explanation provided.")}</div>
+        <div class="metric-tile" data-metric="ram">
+          <div class="metric-label">Memory (RAM)</div>
+          <div class="metric-value">${escapeHtml(m.memory?.usage_percent ?? "--")}%</div>
+          <div class="metric-sub">${formatBytes(m.memory?.used_bytes)} / ${formatBytes(m.memory?.total_bytes)}</div>
+          ${this.#progressBar(m.memory?.usage_percent ?? 0, t.vmMemoryFeverPercent)}
+        </div>
+        <div class="metric-tile" data-metric="disk">
+          <div class="metric-label">Disk (${escapeHtml(disk.mount)})</div>
+          <div class="metric-value">${escapeHtml(disk.usage_percent)}%</div>
+          <div class="metric-sub">Free: ${formatBytes(disk.free_bytes)}</div>
+          ${this.#progressBar(disk.usage_percent, t.diskHungryPercent)}
+        </div>
+        <div class="metric-tile" data-metric="network">
+          <div class="metric-label">Network I/O</div>
+          <div class="metric-value">${formatBytes(netRx)}</div>
+          <div class="metric-sub">TX ${formatBytes(netTx)}</div>
+        </div>
+        <div class="metric-tile" data-metric="temperature">
+          <div class="metric-label">Temperature</div>
+          <div class="metric-value">${tempC !== null && tempC !== undefined ? `${escapeHtml(tempC)} °C` : "N/A (VM)"}</div>
+          <div class="metric-sub">${tempC !== null ? `Fever >= ${t.tempFeverCelsius}°C` : `VM fallback: RAM >= ${t.vmMemoryFeverPercent}%`}</div>
+          ${tempC !== null ? this.#progressBar(tempC, t.tempFeverCelsius) : ""}
+        </div>
+      </div>
+
+      <div class="split-grid" style="margin-top: 14px;">
+        <div>
+          <h3>Last 5 Alerts (${(state.alerts || []).length})</h3>
+          <ul class="list-items">
+            ${lastFiveAlerts.length === 0
+              ? `<li class="list-item">No alerts recorded.</li>`
+              : lastFiveAlerts.map((a) => `
+                <li class="list-item ${escapeHtml(a.severity || "info")}">
+                  <div class="item-meta"><span>${escapeHtml(a.source)} &middot; ${escapeHtml(a.severity)}</span><span>${escapeHtml(a.timestamp)}</span></div>
+                  <div>${escapeHtml(a.message)}</div>
+                </li>`).join("")}
+          </ul>
+        </div>
+        <div>
+          <h3>Brain (30m) &amp; Guard Dog</h3>
+          <div class="list-items">
+            <div class="list-item ${latestPred && latestPred.status !== "ok" && latestPred.status !== "normal" ? "warning" : "info"}">
+              <div class="item-meta"><span>Brain Prediction</span><span>${escapeHtml(latestPred?.status ?? "waiting")}</span></div>
+              <div>${escapeHtml(latestPred?.reason ?? "No predictions published yet.")}</div>
+            </div>
+            <div class="list-item ${(state.securityEvents || []).length > 0 ? "critical" : "info"}">
+              <div class="item-meta"><span>Guard Dog</span><span>${(state.securityEvents || []).length} events</span></div>
+              <div>${(state.securityEvents || []).length === 0 ? "No suspicious activity detected." : escapeHtml(state.securityEvents[state.securityEvents.length - 1].message)}</div>
+            </div>
+          </div>
+        </div>
       </div>
     `;
   }
 
-  #renderSecurity(events) {
-    const recent = (events || []).slice(-5).reverse();
-    this.securityCount.textContent = `${(events || []).length} events`;
-
-    if (recent.length === 0) {
-      this.securityList.innerHTML = `<li class="list-item">Guard Dog reports no suspicious activity.</li>`;
-      return;
-    }
-
-    this.securityList.innerHTML = recent
-      .map(
-        (ev) => `
-        <li class="list-item ${escapeHtml(ev.severity || "warning")}">
-          <div class="item-meta">
-            <span>${escapeHtml(ev.source || "guarddog")} &middot; ${escapeHtml(ev.severity || "warning")}</span>
-            <span>${escapeHtml(ev.timestamp || "")}</span>
-          </div>
-          <div>${escapeHtml(ev.message || "")}</div>
-        </li>
-      `
-      )
-      .join("");
+  #renderCpuTab(record, history, config) {
+    const m = record?.metrics || {};
+    const cpu = m.cpu?.usage_percent ?? 0;
+    const t = config.thresholds;
+    const rows = (history || []).slice(-6).reverse();
+    return `
+      <h2><span>CPU &amp; Load Average</span><span class="subtitle">Tired threshold: ${t.cpuTiredPercent}% / Load ${t.loadOneTired}</span></h2>
+      <div class="metrics-grid">
+        <div class="metric-tile"><div class="metric-label">CPU Usage</div><div class="metric-value">${escapeHtml(cpu)}%</div>${this.#progressBar(cpu, t.cpuTiredPercent)}</div>
+        <div class="metric-tile"><div class="metric-label">Load (1m)</div><div class="metric-value">${escapeHtml(m.load?.one ?? "--")}</div><div class="metric-sub">5m: ${escapeHtml(m.load?.five ?? "--")} &middot; 15m: ${escapeHtml(m.load?.fifteen ?? "--")}</div></div>
+      </div>
+      <h3 style="margin-top:14px;">Recent CPU Samples</h3>
+      <table class="history-table">
+        <thead><tr><th>Time (UTC)</th><th>CPU %</th><th>Load 1m</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td>${escapeHtml(r.timestamp)}</td><td>${escapeHtml(r.metrics?.cpu?.usage_percent ?? "--")}%</td><td>${escapeHtml(r.metrics?.load?.one ?? "--")}</td></tr>`).join("")}</tbody>
+      </table>
+    `;
   }
 
-  #renderHistory(history) {
-    const rows = (history || []).slice(-8).reverse();
-    if (rows.length === 0) {
-      this.historyTbody.innerHTML = `<tr><td colspan="6" class="subtitle">No historical measurements yet.</td></tr>`;
-      return;
-    }
+  #renderRamTab(record, history, config) {
+    const mem = record?.metrics?.memory || {};
+    const pct = mem.usage_percent ?? 0;
+    const t = config.thresholds;
+    const rows = (history || []).slice(-6).reverse();
+    return `
+      <h2><span>Memory (RAM)</span><span class="subtitle">VM Fever fallback: ${t.vmMemoryFeverPercent}%</span></h2>
+      <div class="metrics-grid">
+        <div class="metric-tile"><div class="metric-label">RAM Usage</div><div class="metric-value">${escapeHtml(pct)}%</div>${this.#progressBar(pct, t.vmMemoryFeverPercent)}</div>
+        <div class="metric-tile"><div class="metric-label">Used / Total</div><div class="metric-value">${formatBytes(mem.used_bytes)}</div><div class="metric-sub">Available: ${formatBytes(mem.available_bytes)} of ${formatBytes(mem.total_bytes)}</div></div>
+      </div>
+      <h3 style="margin-top:14px;">Recent Memory Samples</h3>
+      <table class="history-table">
+        <thead><tr><th>Time (UTC)</th><th>RAM %</th><th>Used</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td>${escapeHtml(r.timestamp)}</td><td>${escapeHtml(r.metrics?.memory?.usage_percent ?? "--")}%</td><td>${formatBytes(r.metrics?.memory?.used_bytes)}</td></tr>`).join("")}</tbody>
+      </table>
+    `;
+  }
 
-    this.historyTbody.innerHTML = rows
-      .map((r) => {
-        const m = r.metrics || {};
-        const diskPct = m.disk && m.disk[0] ? m.disk[0].usage_percent : "--";
-        const temp = m.temperature && m.temperature.celsius !== null ? m.temperature.celsius : "N/A";
-        return `
-          <tr>
-            <td>${escapeHtml(r.timestamp)}</td>
-            <td>${escapeHtml(m.cpu?.usage_percent ?? "--")}%</td>
-            <td>${escapeHtml(m.memory?.usage_percent ?? "--")}%</td>
-            <td>${escapeHtml(diskPct)}%</td>
-            <td>${escapeHtml(m.load?.one ?? "--")}</td>
-            <td>${escapeHtml(temp)}</td>
-          </tr>
-        `;
-      })
-      .join("");
+  #renderDiskTab(record, config) {
+    const disks = record?.metrics?.disk || [];
+    const t = config.thresholds;
+    return `
+      <h2><span>Storage &amp; Mounts</span><span class="subtitle">Hungry threshold: ${t.diskHungryPercent}%</span></h2>
+      <div class="metrics-grid">
+        ${disks.length === 0 ? `<div class="subtitle">No disk measurements.</div>` : disks.map((d) => `
+          <div class="metric-tile">
+            <div class="metric-label">Mount ${escapeHtml(d.mount)}</div>
+            <div class="metric-value">${escapeHtml(d.usage_percent)}%</div>
+            <div class="metric-sub">Free ${formatBytes(d.free_bytes)} / ${formatBytes(d.total_bytes)}</div>
+            ${this.#progressBar(d.usage_percent, t.diskHungryPercent)}
+          </div>`).join("")}
+      </div>
+    `;
+  }
+
+  #renderNetworkTab(record) {
+    const nets = record?.metrics?.network || [];
+    return `
+      <h2><span>Network Interfaces</span><span class="subtitle">Live RX / TX counters</span></h2>
+      <div class="metrics-grid">
+        ${nets.length === 0 ? `<div class="subtitle">No network interfaces reported.</div>` : nets.map((n) => `
+          <div class="metric-tile">
+            <div class="metric-label">${escapeHtml(n.interface)}</div>
+            <div class="metric-value">${formatBytes(n.rx_bytes)}</div>
+            <div class="metric-sub">RX total &middot; TX ${formatBytes(n.tx_bytes)}</div>
+          </div>`).join("")}
+      </div>
+    `;
+  }
+
+  #renderTempTab(record, history, config) {
+    const temp = record?.metrics?.temperature?.celsius;
+    const t = config.thresholds;
+    const rows = (history || []).slice(-6).reverse();
+    return `
+      <h2><span>Temperature</span><span class="subtitle">Feverish threshold: ${t.tempFeverCelsius}°C</span></h2>
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-label">CPU Sensor</div>
+          <div class="metric-value">${temp !== null && temp !== undefined ? `${escapeHtml(temp)} °C` : "N/A (VM)"}</div>
+          <div class="metric-sub">${temp !== null && temp !== undefined ? `Healthy below ${t.tempFeverCelsius}°C` : `VM fallback active: RAM >= ${t.vmMemoryFeverPercent}%`}</div>
+          ${temp !== null && temp !== undefined ? this.#progressBar(temp, t.tempFeverCelsius) : ""}
+        </div>
+      </div>
+      <h3 style="margin-top:14px;">Recent Temperature Samples</h3>
+      <table class="history-table">
+        <thead><tr><th>Time (UTC)</th><th>Temp (&deg;C)</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td>${escapeHtml(r.timestamp)}</td><td>${r.metrics?.temperature?.celsius ?? "N/A"}</td></tr>`).join("")}</tbody>
+      </table>
+    `;
+  }
+
+  #renderBrainTab(predictions) {
+    const list = (predictions || []).slice(-5).reverse();
+    return `
+      <h2><span>Brain — 30-Minute Predictions</span><span class="subtitle">${list.length} records</span></h2>
+      <div class="list-items">
+        ${list.length === 0
+          ? `<div class="list-item">No 30-minute predictions published yet.</div>`
+          : list.map((p) => `
+            <div class="list-item ${p.status === "ok" || p.status === "normal" ? "info" : "warning"}">
+              <div class="item-meta"><span>Status: ${escapeHtml(p.status)} (${escapeHtml(p.horizon_minutes ?? 30)}m)</span><span>${escapeHtml(p.timestamp)}</span></div>
+              <div>${escapeHtml(p.reason)}</div>
+            </div>`).join("")}
+      </div>
+    `;
+  }
+
+  #renderDangerTab(securityEvents, alerts) {
+    const events = (securityEvents || []).slice(-5).reverse();
+    const lastFive = (alerts || []).slice(-5).reverse();
+    return `
+      <h2><span>Guard Dog &amp; Security Alerts</span><span class="subtitle">${events.length} security events</span></h2>
+      <div class="split-grid">
+        <div>
+          <h3>Security Events</h3>
+          <ul class="list-items">
+            ${events.length === 0
+              ? `<li class="list-item">Guard Dog reports no suspicious activity.</li>`
+              : events.map((ev) => `
+                <li class="list-item ${escapeHtml(ev.severity || "warning")}">
+                  <div class="item-meta"><span>${escapeHtml(ev.source)} &middot; ${escapeHtml(ev.severity)}</span><span>${escapeHtml(ev.timestamp)}</span></div>
+                  <div>${escapeHtml(ev.message)}</div>
+                </li>`).join("")}
+          </ul>
+        </div>
+        <div>
+          <h3>Last 5 Alerts</h3>
+          <ul class="list-items">
+            ${lastFive.length === 0
+              ? `<li class="list-item">No alerts recorded.</li>`
+              : lastFive.map((a) => `
+                <li class="list-item ${escapeHtml(a.severity || "info")}">
+                  <div class="item-meta"><span>${escapeHtml(a.source)} &middot; ${escapeHtml(a.severity)}</span><span>${escapeHtml(a.timestamp)}</span></div>
+                  <div>${escapeHtml(a.message)}</div>
+                </li>`).join("")}
+          </ul>
+        </div>
+      </div>
+    `;
   }
 }

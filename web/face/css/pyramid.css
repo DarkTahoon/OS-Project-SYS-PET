@@ -39,6 +39,30 @@
   box-sizing: border-box;
 }
 
+/* Animated Aura Rings behind the Pyramid */
+.pyramid-aura {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px dashed var(--eye-iris-inner);
+  opacity: 0.28;
+  transition: border-color 0.35s ease;
+}
+
+.pyramid-aura.ring-1 {
+  width: 245px;
+  height: 245px;
+  animation: aura-spin 18s linear infinite;
+}
+
+.pyramid-aura.ring-2 {
+  width: 295px;
+  height: 295px;
+  border-style: dotted;
+  opacity: 0.18;
+  animation: aura-spin-rev 26s linear infinite;
+}
+
 /* Ambient floor shadow & glow behind the 3D pyramid (safe for preserve-3d) */
 .pyramid-stage::after {
   content: "";
@@ -391,9 +415,18 @@
 }
 
 @keyframes horus-gaze {
-  0%, 35%, 100% { transform: translate(0px, 0px); }
-  45%, 60% { transform: translate(-5px, -1px); }
-  70%, 85% { transform: translate(5px, -1px); }
+  0%, 55%, 100% { transform: translate(-5px, 0px); }
+  70%, 85% { transform: translate(-2px, -1px); }
+}
+
+@keyframes aura-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aura-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
 @keyframes horus-worried {
