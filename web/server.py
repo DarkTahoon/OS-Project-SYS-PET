@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 from datetime import datetime, timezone
@@ -18,9 +19,16 @@ THRESHOLDS_FILE = Path(os.environ.get("SYSPET_THRESHOLDS_FILE", ROOT_DIR / "shar
 PORT = int(os.environ.get("PORT", "8080"))
 
 try:
-    from voice.audio_pipeline import LocalVoicePipeline  # type: ignore
+    from voice.audio_pipeline import COMMANDS, LocalVoicePipeline  # type: ignore
+    from voice.command_router import error_event, route_transcript_events, status_event  # type: ignore
+    from voice.speech_synthesis import synthesize_wav  # type: ignore
 except Exception:
+    COMMANDS = []
     LocalVoicePipeline = None
+    error_event = None
+    route_transcript_events = None
+    status_event = None
+    synthesize_wav = None
 
 
 def utc_now() -> str:
@@ -79,6 +87,82 @@ def build_voice_snapshot() -> dict[str, Any]:
         "security_alert_count": len(active_sec),
         "prediction_summary": latest_pred.get("reason", ""),
     }
+
+
+class VoskDirectSession:
+    """Fallback/PTT voice session using Vosk + Ziad's command_router & espeak-ng
+    when no openWakeWord .tflite file is configured (supports 'Ram-Sys <cmd>' or PTT)."""
+
+    WAKE_ALIASES = ("ram-sys", "ram sys", "ramses", "ramsis", "ram system")
+
+    def __init__(self, ptt_mode: bool = False) -> None:
+        self.ptt_mode = ptt_mode
+        self.vosk_path = Path(os.environ.get("SYSPET_VOSK_MODEL_PATH", ""))
+        self.model = None
+        self.recognizer = None
+
+    def start(self) -> list[dict[str, Any]]:
+        if not self.vosk_path.is_dir():
+            return [error_event(f"Vosk model directory not found: {self.vosk_path}")]
+        try:
+            from vosk import KaldiRecognizer, Model  # type: ignore
+
+            grammar = json.dumps(list(COMMANDS) + list(self.WAKE_ALIASES) + ["[unk]"])
+            self.model = Model(str(self.vosk_path))
+            self.recognizer = KaldiRecognizer(self.model, 16000, grammar)
+            return [status_event("listening")]
+        except Exception as exc:
+            return [error_event(f"Could not start Vosk recognizer: {exc}")]
+
+    def feed_audio(self, pcm_s16le: bytes) -> list[dict[str, Any]]:
+        if self.recognizer is None:
+            return []
+        if not self.recognizer.AcceptWaveform(pcm_s16le):
+            return []
+        result = json.loads(self.recognizer.Result() or "{}")
+        text = (result.get("text") or "").strip().lower()
+        if not text or text == "[unk]":
+            return []
+        return self._route_text(text)
+
+    def _route_text(self, text: str) -> list[dict[str, Any]]:
+        events: list[dict[str, Any]] = []
+        cleaned = text
+        wake_found = False
+        for alias in self.WAKE_ALIASES:
+            if alias in cleaned:
+                wake_found = True
+                cleaned = cleaned.replace(alias, "").strip()
+
+        if not self.ptt_mode and not wake_found:
+            return []
+
+        if wake_found:
+            events.append({
+                "type": "voice.wake_detected",
+                "timestamp": utc_now(),
+                "wake_word": os.environ.get("SYSPET_WAKE_WORD", "Ram-Sys"),
+            })
+
+        if not cleaned:
+            return events
+
+        routed = route_transcript_events(cleaned, build_voice_snapshot())
+        for ev in routed:
+            if ev.get("type") == "voice.response" and synthesize_wav is not None:
+                try:
+                    wav_bytes = synthesize_wav(ev["response_text"])
+                    ev["audio_format"] = "audio/wav"
+                    ev["audio_base64"] = base64.b64encode(wav_bytes).decode("ascii")
+                except Exception:
+                    pass
+            events.append(ev)
+        return events
+
+    def stop(self) -> list[dict[str, Any]]:
+        self.recognizer = None
+        self.model = None
+        return [status_event("disabled")]
 
 
 async def handle_config(_: web.Request) -> web.Response:
@@ -177,7 +261,13 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
         await ws.close()
         return ws
 
-    pipeline = LocalVoicePipeline(snapshot_provider=build_voice_snapshot)
+    wake_model = Path(os.environ.get("SYSPET_WAKE_MODEL_PATH", ""))
+    ptt_mode = request.query.get("mode") == "ptt"
+    if wake_model.is_file() and not ptt_mode:
+        pipeline: Any = LocalVoicePipeline(snapshot_provider=build_voice_snapshot)
+    else:
+        pipeline = VoskDirectSession(ptt_mode=ptt_mode)
+
     try:
         for ev in await asyncio.to_thread(pipeline.start):
             await ws.send_json(ev)

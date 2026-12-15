@@ -108,7 +108,8 @@ export class VoiceUI {
     }
 
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${proto}//${window.location.host}${this.config.apiBase}/voice`;
+    const modeQuery = pttOnly ? "?mode=ptt" : "";
+    const wsUrl = `${proto}//${window.location.host}${this.config.apiBase}/voice${modeQuery}`;
 
     try {
       const ws = new WebSocket(wsUrl);

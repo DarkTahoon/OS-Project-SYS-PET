@@ -30,7 +30,9 @@ node web/dev-server.mjs
 ```
 Then open `http://localhost:8080/index.html` (and `/report.html` for the 1-hour report).
 
-### Run Full Stack (Once Integrated)
+### Run Full Stack (Docker)
+1. *(Optional, for offline voice recognition)* Download `vosk-model-small-en-us-0.15` into `voice/models/vosk-model-small-en-us-0.15`.
+2. Start all 4 containers:
 ```bash
 docker compose up --build
 ```
