@@ -45,16 +45,16 @@
 
 ## Known limits
 
-- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`b2d1015`) and `origin/brain` (`a642cb8`); neither is merged into `main` yet.
+- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`a07b19e`) and `origin/brain` (`a642cb8`); neither is merged into `main` yet.
 - FACE and BRAIN now use the shared string record version `"1.0"`; SENSES, GUARD DOG, and the local record schemas have been aligned to that convention.
-- Latest FACE commit `b2d1015` updates the integration document to the PCM/`voice.*` contract, builds BRAIN from `brain/Dockerfile`, mounts shared thresholds into SENSES, mounts `./models` read-only into Web, and adds PTT UI gating. Confirm PTT behavior during integrated review, including behavior when continuous voice is already enabled.
+- Latest FACE commit `a07b19e` updates the integration document to the PCM/`voice.*` contract, builds BRAIN from `brain/Dockerfile`, mounts shared thresholds into SENSES, mounts `./models` read-only into Web, and gates PTT-only audio across microphone and WebSocket startup. Confirm behavior during integrated review, including interaction with continuous voice.
 - Voice processing still requires locally supplied wake-word and Vosk models and a selected `SYSPET_WAKE_WORD`; the Compose mounts and environment hooks are present, but model availability is a team dependency.
 - SENSES and GUARD DOG smoke checks and voice-router unit tests passed in Ubuntu WSL. The Brain test suite could not run because `jq` is not installed in that WSL distro. Docker Compose could not be checked because Docker CLI is unavailable here.
 - Authentication log access depends on host permissions. Temperature is null when no readable thermal zone exists.
 
 ## Remote branch review and integration blockers
 
-- **Ziad / FACE integration:** pushed `origin/face` at `b2d1015`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, and updated Compose file are present there. The voice PCM/event contract and shared voice documentation are aligned.
+- **Ziad / FACE integration:** pushed `origin/face` at `a07b19e`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, and updated Compose file are present there. The voice PCM/event contract and shared voice documentation are aligned.
 - **Garf / BRAIN:** pushed `origin/brain`; the predictor accepts SENSES records and emits the aligned prediction contract. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
 - **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
 
