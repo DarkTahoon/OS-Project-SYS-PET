@@ -103,12 +103,12 @@ body {
 }
 
 .workspace {
-  max-width: 1380px;
+  max-width: 1420px;
   margin: 0 auto;
   padding: 16px 20px;
   display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: 18px;
+  grid-template-columns: 1fr 500px;
+  gap: 20px;
   align-items: start;
 }
 

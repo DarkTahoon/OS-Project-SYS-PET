@@ -16,11 +16,6 @@ export class PyramidView {
     this.pillsEl = document.getElementById("mood-pills");
     this.autoBtn = document.getElementById("mood-auto-btn");
 
-    this.petCpuEl = document.getElementById("pet-cpu");
-    this.petRamEl = document.getElementById("pet-ram");
-    this.petDiskEl = document.getElementById("pet-disk");
-    this.petTempEl = document.getElementById("pet-temp");
-
     this.onSelectManualMood = onSelectManualMood;
 
     this.#renderPills();
@@ -44,7 +39,7 @@ export class PyramidView {
     }
   }
 
-  render(mood, isManualOverride = false, latestMetric = null) {
+  render(mood, isManualOverride = false) {
     this.stageEl.dataset.mood = mood.key;
     this.thoughtIconEl.textContent = mood.thoughtIcon;
     this.thoughtTextEl.textContent = mood.thoughtText;
@@ -56,16 +51,6 @@ export class PyramidView {
 
     for (const pill of this.pillsEl.querySelectorAll(".mood-pill")) {
       pill.classList.toggle("current", pill.dataset.mood === mood.key);
-    }
-
-    if (latestMetric && latestMetric.metrics) {
-      const m = latestMetric.metrics;
-      const diskPct = m.disk && m.disk[0] ? `${m.disk[0].usage_percent}%` : "--%";
-      const tempC = m.temperature && m.temperature.celsius !== null ? `${m.temperature.celsius}°C` : "VM";
-      this.petCpuEl.textContent = `${m.cpu?.usage_percent ?? "--"}%`;
-      this.petRamEl.textContent = `${m.memory?.usage_percent ?? "--"}%`;
-      this.petDiskEl.textContent = diskPct;
-      this.petTempEl.textContent = tempC;
     }
   }
 }

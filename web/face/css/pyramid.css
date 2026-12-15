@@ -1,5 +1,5 @@
 /*
- * 3D Pyramid of Horus (centered forward-facing hero, no rotation, mood-driven animations).
+ * 3D Pyramid of Horus (large hero centerpiece on right, expressive mood animations).
  * IMPORTANT: Never put `filter` or `opacity < 1` on `.pyramid` itself, because
  * CSS `filter` flattens `transform-style: preserve-3d` into 2D.
  */
@@ -21,21 +21,21 @@
   --eye-iris-inner: #34d399;
   --eye-iris: #0ea5e9;
   --eye-ring: #f5c542;
-  --eye-glow: rgba(16, 185, 129, 0.34);
+  --eye-glow: rgba(16, 185, 129, 0.36);
   --lid-offset: -34px;
 
   position: relative;
   width: 100%;
-  min-height: 365px;
-  padding: 72px 16px 56px;
+  min-height: 445px;
+  padding: 80px 16px 24px;
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  perspective: 950px;
+  perspective: 1050px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 52%, var(--eye-glow), #090c12 68%);
-  border: 1px solid rgba(245, 197, 66, 0.2);
+  background: radial-gradient(circle at 50% 54%, var(--eye-glow), #090c12 70%);
+  border: 1px solid rgba(245, 197, 66, 0.22);
   box-sizing: border-box;
 }
 
@@ -45,21 +45,21 @@
   border-radius: 50%;
   pointer-events: none;
   border: 1.5px dashed var(--eye-iris-inner);
-  opacity: 0.28;
+  opacity: 0.3;
   transition: border-color 0.35s ease;
 }
 
 .pyramid-aura.ring-1 {
-  width: 245px;
-  height: 245px;
+  width: 310px;
+  height: 310px;
   animation: aura-spin 18s linear infinite;
 }
 
 .pyramid-aura.ring-2 {
-  width: 295px;
-  height: 295px;
+  width: 375px;
+  height: 375px;
   border-style: dotted;
-  opacity: 0.18;
+  opacity: 0.2;
   animation: aura-spin-rev 26s linear infinite;
 }
 
@@ -67,27 +67,27 @@
 .pyramid-stage::after {
   content: "";
   position: absolute;
-  bottom: 52px;
-  width: 210px;
-  height: 24px;
+  bottom: 34px;
+  width: 260px;
+  height: 30px;
   background: radial-gradient(ellipse at center, var(--eye-glow), transparent 72%);
-  filter: blur(9px);
+  filter: blur(10px);
   pointer-events: none;
 }
 
-/* ---------------- Thought Bubble (brought closer to pyramid apex) ---------------- */
+/* ---------------- Thought Bubble Above Pyramid ---------------- */
 .thought-bubble {
   position: absolute;
-  top: 26px;
+  top: 22px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 16px;
+  padding: 8px 18px;
   border-radius: 999px;
-  background: rgba(15, 20, 30, 0.94);
+  background: rgba(15, 20, 30, 0.95);
   border: 1.5px solid var(--eye-iris-inner);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px var(--eye-glow);
   white-space: nowrap;
@@ -97,72 +97,47 @@
 }
 
 .thought-icon {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   line-height: 1;
 }
 
 .thought-text {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: #f3f6fc;
 }
 
 .thought-trail {
   position: absolute;
-  top: 64px;
+  top: 62px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   pointer-events: none;
 }
 
 .trail-dot {
   display: block;
   border-radius: 50%;
-  background: rgba(15, 20, 30, 0.94);
+  background: rgba(15, 20, 30, 0.95);
   border: 1.5px solid var(--eye-iris-inner);
   transition: border-color 0.35s ease;
 }
 
-.trail-dot.d1 { width: 9px; height: 9px; }
+.trail-dot.d1 { width: 10px; height: 10px; }
 .trail-dot.d2 { width: 6px; height: 6px; }
 
-/* Live Pet Vitals Pill inside the Hero Stage */
-.pet-vitals {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 6;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: rgba(12, 16, 24, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 0.8rem;
-  color: #93a0b8;
-  white-space: nowrap;
-}
-
-.pet-vitals strong {
-  color: #f3f6fc;
-  margin-left: 3px;
-}
-
-/* ---------------- 3D Pyramid Geometry (Unchanged Model, Idle Hover) ---------------- */
+/* ---------------- 3D Pyramid Geometry (Larger Centerpiece Scale) ---------------- */
 .pyramid {
   position: relative;
   width: 200px;
   height: 200px;
   transform-style: preserve-3d;
-  animation: mood-happy-float 4.2s ease-in-out infinite;
+  animation: mood-happy-jump 2.2s ease-in-out infinite;
 }
 
 .face {
@@ -189,8 +164,8 @@
 
 /* Eye of Horus inside the front pyramid face */
 .horus-emblem {
-  width: 98px;
-  height: 64px;
+  width: 100px;
+  height: 66px;
   pointer-events: none;
 }
 
@@ -233,21 +208,21 @@
   animation: horus-blink 4.8s ease-in-out infinite;
 }
 
-/* ---------------- Seven Mood Themes, Eye Colors & Actions ---------------- */
+/* ---------------- Seven Mood Themes, Eye Colors & Expressive Motions ---------------- */
 
-/* 1. Happy: Pharaoh Gold + Teal/Sapphire Jewel Eye + Cheerful Hover */
+/* 1. Happy: Pharaoh Gold + Teal/Sapphire Jewel Eye + Jumping in Joy */
 .pyramid-stage[data-mood="happy"] {
   --eye-iris-inner: #34d399;
   --eye-iris: #0284c7;
   --eye-ring: #fde047;
-  --eye-glow: rgba(16, 185, 129, 0.34);
+  --eye-glow: rgba(16, 185, 129, 0.36);
   --lid-offset: -34px;
 }
 .pyramid-stage[data-mood="happy"] .pyramid {
-  animation: mood-happy-float 3.8s ease-in-out infinite;
+  animation: mood-happy-jump 2.2s ease-in-out infinite;
 }
 
-/* 2. Tired: Dusk Bronze + Heavy Drooping Lean */
+/* 2. Tired: Dusk Bronze + Heavy Drooping Sag */
 .pyramid-stage[data-mood="tired"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px),
@@ -262,12 +237,12 @@
   --lid-offset: -14px;
 }
 .pyramid-stage[data-mood="tired"] .pyramid {
-  animation: mood-tired-droop 5s ease-in-out infinite;
+  animation: mood-tired-droop 4.6s ease-in-out infinite;
 }
 .pyramid-stage[data-mood="tired"] .eye-lid-top { fill: #8a7048; animation: none; }
 .pyramid-stage[data-mood="tired"] .eye-gaze { animation: none; transform: translateY(2px); }
 
-/* 3. Hungry: Honey-Amber + Eager Hop/Bounce + Golden-Emerald Eye */
+/* 3. Hungry: Honey-Amber + Eager Double-Hop */
 .pyramid-stage[data-mood="hungry"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -281,11 +256,11 @@
   --eye-glow: rgba(245, 158, 11, 0.42);
 }
 .pyramid-stage[data-mood="hungry"] .pyramid {
-  animation: mood-hungry-hop 1.4s ease-in-out infinite;
+  animation: mood-hungry-hop 1.3s ease-in-out infinite;
 }
 .pyramid-stage[data-mood="hungry"] .eye-pupil { transform: scale(1.28); }
 
-/* 4. Feverish: Crimson Heat + Fiery Amber-Red Eye + Heat Pulse */
+/* 4. Feverish: Crimson Heat + Fiery Pulse & Dizzy Wobble */
 .pyramid-stage[data-mood="feverish"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -297,14 +272,14 @@
   --eye-iris-inner: #fde047;
   --eye-iris: #dc2626;
   --eye-ring: #fb923c;
-  --eye-glow: rgba(239, 68, 68, 0.52);
+  --eye-glow: rgba(239, 68, 68, 0.54);
 }
 .pyramid-stage[data-mood="feverish"] .pyramid {
-  animation: mood-fever-pulse 1.1s ease-in-out infinite;
+  animation: mood-fever-pulse 1.05s ease-in-out infinite;
 }
 .pyramid-stage[data-mood="feverish"] .eye-lid-top { fill: #b91c1c; }
 
-/* 5. Scared: Electric Violet + Amethyst-Crimson Eye + Startled Tremble */
+/* 5. Scared: Electric Violet + Panicked Jump & Rapid Tremble */
 .pyramid-stage[data-mood="scared"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -315,17 +290,17 @@
   --eye-iris-inner: #f43f5e;
   --eye-iris: #4c1d95;
   --eye-ring: #e879f9;
-  --eye-glow: rgba(139, 92, 246, 0.52);
+  --eye-glow: rgba(139, 92, 246, 0.54);
 }
 .pyramid-stage[data-mood="scared"] .pyramid {
   animation: mood-scared-tremble 0.32s ease-in-out infinite;
 }
-.pyramid-stage[data-mood="scared"] .eye-gaze { animation: horus-dart 0.85s steps(3, end) infinite; }
+.pyramid-stage[data-mood="scared"] .eye-gaze { animation: horus-dart 0.8s steps(3, end) infinite; }
 .pyramid-stage[data-mood="scared"] .eye-pupil { transform: scale(0.72); }
 .pyramid-stage[data-mood="scared"] .eye-lid-top { animation: none; }
 .pyramid-stage[data-mood="scared"] .thought-bubble { animation: bubble-jitter 0.32s ease-in-out infinite; }
 
-/* 6. Worried: Storm Blue + Cyan-Indigo Eye + Restless Side-to-Side Sway */
+/* 6. Worried: Storm Blue + Anxious Side-to-Side Pacing Tilt */
 .pyramid-stage[data-mood="worried"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
@@ -336,15 +311,15 @@
   --eye-iris-inner: #67e8f9;
   --eye-iris: #1e40af;
   --eye-ring: #93c5fd;
-  --eye-glow: rgba(59, 130, 246, 0.42);
+  --eye-glow: rgba(59, 130, 246, 0.44);
 }
 .pyramid-stage[data-mood="worried"] .pyramid {
-  animation: mood-worried-sway 2.6s ease-in-out infinite;
+  animation: mood-worried-sway 2.1s ease-in-out infinite;
 }
-.pyramid-stage[data-mood="worried"] .eye-gaze { animation: horus-worried 3s ease-in-out infinite; }
+.pyramid-stage[data-mood="worried"] .eye-gaze { animation: horus-worried 2.8s ease-in-out infinite; }
 .pyramid-stage[data-mood="worried"] .eye-lid-top { fill: #1d4ed8; }
 
-/* 7. Sleeping: Night Slate + Calm Breathing Hover */
+/* 7. Sleeping: Night Slate + Calm Breathing */
 .pyramid-stage[data-mood="sleeping"] {
   --face-front:
     repeating-linear-gradient(to bottom, rgba(255,255,255,0.04) 0 2px, transparent 2px 22px),
@@ -359,50 +334,53 @@
   --lid-offset: 2px;
 }
 .pyramid-stage[data-mood="sleeping"] .pyramid {
-  animation: mood-sleeping-breathe 5.5s ease-in-out infinite;
+  animation: mood-sleeping-breathe 5s ease-in-out infinite;
 }
 .pyramid-stage[data-mood="sleeping"] .eye-lid-top { fill: #475569; animation: none; }
 .pyramid-stage[data-mood="sleeping"] .eye-gaze { animation: none; }
 
-/* ---------------- Mood Motion Keyframes (Idle Hover + Distinct Mood Actions) ---------------- */
-@keyframes mood-happy-float {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) translateY(0px); }
-  50% { transform: rotateX(-6deg) rotateY(0deg) translateY(-9px); }
+/* ---------------- Expressive Mood Keyframes (Scaled 1.38x Centerpiece) ---------------- */
+@keyframes mood-happy-jump {
+  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateY(2px) scaleY(0.96); }
+  20% { transform: scale(1.38) rotateX(-6deg) translateY(-18px) scaleY(1.06); }
+  40% { transform: scale(1.38) rotateX(-8deg) translateY(0px) scaleY(0.97); }
+  65% { transform: scale(1.38) rotateX(-6deg) translateY(-10px) scaleY(1.03); }
 }
 
 @keyframes mood-tired-droop {
-  0%, 100% { transform: rotateX(-13deg) rotateY(0deg) translateY(4px); }
-  50% { transform: rotateX(-16deg) rotateY(0deg) translateY(8px); }
+  0%, 100% { transform: scale(1.35) rotateX(-16deg) translateY(8px); }
+  50% { transform: scale(1.35) rotateX(-20deg) translateY(15px); }
 }
 
 @keyframes mood-hungry-hop {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) translateY(0px) scaleY(1); }
-  45% { transform: rotateX(-5deg) rotateY(0deg) translateY(-11px) scaleY(1.04); }
-  70% { transform: rotateX(-9deg) rotateY(0deg) translateY(2px) scaleY(0.97); }
+  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateY(2px) scaleY(0.96); }
+  30% { transform: scale(1.38) rotateX(-4deg) translateY(-16px) scaleY(1.06); }
+  55% { transform: scale(1.38) rotateX(-9deg) translateY(1px) scaleY(0.96); }
+  75% { transform: scale(1.38) rotateX(-5deg) translateY(-9px) scaleY(1.03); }
 }
 
 @keyframes mood-fever-pulse {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) scale(1); }
-  50% { transform: rotateX(-6deg) rotateY(0deg) translateY(-4px) scale(1.045); }
+  0%, 100% { transform: scale(1.38) rotateX(-8deg) rotateZ(-2deg); }
+  50% { transform: scale(1.46) rotateX(-6deg) translateY(-6px) rotateZ(2deg); }
 }
 
 @keyframes mood-scared-tremble {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) translateX(0px) rotateZ(0deg); }
-  25% { transform: rotateX(-8deg) rotateY(0deg) translateX(-4px) rotateZ(-1.5deg); }
-  75% { transform: rotateX(-8deg) rotateY(0deg) translateX(4px) rotateZ(1.5deg); }
+  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateY(-8px) translateX(0px) rotateZ(0deg); }
+  25% { transform: scale(1.38) rotateX(-8deg) translateY(-11px) translateX(-7px) rotateZ(-3.5deg); }
+  75% { transform: scale(1.38) rotateX(-8deg) translateY(-11px) translateX(7px) rotateZ(3.5deg); }
 }
 
 @keyframes mood-worried-sway {
-  0%, 100% { transform: rotateX(-8deg) rotateY(0deg) rotateZ(-2deg) translateY(-2px); }
-  50% { transform: rotateX(-8deg) rotateY(0deg) rotateZ(2deg) translateY(-5px); }
+  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateX(-6px) rotateZ(-4.5deg) translateY(-2px); }
+  50% { transform: scale(1.38) rotateX(-8deg) translateX(6px) rotateZ(4.5deg) translateY(-6px); }
 }
 
 @keyframes mood-sleeping-breathe {
-  0%, 100% { transform: rotateX(-10deg) rotateY(0deg) translateY(2px) scale(0.985); }
-  50% { transform: rotateX(-9deg) rotateY(0deg) translateY(-3px) scale(1.015); }
+  0%, 100% { transform: scale(1.34) rotateX(-11deg) translateY(4px); }
+  50% { transform: scale(1.39) rotateX(-9deg) translateY(-3px); }
 }
 
-/* ---------------- Eye & Thought Bubble Keyframes ---------------- */
+/* ---------------- Eye, Aura & Thought Bubble Keyframes ---------------- */
 @keyframes bubble-bob {
   0%, 100% { transform: translateX(-50%) translateY(0px); }
   50% { transform: translateX(-50%) translateY(-4px); }
@@ -419,18 +397,8 @@
   70%, 85% { transform: translate(-2px, -1px); }
 }
 
-@keyframes aura-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes aura-spin-rev {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
-
 @keyframes horus-worried {
-  0%, 100% { transform: translate(-4px, 2px); }
+  0%, 100% { transform: translate(-5px, 2px); }
   50% { transform: translate(4px, 2px); }
 }
 
@@ -444,4 +412,14 @@
 @keyframes horus-blink {
   0%, 92%, 100% { transform: translateY(var(--lid-offset)); }
   96% { transform: translateY(2px); }
+}
+
+@keyframes aura-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aura-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
