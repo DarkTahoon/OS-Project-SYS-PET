@@ -45,17 +45,17 @@
 
 ## Known limits
 
-- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`d8df26b`) and `origin/brain` (`97c6aed`); neither is merged into `main` yet.
+- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`53bda93`) and `origin/brain` (`e3dfab2`); neither is merged into `main` yet.
 - FACE and BRAIN now use the shared string record version `"1.0"`; SENSES, GUARD DOG, and the local record schemas have been aligned to that convention.
-- Latest FACE commits `a07b19e` and `d8df26b` provide the PCM/`voice.*` contract, Compose mounts, PTT-only audio lifecycle, and Ram-Sys pet identity. The wake phrase is written/configured as Ram-Sys and pronounced “Ramses.” Confirm behavior during integrated review, including interaction with continuous voice.
+- Latest FACE commits `a07b19e`, `d8df26b`, and `53bda93` provide the PCM/`voice.*` contract, Compose mounts, PTT-only audio lifecycle, and Ram-Sys pet identity. The wake phrase is written/configured as Ram-Sys and pronounced “Ramses.” Confirm behavior during integrated review, including interaction with continuous voice.
 - Voice processing still requires locally supplied wake-word and Vosk models matching `SYSPET_WAKE_WORD=Ram-Sys` (pronounced “Ramses”); model availability is a team dependency.
 - SENSES and GUARD DOG smoke checks and voice-router unit tests passed in Ubuntu WSL. The Brain test suite could not run because `jq` is not installed in that WSL distro. Docker Compose could not be checked because Docker CLI is unavailable here.
 - Authentication log access depends on host permissions. Temperature is null when no readable thermal zone exists.
 
 ## Remote branch review and integration blockers
 
-- **Ziad / FACE integration:** pushed `origin/face` at `d8df26b`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, updated Compose file, and Ram-Sys identity are present there. The wake phrase is written/configured Ram-Sys and pronounced “Ramses.”
-- **Garf / BRAIN:** pushed `origin/brain` at `97c6aed`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
+- **Ziad / FACE integration:** pushed `origin/face` at `53bda93`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, updated Compose file, and Ram-Sys identity are present there. The wake phrase is written/configured Ram-Sys and pronounced “Ramses.”
+- **Garf / BRAIN:** pushed `origin/brain` at `e3dfab2`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
 - **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
 
 ## Next steps
