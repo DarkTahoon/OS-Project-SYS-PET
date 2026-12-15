@@ -37,7 +37,7 @@
 
 ## Remaining work
 
-- Team: choose and document the extra metric used for the Feverish mood when CPU temperature is unavailable in a VM.
+- Selected Feverish VM fallback: `memory.usage_percent >= 85` when `temperature.celsius` is `null`; validate the provisional cutoff against stress diaries.
 - Team: provide licensed local wake-word and Vosk models matching the **Ram-Sys** wake word, pronounced “Ramses.”
 - Reviewers: review the `senses`, `brain`, and `face` pull requests before they are merged, as required by the assignment.
 - Integration: build and exercise the complete Compose stack after review and integration; Docker CLI is not available in this environment.
@@ -56,10 +56,10 @@
 
 - **Ziad / FACE integration:** pushed `origin/face` at `6102596`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, updated Compose file, Ram-Sys identity, and aligned 1.0 record version documentation are present there. The wake phrase is written/configured Ram-Sys and pronounced “Ramses.”
 - **Garf / BRAIN:** pushed `origin/brain` at `b671239`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
-- **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
+- **Shared integration:** the Feverish VM fallback is memory usage at 85% when temperature is unavailable. Component PRs need review before merge to `main`.
 
 ## Next steps
 
-1. Get the team decision for the Feverish VM fallback metric and obtain licensed local models matching the Ram-Sys wake word (pronounced “Ramses”).
+1. Obtain licensed local models matching the Ram-Sys wake word (pronounced “Ramses”).
 2. Review the component PRs, then integrate the reviewed branches.
 3. Exercise the full Compose stack and finish threshold calibration and assignment evidence.

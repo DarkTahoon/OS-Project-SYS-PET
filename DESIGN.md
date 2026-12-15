@@ -10,7 +10,7 @@ Thresholds remain configurable. Final values and rationale will be recorded afte
 
 ## Creature and moods
 
-The required mood set is Happy, Tired, Hungry, Feverish, Scared, Worried, and Sleeping. FACE owns the visual design and mood faces. Triggers follow the assignment and consume measured thresholds, Guard Dog events, Brain predictions, and sustained inactivity.
+The required mood set is Happy, Tired, Hungry, Feverish, Scared, Worried, and Sleeping. FACE owns the visual design and mood faces. Triggers follow the assignment and consume measured thresholds, Guard Dog events, Brain predictions, and sustained inactivity. When `temperature.celsius` is `null`, **Feverish** uses `memory.usage_percent >= 85` as its VM fallback. Memory usage remains available when virtualized hosts do not expose thermal sensors; the 85% cutoff is provisional pending stress-diary calibration.
 
 ## Voice
 
