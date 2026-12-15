@@ -6,7 +6,7 @@ This document defines the agreed data files, HTTP/SSE/WebSocket endpoints, and D
 
 ## 1. Shared Runtime Data (`data/`)
 
-All timestamps are UTC RFC 3339 (`YYYY-MM-DDTHH:MM:SSZ`). Every record is one complete JSON object per line (JSON Lines) with `schema_version: 1` (or `"1.0"`), `timestamp`, `host`, and `type`.
+All timestamps are UTC RFC 3339 (`YYYY-MM-DDTHH:MM:SSZ`). Every record is one complete JSON object per line (JSON Lines) with `schema_version: "1.0"`, `timestamp`, `host`, and `type`.
 
 | File | Producer | Consumers | Schema |
 | :--- | :--- | :--- | :--- |
