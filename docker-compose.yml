@@ -1,0 +1,85 @@
+services:
+  collector:
+    build:
+      context: .
+      dockerfile: collector/senses/Dockerfile
+    user: "10001:10001"
+    read_only: true
+    environment:
+      SYSPET_DATA_DIR: /data
+      SYSPET_PROC_DIR: /host/proc
+      SYSPET_SYS_DIR: /host/sys
+      SYSPET_DISK_PATH: /host/rootfs
+      SYSPET_THRESHOLDS_FILE: /app/shared/config/thresholds.json
+      SYSPET_INTERVAL_SECONDS: "5"
+    volumes:
+      - syspet_data:/data
+      - ./shared/config:/app/shared/config:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/rootfs:ro
+    restart: unless-stopped
+
+  guard:
+    build:
+      context: .
+      dockerfile: guard/guarddog/Dockerfile
+    user: "10001:10001"
+    read_only: true
+    pid: host
+    network_mode: host
+    environment:
+      SYSPET_DATA_DIR: /data
+      SYSPET_GUARD_INTERVAL_SECONDS: "10"
+      SYSPET_HOST_NAME: ${HOSTNAME:-syspet-host}
+      SYSPET_AUTH_LOG_PATH: /var/log/auth.log
+    volumes:
+      - syspet_data:/data
+      - /var/log/auth.log:/var/log/auth.log:ro
+    restart: unless-stopped
+
+  brain:
+    build:
+      context: .
+      dockerfile: brain/Dockerfile
+    user: "10001:10001"
+    read_only: true
+    depends_on:
+      - collector
+    environment:
+      SYSPET_DATA_DIR: /data
+      SYSPET_THRESHOLDS_FILE: /app/shared/config/thresholds.json
+      SYSPET_PREDICTION_HORIZON_MINUTES: "30"
+      SYSPET_BRAIN_INTERVAL_SECONDS: "30"
+    volumes:
+      - syspet_data:/data
+      - ./shared/config:/app/shared/config:ro
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    user: "10001:10001"
+    read_only: true
+    depends_on:
+      - collector
+      - brain
+    ports:
+      - "8080:8080"
+    environment:
+      SYSPET_DATA_DIR: /data
+      SYSPET_THRESHOLDS_FILE: /app/shared/config/thresholds.json
+      SYSPET_WAKE_WORD: ${SYSPET_WAKE_WORD:-Ram-Sys}
+      SYSPET_WAKE_MODEL_PATH: ${SYSPET_WAKE_MODEL_PATH:-}
+      SYSPET_VOSK_MODEL_PATH: ${SYSPET_VOSK_MODEL_PATH:-}
+    tmpfs:
+      - /tmp
+    volumes:
+      - syspet_data:/data:ro
+      - ./shared/config:/app/shared/config:ro
+      - ./models:/app/models:ro
+    restart: unless-stopped
+
+volumes:
+  syspet_data:

@@ -1,0 +1,7 @@
+.git
+.gitignore
+data/
+evidence/
+voice/models/
+__pycache__/
+*.py[cod]

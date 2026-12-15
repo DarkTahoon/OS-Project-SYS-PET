@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syspet.local/schemas/metrics.schema.json",
+  "title": "SysPet metrics record",
+  "type": "object",
+  "required": ["schema_version", "timestamp", "host", "type", "metrics"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "host": { "type": "string", "minLength": 1 },
+    "type": { "const": "metrics" },
+    "metrics": {
+      "type": "object",
+      "required": ["cpu", "memory", "disk", "network", "load", "temperature"],
+      "properties": {
+        "cpu": {
+          "type": "object",
+          "required": ["usage_percent"],
+          "properties": { "usage_percent": { "$ref": "#/$defs/percent" } },
+          "additionalProperties": true
+        },
+        "memory": {
+          "type": "object",
+          "required": ["total_bytes", "used_bytes", "available_bytes", "usage_percent"],
+          "properties": {
+            "total_bytes": { "$ref": "#/$defs/bytes" },
+            "used_bytes": { "$ref": "#/$defs/bytes" },
+            "available_bytes": { "$ref": "#/$defs/bytes" },
+            "usage_percent": { "$ref": "#/$defs/percent" }
+          },
+          "additionalProperties": true
+        },
+        "disk": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mount", "total_bytes", "used_bytes", "free_bytes", "usage_percent"],
+            "properties": {
+              "mount": { "type": "string", "minLength": 1 },
+              "total_bytes": { "$ref": "#/$defs/bytes" },
+              "used_bytes": { "$ref": "#/$defs/bytes" },
+              "free_bytes": { "$ref": "#/$defs/bytes" },
+              "usage_percent": { "$ref": "#/$defs/percent" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "network": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["interface", "rx_bytes", "tx_bytes"],
+            "properties": {
+              "interface": { "type": "string", "minLength": 1 },
+              "rx_bytes": { "$ref": "#/$defs/bytes" },
+              "tx_bytes": { "$ref": "#/$defs/bytes" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "load": {
+          "type": "object",
+          "required": ["one", "five", "fifteen"],
+          "properties": {
+            "one": { "$ref": "#/$defs/nonNegativeNumber" },
+            "five": { "$ref": "#/$defs/nonNegativeNumber" },
+            "fifteen": { "$ref": "#/$defs/nonNegativeNumber" }
+          },
+          "additionalProperties": true
+        },
+        "temperature": {
+          "type": "object",
+          "required": ["celsius"],
+          "properties": {
+            "celsius": { "oneOf": [{ "type": "number" }, { "type": "null" }] }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "bytes": { "type": "integer", "minimum": 0 },
+    "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "nonNegativeNumber": { "type": "number", "minimum": 0 }
+  }
+}

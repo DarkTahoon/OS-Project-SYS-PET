@@ -1,0 +1,314 @@
+/**
+ * Omar's Voice UI component.
+ * Connects to Ziad's voice-processing WebSocket at /api/v1/voice.
+ * Sends audio.config + mono 16 kHz PCM s16le chunks ONLY after explicit user opt-in.
+ * Performs NO speech recognition or command interpretation locally.
+ */
+const COMMAND_TO_PANEL = {
+  status: "status",
+  security: "danger",
+  predictions: "brain",
+  cpu: "cpu",
+  memory: "ram",
+  temperature: "temperature",
+  disk: "disk",
+  network: "network"
+};
+
+function downsampleTo16kInt16(float32Samples, inputSampleRate) {
+  const targetRate = 16000;
+  if (inputSampleRate === targetRate) {
+    const out = new Int16Array(float32Samples.length);
+    for (let i = 0; i < float32Samples.length; i += 1) {
+      const s = Math.max(-1, Math.min(1, float32Samples[i]));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return out.buffer;
+  }
+
+  const ratio = inputSampleRate / targetRate;
+  const newLength = Math.round(float32Samples.length / ratio);
+  const out = new Int16Array(newLength);
+  for (let i = 0; i < newLength; i += 1) {
+    const idx = Math.min(float32Samples.length - 1, Math.floor(i * ratio));
+    const s = Math.max(-1, Math.min(1, float32Samples[idx]));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  return out.buffer;
+}
+
+export class VoiceUI {
+  constructor({ config, onNavigatePanel }) {
+    this.config = config;
+    this.onNavigatePanel = onNavigatePanel;
+
+    this.toggleBtn = document.getElementById("voice-toggle-btn");
+    this.pttBtn = document.getElementById("voice-ptt-btn");
+    this.dotEl = document.getElementById("voice-dot");
+    this.stateEl = document.getElementById("voice-state-text");
+    this.cmdEl = document.getElementById("voice-last-cmd");
+    this.spokenEl = document.getElementById("voice-spoken-text");
+    this.errEl = document.getElementById("voice-error-text");
+    this.wakeWordEl = document.getElementById("wake-word-label");
+
+    this.wakeWordEl.textContent = config.wakeWordPlaceholder || "[UNDECIDED]";
+
+    this.enabled = false;
+    this.pttActive = false;
+    this.pttOnly = false;
+    this.enableAttempt = 0;
+    this.ws = null;
+    this.mediaStream = null;
+    this.audioCtx = null;
+    this.processor = null;
+    this.sourceNode = null;
+
+    this.toggleBtn.addEventListener("click", () => this.toggle());
+    this.pttBtn.addEventListener("pointerdown", () => this.#startPtt());
+    this.pttBtn.addEventListener("pointerup", () => this.#stopPtt());
+    this.pttBtn.addEventListener("pointercancel", () => this.#stopPtt());
+    this.pttBtn.addEventListener("pointerleave", () => {
+      if (this.pttActive) this.#stopPtt();
+    });
+  }
+
+  async toggle() {
+    if (this.enabled) {
+      this.disable();
+    } else {
+      await this.enable();
+    }
+  }
+
+  async enable({ pttOnly = false } = {}) {
+    const attempt = ++this.enableAttempt;
+    this.pttOnly = pttOnly;
+    this.#clearError();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.pttOnly = false;
+      this.#showError("Browser microphone API unavailable (requires localhost or HTTPS).");
+      return;
+    }
+
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+      });
+      if (attempt !== this.enableAttempt || (pttOnly && !this.pttActive)) {
+        for (const track of mediaStream.getTracks()) track.stop();
+        return;
+      }
+      this.mediaStream = mediaStream;
+    } catch (err) {
+      if (attempt === this.enableAttempt) {
+        this.pttOnly = false;
+        this.#showError(`Microphone permission denied: ${err.message}`);
+      }
+      return;
+    }
+
+    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${proto}//${window.location.host}${this.config.apiBase}/voice`;
+
+    try {
+      const ws = new WebSocket(wsUrl);
+      this.ws = ws;
+      ws.addEventListener("open", () => {
+        if (attempt !== this.enableAttempt || (pttOnly && !this.pttActive)) {
+          ws.close();
+          if (this.ws === ws) this.disable();
+          return;
+        }
+        this.enabled = true;
+        this.toggleBtn.textContent = "Disable Voice";
+        this.toggleBtn.classList.add("active");
+
+        // Required first JSON frame per shared/schemas/voice-audio-config.schema.json
+        ws.send(
+          JSON.stringify({
+            type: "audio.config",
+            sample_rate_hz: 16000,
+            channels: 1,
+            encoding: "pcm_s16le"
+          })
+        );
+
+        this.#setStatus("listening", pttOnly ? "PTT active — speak command" : "Listening (connected to /api/v1/voice)");
+        this.#startPcmStream();
+      });
+
+      ws.addEventListener("message", (event) => {
+        if (this.ws === ws) this.#handleServerEvent(event.data);
+      });
+
+      ws.addEventListener("error", () => {
+        if (this.ws !== ws) return;
+        this.#showError("Voice WebSocket unavailable (waiting for /api/v1/voice service).");
+        this.disable();
+      });
+
+      ws.addEventListener("close", () => {
+        if (this.ws === ws && this.enabled) this.disable();
+      });
+    } catch (err) {
+      this.pttOnly = false;
+      this.#showError(`Could not open voice WebSocket: ${err.message}`);
+      this.#stopMic();
+    }
+  }
+
+  disable() {
+    this.enableAttempt += 1;
+    this.enabled = false;
+    this.pttActive = false;
+    this.pttOnly = false;
+    this.toggleBtn.textContent = "Enable Voice";
+    this.toggleBtn.classList.remove("active");
+    this.pttBtn.classList.remove("active");
+
+    this.#stopMic();
+
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    this.#setStatus("idle", "Voice Idle");
+  }
+
+  #startPcmStream() {
+    if (!this.mediaStream) return;
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) return;
+
+    this.audioCtx = new AudioContextCtor();
+    this.sourceNode = this.audioCtx.createMediaStreamSource(this.mediaStream);
+    this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
+
+    this.processor.onaudioprocess = (event) => {
+      if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      if (this.pttOnly && !this.pttActive) return;
+      const input = event.inputBuffer.getChannelData(0);
+      const pcmBuffer = downsampleTo16kInt16(input, this.audioCtx.sampleRate);
+      this.ws.send(pcmBuffer);
+    };
+
+    this.sourceNode.connect(this.processor);
+    this.processor.connect(this.audioCtx.destination);
+  }
+
+  #stopMic() {
+    if (this.processor) {
+      this.processor.disconnect();
+      this.processor.onaudioprocess = null;
+      this.processor = null;
+    }
+    if (this.sourceNode) {
+      this.sourceNode.disconnect();
+      this.sourceNode = null;
+    }
+    if (this.audioCtx) {
+      this.audioCtx.close().catch(() => {});
+      this.audioCtx = null;
+    }
+    if (this.mediaStream) {
+      for (const track of this.mediaStream.getTracks()) {
+        track.stop();
+      }
+      this.mediaStream = null;
+    }
+  }
+
+  async #startPtt() {
+    this.pttActive = true;
+    this.pttBtn.classList.add("active");
+    if (!this.enabled && !this.pttOnly) {
+      await this.enable({ pttOnly: true });
+    } else {
+      this.#setStatus("listening", "PTT active — speak command");
+    }
+  }
+
+  #stopPtt() {
+    if (!this.pttActive) return;
+    this.pttActive = false;
+    this.pttBtn.classList.remove("active");
+    if (this.pttOnly) {
+      this.disable();
+    }
+  }
+
+  #handleServerEvent(raw) {
+    let msg;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+
+    switch (msg.type) {
+      case "voice.status":
+        this.#setStatus(
+          msg.status === "recognizing" ? "processing" : msg.status === "disabled" ? "idle" : "listening",
+          `Voice: ${msg.status}`
+        );
+        break;
+      case "voice.wake_detected":
+        this.wakeWordEl.textContent = msg.wake_word || this.config.wakeWordPlaceholder;
+        this.#setStatus("wake_detected", `Wake word: ${this.wakeWordEl.textContent}`);
+        break;
+      case "voice.command_recognized": {
+        this.cmdEl.textContent = msg.command_text || msg.command || "Recognized";
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        const targetPanel = COMMAND_TO_PANEL[msg.command];
+        if (targetPanel && this.onNavigatePanel) {
+          this.onNavigatePanel(targetPanel);
+        }
+        break;
+      }
+      case "voice.command_unrecognized":
+        this.cmdEl.textContent = msg.command_text || "Unrecognized";
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        break;
+      case "voice.response":
+        this.#setStatus("speaking", "Speaking response...");
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        if (msg.audio_base64) {
+          this.#playWavBase64(msg.audio_base64);
+        }
+        break;
+      case "voice.error":
+        this.#showError(msg.message || "Voice module error");
+        break;
+      default:
+        break;
+    }
+  }
+
+  #playWavBase64(base64Audio) {
+    try {
+      const audio = new Audio(`data:audio/wav;base64,${base64Audio}`);
+      audio.addEventListener("ended", () => {
+        if (this.enabled) this.#setStatus("listening", "Listening");
+      });
+      audio.play().catch(() => {});
+    } catch {
+      // Ignore playback errors when autoplay is blocked
+    }
+  }
+
+  #setStatus(state, label) {
+    this.dotEl.className = `voice-dot ${state}`;
+    this.stateEl.textContent = label;
+  }
+
+  #showError(message) {
+    this.#setStatus("error", "Voice error");
+    this.errEl.textContent = message;
+    this.errEl.classList.remove("hidden");
+  }
+
+  #clearError() {
+    this.errEl.textContent = "";
+    this.errEl.classList.add("hidden");
+  }
+}

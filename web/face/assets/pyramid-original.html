@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  :root {
+    --gold-bright: #fceabb;
+    --gold-dark: #b8860b;
+    --speed: 0.6s;
+  }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #111;
+    overflow: hidden;
+    perspective: 1000px;
+  }
+
+  /* Rotation Logic */
+  body:has(#left:active) .pyramid { transform: rotateY(-90deg); }
+  body:has(#right:active) .pyramid { transform: rotateY(90deg); }
+
+  .pyramid {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    transform-style: preserve-3d;
+    transition: transform var(--speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .face {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(45deg, var(--gold-dark), var(--gold-bright));
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    transform-origin: 50% 100%;
+    opacity: 0.9;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* Positioning the 4 sides */
+  .front  { transform: rotateY(0deg) rotateX(30deg) translateZ(0px); background: #ffd700; }
+  .right  { transform: rotateY(90deg) rotateX(30deg); background: #daa520; }
+  .back   { transform: rotateY(180deg) rotateX(30deg); background: #b8860b; }
+  .left   { transform: rotateY(-90deg) rotateX(30deg); background: #cfb53b; }
+
+  /* Click areas */
+  .nav {
+    position: absolute;
+    top: 0; width: 50%; height: 100%;
+    z-index: 10;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: rgba(255,255,255,0.1);
+    font-family: sans-serif;
+    user-select: none;
+  }
+  #left { left: 0; justify-content: flex-start; padding-left: 20px; }
+  #right { right: 0; justify-content: flex-end; padding-right: 20px; }
+</style>
+</head>
+<body>
+
+  <div id="left" class="nav">HOLD TO ROTATE LEFT</div>
+  <div id="right" class="nav">HOLD TO ROTATE RIGHT</div>
+
+  <div class="pyramid">
+    <div class="face front"></div>
+    <div class="face right"></div>
+    <div class="face back"></div>
+    <div class="face left"></div>
+  </div>
+
+</body>
+</html>
