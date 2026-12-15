@@ -58,6 +58,13 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, { wakeWordPlaceholder: "[UNDECIDED]", pollIntervalMs: 5000 });
   }
   if (url.pathname === "/api/v1/metrics") {
+    const windowParam = url.searchParams.get("window");
+    if (windowParam === "1h") {
+      const cutoff = Date.now() - 60 * 60 * 1000;
+      const all = readJsonLines("metrics.jsonl", 720);
+      const lastHour = all.filter((r) => Date.parse(r.timestamp) >= cutoff);
+      return sendJson(res, 200, lastHour);
+    }
     const limit = Number(url.searchParams.get("limit") || 30);
     return sendJson(res, 200, readJsonLines("metrics.jsonl", limit));
   }

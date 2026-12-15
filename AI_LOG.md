@@ -12,6 +12,7 @@ Record all AI assistance honestly: tool used, what was asked, what was kept, and
   - Preserved 3D pyramid CSS geometry from `Pyramid test.html` with CSS variables for the 7 moods and SVG Eye of Horus.
   - Non-root `nginx:1.27-alpine` Dockerfile listening on port `8080`.
 - **What was modified / verified by developer:**
-  - Verified all JS modules pass `node --check`.
+  - Verified all JS modules pass `node --check` and all 8 mood evaluation tests pass (`node tests/face-moods.test.mjs`).
+  - Iteratively redesigned UI per Omar's feedback: centered forward-facing 3D pyramid on right watching stats, removed rotation and vitals overlay, added thought bubbles, expressive mood motions, zero-scroll instant tabs, italic CPU/metric typography, and 1-hour report fallback.
   - Kept wake word as `[UNDECIDED]` placeholder per team decision.
-  - Pending: live browser preview and integration testing with Ziad's and Garf's services.
+  - Pending: integration testing with Ziad's (`senses`, `guard-dog`, `voice`) and Garf's (`brain`) services.

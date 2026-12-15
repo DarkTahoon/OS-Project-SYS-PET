@@ -4,33 +4,30 @@
 - `face` (Omar — FACE & Voice UI)
 
 ## Completed (FACE)
-- Preserved original 3D pyramid in `web/face/assets/pyramid-original.html`.
-- Built `web/face/index.html`, `web/face/css/pyramid.css`, and `web/face/css/main.css` with:
-  - Preserved 3D pyramid geometry and hold-to-rotate controls scoped to `.pyramid-stage`.
-  - Integrated SVG Eye of Horus + ASCII face inside `.face.front`.
-  - Visual themes and animations for all 7 moods (`happy`, `tired`, `hungry`, `feverish`, `scared`, `worried`, `sleeping`).
-- Implemented modular vanilla JS in `web/face/js/`:
-  - `config.js` (configurable thresholds + `/api/v1/config` loader)
-  - `moods.js` (7 mood definitions, ASCII faces, messages, priority evaluation with VM temp fallback)
-  - `pyramid-view.js` (mood rendering + manual preview pills)
-  - `data-client.js` (`/api/v1/*` + SSE `/api/v1/events` + schema-accurate mock fallback)
-  - `panels.js` (live metrics, last 5 alerts, Brain 30m prediction, Guard Dog events, recent history, panel routing)
-  - `voice-ui.js` (mic opt-in, push-to-talk, WebSocket `/api/v1/voice` client, status/command/error display)
-  - `app.js` (bootstrap & state loop)
-- Built 1-hour styled HTML report (`web/face/report.html`, `web/face/css/report.css`, `web/face/js/report.js`) with summary cards, SVG CPU/RAM trend chart, and sample table.
-- Added non-root `web/Dockerfile` and `web/nginx.conf` (listening on port `8080`, `/tmp` temp paths for read-only compatibility).
-- Added shared JSON schemas in `shared/schemas/` (`metrics`, `security-event`, `prediction`, `alert`).
-- Drafted `INTEGRATION.md`, `DESIGN.md`, `CHANGELOG.md`, `README.md`, `ARCHITECTURE.md`, and `AI_LOG.md`.
-- Initialized `evidence/` (`stress-diary/`, `bug-stories.md`, `decisions.md`).
-- Added and passed 8 unit tests for all 7 moods + VM fallback in `tests/face-moods.test.mjs`.
-- Added zero-dependency `web/dev-server.mjs` serving `web/face/`, `/api/v1/*`, and SSE `/api/v1/events` from `data/*.jsonl`.
+- **3D Pyramid & Eye of Horus (`web/face/index.html`, `web/face/css/pyramid.css`):**
+  - Preserved original 3D pyramid in `web/face/assets/pyramid-original.html`.
+  - Centered forward-facing 3D pyramid on the right side watching the statistics, with orbital aura rings and floating thought bubbles above the apex.
+  - Integrated animated SVG Eye of Horus (multi-stop jewel iris, blinking, leftward gaze, per-mood eye expressions).
+  - Implemented all 7 moods (`happy`, `tired`, `hungry`, `feverish`, `scared`, `worried`, `sleeping`) with distinct motions, colors, ASCII faces, thought icons, and VM memory fallback (`temperature.celsius === null`).
+- **Zero-Scroll Tabbed Dashboard (`web/face/css/main.css`, `web/face/js/panels.js`):**
+  - Instant-switch tabs (`Status`, `CPU`, `RAM`, `Disk`, `Network`, `Temperature`, `Brain`, `Danger`) with per-metric accent colors and italic metric typography.
+  - Displays live metrics, last 5 alerts, Brain 30m predictions, Guard Dog security events, and recent measurements.
+- **1-Hour HTML Report (`web/face/report.html`, `web/face/css/report.css`, `web/face/js/report.js`):**
+  - Summary KPI cards, SVG CPU/RAM trend chart, printable hourly sample table, and mock/live fallback.
+- **Voice UI (`web/face/js/voice-ui.js`):**
+  - Compact Voice bar with mic opt-in, pointer/touch Push-to-Talk, WebSocket `/api/v1/voice` client, and automatic tab navigation on `command_recognized`.
+- **Server, Docker & Shared Contracts:**
+  - Zero-dependency `web/dev-server.mjs` (supports `/api/v1/*`, `?window=1h`, and SSE `/api/v1/events`).
+  - Non-root `web/Dockerfile` and `web/nginx.conf` (port `8080`, `/tmp` temp paths).
+  - Shared JSON schemas (`shared/schemas/*.json`), `README.md`, `ARCHITECTURE.md`, `DESIGN.md`, `INTEGRATION.md`, `CHANGELOG.md`, `AI_LOG.md`, `evidence/` templates, and `tests/face-moods.test.mjs` (8/8 passing).
 
-## Remaining (FACE & Integration)
-- Wire `/api/v1/` proxy upstream in `web/nginx.conf` and `docker-compose.yml` once backend service/port is finalized in `INTEGRATION.md`.
-- Test live SSE (`/api/v1/events`) and Voice WebSocket (`/api/v1/voice`) once backend endpoints are running.
-- Record team-measured thresholds in `DESIGN.md` and AI usage in `AI_LOG.md`.
-- Open PR from `face` -> `main` for teammate review.
-
-## Known Issues
-- When backend `/api/v1/*` is not running, the UI automatically runs in `Mock Data` mode.
-- `python` was not available in the sandbox test shell; live browser preview should be tested locally (e.g. `npx serve web/face` or VS Code Live Server).
+## Waiting on Team Integration (Ziad & Garf)
+1. **Ziad (`senses`, `guard-dog`, `voice`):**
+   - `collector/senses/` writing `data/metrics.jsonl` and `data/alerts.jsonl`.
+   - `guard/guarddog/` writing `data/security-events.jsonl`.
+   - Voice backend WebSocket at `/api/v1/voice` + final wake word decision (replacing `[UNDECIDED]`).
+2. **Garf (`brain`):**
+   - `brain/brain/` reading `data/metrics.jsonl` and writing 30-minute predictions to `data/predictions.jsonl`.
+3. **All Three (Shared):**
+   - Create `docker-compose.yml` combining `collector`, `brain`, `guard`, and `web`.
+   - Calibrate thresholds in `DESIGN.md` from team `evidence/stress-diary/` runs, credit mood faces in `README.md`, and open PRs to `main`.

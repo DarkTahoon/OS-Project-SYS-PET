@@ -26,8 +26,9 @@ export class VoiceUI {
     this.mediaRecorder = null;
 
     this.toggleBtn.addEventListener("click", () => this.toggle());
-    this.pttBtn.addEventListener("mousedown", () => this.#sendControl("ptt_start"));
-    this.pttBtn.addEventListener("mouseup", () => this.#sendControl("ptt_stop"));
+    this.pttBtn.addEventListener("pointerdown", () => this.#sendControl("ptt_start"));
+    this.pttBtn.addEventListener("pointerup", () => this.#sendControl("ptt_stop"));
+    this.pttBtn.addEventListener("pointercancel", () => this.#sendControl("ptt_stop"));
   }
 
   async toggle() {

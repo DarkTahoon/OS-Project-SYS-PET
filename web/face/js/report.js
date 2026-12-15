@@ -3,7 +3,12 @@ import { DEFAULT_CONFIG } from "./config.js";
 async function loadLastHourMetrics() {
   try {
     const res = await fetch(`${DEFAULT_CONFIG.apiBase}/metrics?window=1h`, { cache: "no-store" });
-    if (res.ok) return { records: await res.json(), mode: "Live" };
+    if (res.ok) {
+      const records = await res.json();
+      if (Array.isArray(records) && records.length > 0) {
+        return { records, mode: "Live" };
+      }
+    }
   } catch {
     // Fallback to mock sample series when backend is offline
   }
