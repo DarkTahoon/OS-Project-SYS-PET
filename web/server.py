@@ -84,7 +84,7 @@ def build_voice_snapshot() -> dict[str, Any]:
 async def handle_config(_: web.Request) -> web.Response:
     return web.json_response(
         {
-            "wakeWordPlaceholder": os.environ.get("SYSPET_WAKE_WORD") or "[UNDECIDED]",
+            "wakeWordPlaceholder": os.environ.get("SYSPET_WAKE_WORD") or "Ram-Sys",
             "pollIntervalMs": int(os.environ.get("SYSPET_INTERVAL_SECONDS", "5")) * 1000,
             "thresholds": load_thresholds(),
         }

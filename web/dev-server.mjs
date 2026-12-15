@@ -55,7 +55,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
 
   if (url.pathname === "/api/v1/config") {
-    return sendJson(res, 200, { wakeWordPlaceholder: "[UNDECIDED]", pollIntervalMs: 5000 });
+    return sendJson(res, 200, { wakeWordPlaceholder: process.env.SYSPET_WAKE_WORD || "Ram-Sys", pollIntervalMs: 5000 });
   }
   if (url.pathname === "/api/v1/metrics") {
     const windowParam = url.searchParams.get("window");

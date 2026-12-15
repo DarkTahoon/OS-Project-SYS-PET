@@ -24,5 +24,5 @@
 
 ## Next Integration Steps (PRs & Full Compose)
 1. Open & review Pull Requests on GitHub: `senses` -> `main`, `brain` -> `main`, and `face` -> `main`.
-2. Team decision: finalize VM fallback metric for **Feverish** mood and wake word (`SYSPET_WAKE_WORD`), plus mood face credits in `README.md`.
+2. Team decision: finalize VM fallback metric for **Feverish** mood and record mood face credits in `README.md`. (Pet name & wake word finalized: `Ram-Sys`.)
 3. Run `docker compose up --build` after merging all 3 branches into `main`, then collect `evidence/stress-diary/` and `evidence/bug-stories.md`.

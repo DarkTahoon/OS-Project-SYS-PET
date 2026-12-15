@@ -4,7 +4,7 @@
  * remain in shared configuration rather than hardcoded in logic.
  */
 export const DEFAULT_CONFIG = {
-  wakeWordPlaceholder: "[UNDECIDED]",
+  wakeWordPlaceholder: "Ram-Sys",
   pollIntervalMs: 5000,
   thresholds: {
     cpuTiredPercent: 70,

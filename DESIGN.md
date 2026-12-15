@@ -27,8 +27,8 @@ Initial configurable defaults in `web/face/js/config.js` (to be calibrated again
 ---
 
 ## C. Creature Personality & Mood Faces
-- **Creature:** **Pyramid of Horus** — a 3D golden Egyptian pyramid featuring the Eye of Horus on its front face.
-- **Voice Wake Word:** Currently `[UNDECIDED]` (configurable placeholder).
+- **Creature:** **Ram-Sys** (pronounced *Ramses* — a play on *RAM* + *System*), a 3D golden Egyptian pyramid featuring the Eye of Horus on its front face.
+- **Voice Wake Word:** `Ram-Sys` (configurable via `SYSPET_WAKE_WORD`).
 - **Mood Faces & Messages:**
   - **Happy** `(^_^)` — *"All systems calm inside the pyramid."*
   - **Tired** `(-_-)z` — *"The pyramid stones feel heavy. CPU or load is high."*

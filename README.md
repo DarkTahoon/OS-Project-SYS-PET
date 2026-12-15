@@ -1,6 +1,6 @@
-# SysPet — Pyramid of Horus
+# SysPet — Ram-Sys (Pyramid of Horus)
 
-**Operating Systems Project 12** · A living digital creature that monitors real system health, detects security events, predicts upcoming issues, and responds to voice commands.
+**Operating Systems Project 12** · A living digital creature (**Ram-Sys**, pronounced *Ramses* — a play on *RAM* + *System*) that monitors real system health, detects security events, predicts upcoming issues, and responds to voice commands.
 
 ---
 
