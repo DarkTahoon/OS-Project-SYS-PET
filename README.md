@@ -21,12 +21,12 @@
 
 ## Quick Start
 
-### Preview FACE Standalone (Mock Mode)
-Because `web/face/` uses ES modules, serve it over HTTP:
+### Preview FACE Standalone (Mock or Local `data/*.jsonl`)
+Run the zero-dependency Node server (serves `web/face/` plus `/api/v1/*` and SSE `/api/v1/events` from `data/*.jsonl`):
 ```bash
-npx serve web/face
+node web/dev-server.mjs
 ```
-Then open `http://localhost:3000/index.html` (and `/report.html` for the 1-hour report).
+Then open `http://localhost:8080/index.html` (and `/report.html` for the 1-hour report).
 
 ### Run Full Stack (Once Integrated)
 ```bash

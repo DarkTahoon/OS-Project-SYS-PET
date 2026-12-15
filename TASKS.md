@@ -23,6 +23,7 @@
 - Drafted `INTEGRATION.md`, `DESIGN.md`, `CHANGELOG.md`, `README.md`, `ARCHITECTURE.md`, and `AI_LOG.md`.
 - Initialized `evidence/` (`stress-diary/`, `bug-stories.md`, `decisions.md`).
 - Added and passed 8 unit tests for all 7 moods + VM fallback in `tests/face-moods.test.mjs`.
+- Added zero-dependency `web/dev-server.mjs` serving `web/face/`, `/api/v1/*`, and SSE `/api/v1/events` from `data/*.jsonl`.
 
 ## Remaining (FACE & Integration)
 - Wire `/api/v1/` proxy upstream in `web/nginx.conf` and `docker-compose.yml` once backend service/port is finalized in `INTEGRATION.md`.
