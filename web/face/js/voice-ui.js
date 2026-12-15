@@ -55,6 +55,8 @@ export class VoiceUI {
 
     this.enabled = false;
     this.pttActive = false;
+    this.pttOnly = false;
+    this.enableAttempt = 0;
     this.ws = null;
     this.mediaStream = null;
     this.audioCtx = null;
@@ -78,19 +80,30 @@ export class VoiceUI {
     }
   }
 
-  async enable() {
+  async enable({ pttOnly = false } = {}) {
+    const attempt = ++this.enableAttempt;
+    this.pttOnly = pttOnly;
     this.#clearError();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.pttOnly = false;
       this.#showError("Browser microphone API unavailable (requires localhost or HTTPS).");
       return;
     }
 
     try {
-      this.mediaStream = await navigator.mediaDevices.getUserMedia({
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
       });
+      if (attempt !== this.enableAttempt || (pttOnly && !this.pttActive)) {
+        for (const track of mediaStream.getTracks()) track.stop();
+        return;
+      }
+      this.mediaStream = mediaStream;
     } catch (err) {
-      this.#showError(`Microphone permission denied: ${err.message}`);
+      if (attempt === this.enableAttempt) {
+        this.pttOnly = false;
+        this.#showError(`Microphone permission denied: ${err.message}`);
+      }
       return;
     }
 
@@ -98,49 +111,57 @@ export class VoiceUI {
     const wsUrl = `${proto}//${window.location.host}${this.config.apiBase}/voice`;
 
     try {
-      this.ws = new WebSocket(wsUrl);
+      const ws = new WebSocket(wsUrl);
+      this.ws = ws;
+      ws.addEventListener("open", () => {
+        if (attempt !== this.enableAttempt || (pttOnly && !this.pttActive)) {
+          ws.close();
+          if (this.ws === ws) this.disable();
+          return;
+        }
+        this.enabled = true;
+        this.toggleBtn.textContent = "Disable Voice";
+        this.toggleBtn.classList.add("active");
+
+        // Required first JSON frame per shared/schemas/voice-audio-config.schema.json
+        ws.send(
+          JSON.stringify({
+            type: "audio.config",
+            sample_rate_hz: 16000,
+            channels: 1,
+            encoding: "pcm_s16le"
+          })
+        );
+
+        this.#setStatus("listening", pttOnly ? "PTT active — speak command" : "Listening (connected to /api/v1/voice)");
+        this.#startPcmStream();
+      });
+
+      ws.addEventListener("message", (event) => {
+        if (this.ws === ws) this.#handleServerEvent(event.data);
+      });
+
+      ws.addEventListener("error", () => {
+        if (this.ws !== ws) return;
+        this.#showError("Voice WebSocket unavailable (waiting for /api/v1/voice service).");
+        this.disable();
+      });
+
+      ws.addEventListener("close", () => {
+        if (this.ws === ws && this.enabled) this.disable();
+      });
     } catch (err) {
+      this.pttOnly = false;
       this.#showError(`Could not open voice WebSocket: ${err.message}`);
       this.#stopMic();
-      return;
     }
-
-    this.ws.addEventListener("open", () => {
-      this.enabled = true;
-      this.toggleBtn.textContent = "Disable Voice";
-      this.toggleBtn.classList.add("active");
-
-      // Required first JSON frame per shared/schemas/voice-audio-config.schema.json
-      this.ws.send(
-        JSON.stringify({
-          type: "audio.config",
-          sample_rate_hz: 16000,
-          channels: 1,
-          encoding: "pcm_s16le"
-        })
-      );
-
-      this.#setStatus("listening", "Listening (connected to /api/v1/voice)");
-      this.#startPcmStream();
-    });
-
-    this.ws.addEventListener("message", (event) => {
-      this.#handleServerEvent(event.data);
-    });
-
-    this.ws.addEventListener("error", () => {
-      this.#showError("Voice WebSocket unavailable (waiting for /api/v1/voice service).");
-      this.disable();
-    });
-
-    this.ws.addEventListener("close", () => {
-      if (this.enabled) this.disable();
-    });
   }
 
   disable() {
+    this.enableAttempt += 1;
     this.enabled = false;
     this.pttActive = false;
+    this.pttOnly = false;
     this.toggleBtn.textContent = "Enable Voice";
     this.toggleBtn.classList.remove("active");
     this.pttBtn.classList.remove("active");
@@ -165,7 +186,7 @@ export class VoiceUI {
 
     this.processor.onaudioprocess = (event) => {
       if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-      // In continuous mode stream always; in PTT-held state stream while pressed.
+      if (this.pttOnly && !this.pttActive) return;
       const input = event.inputBuffer.getChannelData(0);
       const pcmBuffer = downsampleTo16kInt16(input, this.audioCtx.sampleRate);
       this.ws.send(pcmBuffer);
@@ -200,8 +221,8 @@ export class VoiceUI {
   async #startPtt() {
     this.pttActive = true;
     this.pttBtn.classList.add("active");
-    if (!this.enabled) {
-      await this.enable();
+    if (!this.enabled && !this.pttOnly) {
+      await this.enable({ pttOnly: true });
     } else {
       this.#setStatus("listening", "PTT active — speak command");
     }
@@ -211,7 +232,7 @@ export class VoiceUI {
     if (!this.pttActive) return;
     this.pttActive = false;
     this.pttBtn.classList.remove("active");
-    if (this.enabled) {
+    if (this.pttOnly) {
       this.disable();
     }
   }
