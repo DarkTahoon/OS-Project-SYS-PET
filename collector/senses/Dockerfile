@@ -6,7 +6,7 @@ ENV SYSPET_DATA_DIR=/data \
     SYSPET_DISK_PATH=/host/rootfs
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash coreutils gawk hostname passwd \
+    && apt-get install -y --no-install-recommends bash coreutils gawk hostname jq passwd \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 syspet \
     && useradd --uid 10001 --gid syspet --no-create-home --shell /usr/sbin/nologin syspet \

@@ -2,7 +2,7 @@
 
 ## Data records
 
-Runtime history uses UTF-8 JSON Lines with UTC RFC 3339 timestamps and schema version `1`. Metric field names, units, and shared event fields are defined in `INTEGRATION.md`.
+Runtime history uses UTF-8 JSON Lines with UTC RFC 3339 timestamps and schema version `"1.0"`. Metric field names, units, and shared event fields are defined in `INTEGRATION.md`.
 
 ## Thresholds
 

@@ -11,4 +11,4 @@ SysPet monitors Linux system health and presents it as a responsive digital crea
 
 ## Current work
 
-See `TASKS.md` for the checked-out branch, implemented foundations, and remaining work. SENSES, GUARD DOG, and voice processing each have a component README; FACE and BRAIN documentation will be added with their implementations.
+See `TASKS.md` for the checked-out branch, implemented foundations, and remaining work. SENSES, GUARD DOG, and voice processing each have a component README. FACE and BRAIN implementations and documentation are available on their pushed component branches and await reviewed integration.

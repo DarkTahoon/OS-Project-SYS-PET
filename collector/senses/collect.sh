@@ -13,13 +13,65 @@ DATA_DIR="${SYSPET_DATA_DIR:-$PROJECT_ROOT/data}"
 PROC_DIR="${SYSPET_PROC_DIR:-/proc}"
 SYS_DIR="${SYSPET_SYS_DIR:-/sys}"
 DISK_PATH="${SYSPET_DISK_PATH:-/}"
+THRESHOLDS_FILE="${SYSPET_THRESHOLDS_FILE:-$PROJECT_ROOT/shared/config/thresholds.json}"
 METRICS_FILE="$DATA_DIR/metrics.jsonl"
+ALERT_FILE="$DATA_DIR/alerts.jsonl"
+STATE_DIR="$DATA_DIR/.senses-state"
+STATE_FILE="$STATE_DIR/thresholds.state"
 if [[ -r "$PROC_DIR/sys/kernel/hostname" ]]; then
   read -r HOST_NAME < "$PROC_DIR/sys/kernel/hostname" || HOST_NAME=unknown
 else
   HOST_NAME="${SYSPET_HOST_NAME:-$(hostname 2>/dev/null || printf unknown)}"
 fi
-mkdir -p -- "$DATA_DIR"
+mkdir -p -- "$DATA_DIR" "$STATE_DIR"
+
+configured_cpu=""
+configured_memory=""
+configured_disk=""
+configured_temperature=""
+if [[ -f "$THRESHOLDS_FILE" ]]; then
+  if ! command -v jq >/dev/null 2>&1; then
+    printf 'jq is required to read the threshold file: %s\n' "$THRESHOLDS_FILE" >&2
+    exit 2
+  fi
+  threshold_values="$(jq -er '
+    [.cpu_tired_percent, .memory_warning_percent, .disk_free_warning_percent, .temperature_fever_celsius]
+    | if all(.[]; type == "number") then @tsv else error("threshold values must be numbers") end
+  ' "$THRESHOLDS_FILE")" || {
+    printf 'Threshold configuration is invalid: %s\n' "$THRESHOLDS_FILE" >&2
+    exit 2
+  }
+  read -r configured_cpu configured_memory configured_disk configured_temperature <<< "$threshold_values"
+fi
+
+CPU_THRESHOLD="${SYSPET_CPU_TIRED_PERCENT:-${configured_cpu:-70}}"
+MEMORY_THRESHOLD="${SYSPET_MEMORY_WARNING_PERCENT:-${configured_memory:-85}}"
+DISK_FREE_THRESHOLD="${SYSPET_DISK_FREE_WARNING_PERCENT:-${configured_disk:-15}}"
+TEMPERATURE_THRESHOLD="${SYSPET_TEMPERATURE_FEVER_CELSIUS:-${configured_temperature:-80}}"
+
+valid_threshold() {
+  local name="$1" value="$2" maximum="$3"
+  if ! awk -v value="$value" -v maximum="$maximum" \
+    'BEGIN { exit !(value ~ /^[0-9]+([.][0-9]+)?$/ && value+0 >= 0 && value+0 <= maximum) }'; then
+    printf '%s must be numeric and between 0 and %s.\n' "$name" "$maximum" >&2
+    exit 2
+  fi
+}
+valid_threshold SYSPET_CPU_TIRED_PERCENT "$CPU_THRESHOLD" 100
+valid_threshold SYSPET_MEMORY_WARNING_PERCENT "$MEMORY_THRESHOLD" 100
+valid_threshold SYSPET_DISK_FREE_WARNING_PERCENT "$DISK_FREE_THRESHOLD" 100
+valid_threshold SYSPET_TEMPERATURE_FEVER_CELSIUS "$TEMPERATURE_THRESHOLD" 200
+
+declare -A threshold_states=()
+if [[ -r "$STATE_FILE" ]]; then
+  while IFS='=' read -r state_key state_value; do
+    case "$state_key" in
+      cpu|memory|disk|temperature)
+        [[ "$state_value" == warning || "$state_value" == normal ]] && threshold_states["$state_key"]="$state_value"
+        ;;
+    esac
+  done < "$STATE_FILE"
+fi
 
 json_escape() {
   local value="$1"
@@ -31,6 +83,37 @@ json_escape() {
   value=${value//$'\b'/\\b}
   value=${value//$'\f'/\\f}
   printf '%s' "$value"
+}
+
+emit_alert() {
+  local source="$1" severity="$2" message="$3"
+  local source_json message_json alert_id
+  source_json="$(json_escape "$source")"
+  message_json="$(json_escape "$message")"
+  alert_id="alert-$(date -u '+%Y%m%dT%H%M%SZ')-$$-$RANDOM"
+  printf '{"schema_version":"1.0","timestamp":"%s","host":"%s","type":"alert","alert_id":"%s","severity":"%s","source":"%s","message":"%s"}\n' \
+    "$timestamp" "$host_json" "$alert_id" "$severity" "$source_json" "$message_json" >> "$ALERT_FILE"
+}
+
+update_threshold_state() {
+  local key="$1" source="$2" breached="$3" warning_message="$4"
+  local previous="${threshold_states[$key]:-normal}"
+  if [[ "$breached" == true && "$previous" != warning ]]; then
+    emit_alert "$source" warning "$warning_message"
+    threshold_states["$key"]=warning
+  elif [[ "$breached" == false && "$previous" == warning ]]; then
+    emit_alert "$source" info "${key^} returned below its warning threshold."
+    threshold_states["$key"]=normal
+  fi
+}
+
+save_threshold_states() {
+  local temporary="$STATE_FILE.tmp.$$" key
+  : > "$temporary"
+  for key in cpu memory disk temperature; do
+    printf '%s=%s\n' "$key" "${threshold_states[$key]:-normal}" >> "$temporary"
+  done
+  mv -- "$temporary" "$STATE_FILE"
 }
 
 read_cpu_counters() {
@@ -119,7 +202,37 @@ while true; do
   fi
 
   host_json="$(json_escape "$HOST_NAME")"
-  printf '{"schema_version":1,"timestamp":"%s","host":"%s","type":"metrics","metrics":{"cpu":{"usage_percent":%s},"memory":{"total_bytes":%s,"used_bytes":%s,"available_bytes":%s,"usage_percent":%s},"disk":[{"mount":"/","total_bytes":%s,"used_bytes":%s,"free_bytes":%s,"usage_percent":%s}],"network":%s,"load":{"one":%s,"five":%s,"fifteen":%s},"temperature":{"celsius":%s}}}\n' \
+  printf '{"schema_version":"1.0","timestamp":"%s","host":"%s","type":"metrics","metrics":{"cpu":{"usage_percent":%s},"memory":{"total_bytes":%s,"used_bytes":%s,"available_bytes":%s,"usage_percent":%s},"disk":[{"mount":"/","total_bytes":%s,"used_bytes":%s,"free_bytes":%s,"usage_percent":%s}],"network":%s,"load":{"one":%s,"five":%s,"fifteen":%s},"temperature":{"celsius":%s}}}\n' \
     "$timestamp" "$host_json" "$cpu_percent" "$memory_total" "$memory_used" "$memory_available" "$memory_percent" \
     "$disk_total" "$disk_used" "$disk_free" "$disk_percent" "$network_json" "$load_one" "$load_five" "$load_fifteen" "$temperature_json" >> "$METRICS_FILE"
+
+  if awk -v value="$cpu_percent" -v threshold="$CPU_THRESHOLD" 'BEGIN { exit !(value >= threshold) }'; then
+    cpu_breached=true
+  else
+    cpu_breached=false
+  fi
+  update_threshold_state cpu senses.cpu "$cpu_breached" "CPU usage ${cpu_percent}% reached the tired threshold ${CPU_THRESHOLD}%."
+
+  if awk -v value="$memory_percent" -v threshold="$MEMORY_THRESHOLD" 'BEGIN { exit !(value >= threshold) }'; then
+    memory_breached=true
+  else
+    memory_breached=false
+  fi
+  update_threshold_state memory senses.memory "$memory_breached" "Memory usage ${memory_percent}% reached the warning threshold ${MEMORY_THRESHOLD}%."
+
+  disk_free_percent="$(awk -v free="$disk_free" -v disk_size="$disk_total" 'BEGIN { printf "%.2f", (disk_size > 0 ? 100 * free / disk_size : 0) }')"
+  if (( disk_total > 0 )) && awk -v value="$disk_free_percent" -v threshold="$DISK_FREE_THRESHOLD" 'BEGIN { exit !(value <= threshold) }'; then
+    disk_breached=true
+  else
+    disk_breached=false
+  fi
+  update_threshold_state disk senses.disk "$disk_breached" "Disk free space ${disk_free_percent}% reached the warning threshold ${DISK_FREE_THRESHOLD}%."
+
+  if [[ "$temperature_json" != null ]] && awk -v value="$temperature_json" -v threshold="$TEMPERATURE_THRESHOLD" 'BEGIN { exit !(value >= threshold) }'; then
+    temperature_breached=true
+  else
+    temperature_breached=false
+  fi
+  update_threshold_state temperature senses.temperature "$temperature_breached" "CPU temperature ${temperature_json} C reached the fever threshold ${TEMPERATURE_THRESHOLD} C."
+  save_threshold_states
 done

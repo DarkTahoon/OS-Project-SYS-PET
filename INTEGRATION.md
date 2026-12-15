@@ -2,7 +2,7 @@
 
 ## Shared runtime records
 
-All records are UTF-8 JSON Lines: one JSON object per line. Timestamps are UTC RFC 3339. The schema version is an integer and begins at `1`. Services share the `data/` volume. Machine-readable schemas are in `shared/schemas/`.
+All records are UTF-8 JSON Lines: one JSON object per line. Timestamps are UTC RFC 3339. The shared record version is the string `"1.0"`. Services share the `data/` volume. Machine-readable schemas are in `shared/schemas/`.
 
 Required common fields are `schema_version`, `timestamp`, `host`, and `type`.
 
@@ -29,6 +29,10 @@ Voice processing must remain local. The WebSocket stream is active only while th
 
 The voice module uses the pinned packages in `voice/requirements.txt` and the locally installed `espeak-ng` executable. The Web image must install these runtime dependencies. Model files are supplied locally and mounted read-only; the service must not download models during startup. Use a Vosk model that supports the command grammar used by the recognizer.
 
+## Threshold configuration
+
+The shared `shared/config/thresholds.json` file supplies SENSES and BRAIN with provisional CPU, memory, disk-free-space, and temperature thresholds. SENSES reads it from `SYSPET_THRESHOLDS_FILE` when mounted; explicit `SYSPET_CPU_TIRED_PERCENT`, `SYSPET_MEMORY_WARNING_PERCENT`, `SYSPET_DISK_FREE_WARNING_PERCENT`, and `SYSPET_TEMPERATURE_FEVER_CELSIUS` values override the file. Defaults are placeholders until the team calibrates them from stress-diary measurements.
+
 ## Ziad component configuration
 
 | Variable | Default | Purpose |
@@ -39,6 +43,11 @@ The voice module uses the pinned packages in `voice/requirements.txt` and the lo
 | `SYSPET_PROC_DIR` | `/proc` | SENSES procfs root; Docker sets this to the read-only host proc mount |
 | `SYSPET_SYS_DIR` | `/sys` | SENSES sysfs root; Docker sets this to the read-only host sys mount |
 | `SYSPET_DISK_PATH` | `/` | Path passed to `df` for disk measurements |
+| `SYSPET_THRESHOLDS_FILE` | repository `shared/config/thresholds.json` | Shared warning threshold configuration |
+| `SYSPET_CPU_TIRED_PERCENT` | shared config value or `70` | Override the SENSES CPU warning threshold |
+| `SYSPET_MEMORY_WARNING_PERCENT` | shared config value or `85` | Override the SENSES memory warning threshold |
+| `SYSPET_DISK_FREE_WARNING_PERCENT` | shared config value or `15` | Override the SENSES free-disk warning threshold |
+| `SYSPET_TEMPERATURE_FEVER_CELSIUS` | shared config value or `80` | Override the SENSES temperature warning threshold |
 | `SYSPET_GUARD_INTERVAL_SECONDS` | `10` | GUARD DOG scan interval |
 | `SYSPET_AUTH_LOG_PATH` | `/var/log/auth.log` | Authentication log fallback path when journald has no readable records |
 | `SYSPET_UNKNOWN_PROCESS_CPU_THRESHOLD` | `80` | CPU percent threshold for unallowlisted processes; first scan above 80% on one logical CPU is flagged, once per sustained process PID |

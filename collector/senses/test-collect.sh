@@ -12,6 +12,7 @@ done
 
 status=0
 timeout 3s env SYSPET_DATA_DIR="$TEMP_DIR/data" SYSPET_INTERVAL_SECONDS=1 \
+  SYSPET_THRESHOLDS_FILE="$TEMP_DIR/no-thresholds.json" SYSPET_MEMORY_WARNING_PERCENT=0 \
   bash "$SCRIPT_DIR/collect.sh" >"$TEMP_DIR/collector.log" 2>&1 || status=$?
 if [[ "$status" -ne 124 ]]; then
   cat "$TEMP_DIR/collector.log" >&2
@@ -19,12 +20,23 @@ if [[ "$status" -ne 124 ]]; then
   exit 1
 fi
 
-python3 - "$TEMP_DIR/data/metrics.jsonl" "$PROJECT_ROOT/shared/schemas/metrics.schema.json" <<'PY'
+status=0
+timeout 2s env SYSPET_DATA_DIR="$TEMP_DIR/data" SYSPET_INTERVAL_SECONDS=1 \
+  SYSPET_THRESHOLDS_FILE="$TEMP_DIR/no-thresholds.json" SYSPET_MEMORY_WARNING_PERCENT=100 \
+  bash "$SCRIPT_DIR/collect.sh" >"$TEMP_DIR/recovery.log" 2>&1 || status=$?
+if [[ "$status" -ne 124 ]]; then
+  cat "$TEMP_DIR/recovery.log" >&2
+  printf 'Collector recovery pass did not reach its timeout (status %s).\n' "$status" >&2
+  exit 1
+fi
+
+python3 - "$TEMP_DIR/data/metrics.jsonl" "$PROJECT_ROOT/shared/schemas/metrics.schema.json" \
+  "$TEMP_DIR/data/alerts.jsonl" "$PROJECT_ROOT/shared/schemas/alert.schema.json" <<'PY'
 import json
 import sys
 from datetime import datetime
 
-records_path, schema_path = sys.argv[1:]
+records_path, schema_path, alerts_path, alert_schema_path = sys.argv[1:]
 with open(schema_path, encoding="utf-8") as stream:
     expected_version = json.load(stream)["properties"]["schema_version"]["const"]
 with open(records_path, encoding="utf-8") as stream:
@@ -45,4 +57,12 @@ for record in records:
     assert metrics["temperature"]["celsius"] is None or isinstance(metrics["temperature"]["celsius"], (int, float))
 
 print(f"SENSES smoke test passed ({len(records)} valid JSONL records).")
+with open(alert_schema_path, encoding="utf-8") as stream:
+    alert_version = json.load(stream)["properties"]["schema_version"]["const"]
+with open(alerts_path, encoding="utf-8") as stream:
+    alerts = [json.loads(line) for line in stream if line.strip()]
+memory_alerts = [alert for alert in alerts if alert["source"] == "senses.memory"]
+assert [alert["severity"] for alert in memory_alerts] == ["warning", "info"], memory_alerts
+assert all(alert["schema_version"] == alert_version and alert["type"] == "alert" for alert in alerts)
+print(f"SENSES threshold and recovery test passed ({len(alerts)} alert(s)).")
 PY

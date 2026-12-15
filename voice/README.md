@@ -8,4 +8,4 @@ Set `SYSPET_WAKE_WORD`, `SYSPET_WAKE_MODEL_PATH`, and `SYSPET_VOSK_MODEL_PATH` t
 
 The WebSocket opens only after explicit microphone activation and permission. Opening starts the pipeline; its first message must be a JSON config object following `shared/schemas/voice-audio-config.schema.json`, then binary mono 16 kHz signed 16-bit little-endian PCM frames. The pipeline buffers arbitrary chunks into 80 ms frames and rejects chunks above two seconds. Closing the socket calls `stop()` to release model references. The Web service must reuse one pipeline instance per active app and offload synchronous model inference from its async event loop. It plays `audio_base64` from `voice.response` and handles visual feedback; it does not duplicate wake-word detection or recognition.
 
-Run the engine-independent command-router tests from the repository root with `python3 -m unittest voice.test_command_router`.
+Run the engine-independent voice tests from the repository root with `python3 -m unittest voice.test_command_router voice.test_audio_pipeline`. The lifecycle checks do not require audio devices or model files.

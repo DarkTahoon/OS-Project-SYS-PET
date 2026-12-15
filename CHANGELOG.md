@@ -17,4 +17,6 @@
 - Documented voice model lifecycle at WebSocket connect/disconnect to prevent duplicate model instances.
 - Hardened spoken responses for missing or malformed system snapshot values.
 - Improved Guard Dog login-log cursors and fixed integrity baselines to avoid duplicate events and trust-on-change behavior.
+- Added configurable SENSES threshold alerts with single warning/recovery events.
+- Standardized SENSES and GUARD DOG records and shared schemas on string schema version `"1.0"` to match FACE and BRAIN.
 - Added initial architecture, design, integration, and task documentation.

@@ -1,6 +1,7 @@
 # Runtime data and local Guard Dog state
 data/*.jsonl
 data/.guarddog-state/
+data/.senses-state/
 voice/models/
 
 # Local Python bytecode

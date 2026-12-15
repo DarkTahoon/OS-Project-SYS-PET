@@ -39,9 +39,9 @@ emit_event() {
   message_json="$(json_escape "$message")"
   event_id="$(date -u '+%Y%m%dT%H%M%SZ')-$$-$RANDOM"
   alert_id="alert-$event_id"
-  printf '{"schema_version":1,"timestamp":"%s","host":"%s","type":"security_event","event_id":"%s","source":"%s","severity":"%s","message":"%s"}\n' \
+  printf '{"schema_version":"1.0","timestamp":"%s","host":"%s","type":"security_event","event_id":"%s","source":"%s","severity":"%s","message":"%s"}\n' \
     "$timestamp" "$host_json" "$event_id" "$source_json" "$severity" "$message_json" >> "$SECURITY_FILE"
-  printf '{"schema_version":1,"timestamp":"%s","host":"%s","type":"alert","alert_id":"%s","severity":"%s","source":"%s","message":"%s"}\n' \
+  printf '{"schema_version":"1.0","timestamp":"%s","host":"%s","type":"alert","alert_id":"%s","severity":"%s","source":"%s","message":"%s"}\n' \
     "$timestamp" "$host_json" "$alert_id" "$severity" "$source_json" "$message_json" >> "$ALERT_FILE"
 }
 

@@ -11,3 +11,5 @@
 - Follow-up: added CPU-named hwmon temperature discovery, configurable auth-log fallback paths, and explicit single-pipeline WebSocket lifecycle documentation.
 - Follow-up: hardened spoken response formatting so absent and invalid measurements are not presented as real values, and recorded the FACE/BRAIN commits needed for integration.
 - Follow-up: added isolated tests for SENSES JSONL records, all four GUARD DOG event sources, and voice command routing. Ran them in Ubuntu WSL; all passed. Reviewed the pushed FACE and BRAIN branches and recorded unresolved shared-contract differences for team coordination.
+- Follow-up: reviewed the latest FACE and BRAIN commits, aligned Ziad's shared record producers and schemas with their `"1.0"` version contract, implemented SENSES threshold alerts, and recorded the remaining Compose, threshold-file mount, VM-extra-metric, and PTT integration work.
+- Follow-up: added voice-pipeline lifecycle checks for disabled audio input, missing local models, shutdown cleanup, and invalid wake thresholds.
