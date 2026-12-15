@@ -37,37 +37,29 @@
 
 ## Remaining work
 
-- Open/review the component pull requests and merge only after teammate review.
-- Integrate the `brain/Dockerfile` into the shared Compose service so the Brain's `jq` and `gawk` dependencies are present.
-- Mount `shared/config/` read-only into the collector service so SENSES uses the shared threshold file in Compose.
-- Coordinate the meaning and implementation of the UI's PTT controls; the current WebSocket handler ignores `ptt_start` and `ptt_stop` while wake-word streaming works.
-- Choose and document the extra metric used for the Feverish mood when CPU temperature is unavailable in a VM.
-- Mount the locally supplied wake-word and Vosk models into the Web container read-only.
-- Select the configurable wake word and provide licensed local models for the voice demonstration.
-- Calibrate thresholds from team stress diary data and complete the evidence pack, bug stories, decision log, and component-level validation.
-- Run `docker compose up --build` and the end-to-end checks after the shared branches are reviewed and integrated.
+- Team: choose and document the extra metric used for the Feverish mood when CPU temperature is unavailable in a VM.
+- Team: select the configurable wake word and provide licensed local wake-word and Vosk models for the voice demonstration.
+- Reviewers: review the `senses`, `brain`, and `face` pull requests before they are merged, as required by the assignment.
+- Integration: build and exercise the complete Compose stack after review and integration; Docker CLI is not available in this environment.
+- Evidence: calibrate thresholds from team stress diary data and complete the stress diary, bug stories, decision log, and component-level validation evidence.
 
 ## Known limits
 
-- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`6ad5c2d`) and `origin/brain` (`a642cb8`); neither is merged into `main` yet.
+- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`b2d1015`) and `origin/brain` (`a642cb8`); neither is merged into `main` yet.
 - FACE and BRAIN now use the shared string record version `"1.0"`; SENSES, GUARD DOG, and the local record schemas have been aligned to that convention.
-- The FACE code now sends `audio.config` followed by raw mono PCM and handles the `voice.*` event names used by the voice engine. The current integration document on `origin/face` still describes the older MediaRecorder protocol and needs to be synchronized.
-- The WebSocket handler currently ignores PTT control JSON. Wake-word detection is connected; push-to-talk semantics are not.
-- Voice processing requires locally supplied wake-word and Vosk models and the eSpeak NG executable. Compose installs eSpeak NG, but does not mount the local speech models into the Web container.
-- The latest Compose file uses `debian:bookworm-slim` directly for BRAIN instead of the newly pushed `brain/Dockerfile`, so the service lacks its required `jq` and `gawk` packages.
-- The latest Compose file does not mount `shared/config/` into SENSES, so its committed threshold defaults work but edits to the shared file will not reach the collector.
+- Latest FACE commit `b2d1015` updates the integration document to the PCM/`voice.*` contract, builds BRAIN from `brain/Dockerfile`, mounts shared thresholds into SENSES, mounts `./models` read-only into Web, and adds PTT UI gating. Confirm PTT behavior during integrated review, including behavior when continuous voice is already enabled.
+- Voice processing still requires locally supplied wake-word and Vosk models and a selected `SYSPET_WAKE_WORD`; the Compose mounts and environment hooks are present, but model availability is a team dependency.
 - SENSES and GUARD DOG smoke checks and voice-router unit tests passed in Ubuntu WSL. The Brain test suite could not run because `jq` is not installed in that WSL distro. Docker Compose could not be checked because Docker CLI is unavailable here.
 - Authentication log access depends on host permissions. Temperature is null when no readable thermal zone exists.
 
 ## Remote branch review and integration blockers
 
-- **Omar / FACE:** pushed `origin/face`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, and Compose file are present there. The voice PCM/event contract matches the local engine; the branch's shared voice documentation needs updating.
-- **Garf / BRAIN:** pushed `origin/brain`; the predictor now accepts SENSES records and emits the aligned prediction contract. Its Dockerfile, threshold placeholders, and smoke tests are present, but Compose still needs to build the new image.
+- **Ziad / FACE integration:** pushed `origin/face` at `b2d1015`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, and updated Compose file are present there. The voice PCM/event contract and shared voice documentation are aligned.
+- **Garf / BRAIN:** pushed `origin/brain`; the predictor accepts SENSES records and emits the aligned prediction contract. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
 - **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
 
 ## Next steps
 
-1. Get the shared record and voice transport contracts settled with Omar and Garf.
-2. Add SENSES threshold alerts and the team-selected VM extra metric against the agreed config.
-3. Open and review the component PRs; then integrate the services in Docker Compose.
-4. Supply approved local voice models and exercise the complete stack on the target Linux/VM environment.
+1. Get the team decision for the Feverish VM fallback metric and the configurable wake word/model files.
+2. Review the component PRs, then integrate the reviewed branches.
+3. Exercise the full Compose stack and finish threshold calibration and assignment evidence.
