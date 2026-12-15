@@ -53,3 +53,43 @@ review rather than presented as a captured runtime failure.
   PTT is held in PTT-only mode. See commit `a07b19e`.
 - **Verification evidence:** Code-path review; browser/device runtime
   verification remains pending.
+
+## 4. CSS `filter: drop-shadow` flattened 3D pyramid to 2D
+
+- **Component:** FACE (`web/face/css/pyramid.css`)
+- **Owner:** Omar (FACE)
+- **Error / observation:** In the live browser preview, the 3D pyramid rendered as a flat 2D yellow triangle with low-contrast Eye of Horus markings, and the dashboard showed `Mode: Live SSE` with `Waiting for metrics...` when `data/metrics.jsonl` was empty.
+- **Initial assumption:** The 3D CSS transforms (`rotateX`/`rotateY`) were miscalculated or the Eye SVG lacked opacity.
+- **Root cause:** Applying `filter: drop-shadow(...)` on `.pyramid` forced the browser to flatten `transform-style: preserve-3d` into 2D; additionally, `/api/v1/metrics` returning `200 OK []` prevented `data-client.js` from seeding mock preview data.
+- **Fix:** Removed `filter` from `.pyramid` (moved glow to `.pyramid-stage::after`), darkened Eye of Horus strokes, and updated `data-client.js` to show mock preview until live SSE records arrive. See commit `35322b3`.
+- **Verification evidence:** Observed in browser screenshot; verified 3D pyramid rendering after fix.
+
+## 5. `tflite-runtime` wheel build failure in `web/Dockerfile`
+
+- **Component:** Docker / Web Voice Build (`web/Dockerfile`)
+- **Owner:** Omar
+- **Error / observation:** `docker compose up --build` failed at `[web 7/7]` with `ERROR: No matching distribution found for tflite-runtime<3,>=2.8.0; platform_system == "Linux"`.
+- **Initial assumption:** `pip` inside `web/Dockerfile` had a network issue or missing build dependency.
+- **Root cause:** `openwakeword==0.6.0` depends on `tflite-runtime`, which does not publish prebuilt Linux wheels for Python 3.12 (`python:3.12-slim`).
+- **Fix:** Switched `web/Dockerfile` base image from `python:3.12-slim` to `python:3.11-slim`. See commit `731be83`.
+- **Verification evidence:** Observed in `docker compose up --build` terminal output.
+
+## 6. Windows CRLF line endings breaking `set -euo pipefail` in Linux containers
+
+- **Component:** Docker / SENSES & GUARD DOG (`collector/senses/collect.sh`, `guard/guarddog/monitor.sh`)
+- **Owner:** Omar (Windows Docker integration)
+- **Error / observation:** `collector-1` and `guard-1` exited with code `2` in a restart loop, printing `: invalid option name...: line 2: set: pipefail`.
+- **Initial assumption:** `bash` was missing or the `ENTRYPOINT` path was wrong in the Dockerfiles.
+- **Root cause:** Git on Windows checked out `.sh` files with `CRLF` (`\r\n`) line endings, so Linux `bash` inside the containers read `pipefail\r` as an invalid option name.
+- **Fix:** Added `.gitattributes` (`*.sh text eol=lf`) and normalized all `.sh` files (`collect.sh`, `monitor.sh`, `predict.sh`, and test scripts) to `LF`. See commit `37ea193`.
+- **Verification evidence:** Observed in `docker compose up --build` container logs.
+
+## 7. `wc: 'standard input': Is a directory` on Windows Docker Desktop (`guard-1`)
+
+- **Component:** GUARD DOG (`guard/guarddog/monitor.sh`)
+- **Owner:** Omar (Windows Docker integration) & Ziad (GUARD DOG)
+- **Error / observation:** `docker compose up --build` showed `guard-1 | wc: 'standard input': Is a directory` on every scan cycle.
+- **Initial assumption:** `wc -c` was receiving invalid shell redirection inside `monitor.sh`.
+- **Root cause:** On Windows Docker Desktop, `/var/log/auth.log` does not exist on the host, so Docker mounts an empty directory at `/var/log/auth.log`. `[[ -r "$AUTH_LOG_PATH" ]]` returned true for a directory, causing `wc -c < "$auth_file"` to fail.
+- **Fix:** Updated `guard/guarddog/monitor.sh` to check `[[ -f "$AUTH_LOG_PATH" && -r "$AUTH_LOG_PATH" ]]` so directories are skipped cleanly.
+- **Verification evidence:** Observed in `docker compose up --build` terminal output.
