@@ -1,0 +1,109 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #0b0d12;
+  color: #e8ecf5;
+  padding: 24px;
+}
+
+.report-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #283146;
+}
+
+.report-header h1 {
+  margin: 0;
+  color: #f5c542;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.summary-card {
+  background: #141822;
+  border: 1px solid #283146;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.summary-card .label {
+  font-size: 0.78rem;
+  color: #93a0b8;
+  text-transform: uppercase;
+}
+
+.summary-card .val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.report-card {
+  background: #141822;
+  border: 1px solid #283146;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.report-card h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: #f5c542;
+}
+
+svg.trend-chart {
+  width: 100%;
+  height: 180px;
+  background: #0f131c;
+  border-radius: 8px;
+  border: 1px solid #283146;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #283146;
+}
+
+th {
+  color: #93a0b8;
+}
+
+.btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #283146;
+  background: #1b2130;
+  color: #e8ecf5;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .report-card, .summary-card { background: #fff; border-color: #ccc; }
+  .no-print { display: none; }
+}

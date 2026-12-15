@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SysPet — Pyramid of Horus</title>
+  <link rel="stylesheet" href="css/pyramid.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>SysPet</h1>
+      <span class="subtitle">Pyramid of Horus &middot; Host: <strong id="host-name">local</strong></span>
+    </div>
+    <div class="topbar-actions">
+      <span id="connection-badge" class="badge mock">Mode: Mock Data</span>
+      <span id="last-updated" class="subtitle">Updated: --</span>
+      <a class="btn primary" href="report.html">1-Hour HTML Report</a>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <!-- Left Column: 3D Pyramid Creature + Mood + Voice UI -->
+    <section class="pet-column">
+      <div class="card">
+        <h2>
+          <span>The Creature</span>
+          <span id="mood-trigger-badge" class="subtitle">Normal</span>
+        </h2>
+
+        <!-- Preserved 3D Pyramid Stage -->
+        <div id="pyramid-stage" class="pyramid-stage" data-mood="happy">
+          <div id="left" class="nav">HOLD TO ROTATE LEFT</div>
+          <div id="right" class="nav">HOLD TO ROTATE RIGHT</div>
+
+          <div class="pyramid">
+            <div class="face front">
+              <!-- Eye of Horus SVG integrated on the front face -->
+              <svg class="horus-emblem" viewBox="0 0 120 75" aria-label="Eye of Horus">
+                <path class="eye-outline" d="M12 36 Q60 6 108 36 Q60 62 12 36 Z" stroke-width="4" stroke-linejoin="round" />
+                <path class="eye-outline" d="M18 22 Q60 2 104 20" fill="none" stroke-width="3.5" stroke-linecap="round" />
+                <path class="eye-outline" d="M58 51 L52 68 M66 51 L78 65 Q86 71 92 64" fill="none" stroke-width="3.5" stroke-linecap="round" />
+                <circle class="eye-iris" cx="60" cy="35" r="13" />
+                <circle class="eye-pupil" cx="60" cy="35" r="5.5" />
+              </svg>
+              <div id="ascii-face" class="ascii-face">(^_^)</div>
+            </div>
+            <div class="face right"></div>
+            <div class="face back"></div>
+            <div class="face left"></div>
+          </div>
+        </div>
+
+        <div class="mood-banner" style="margin-top: 12px;">
+          <div class="mood-header">
+            <span id="mood-name" class="mood-name">Happy</span>
+            <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
+          </div>
+          <p id="mood-message" class="mood-message">All systems calm inside the pyramid.</p>
+          <div id="mood-pills" class="mood-pills" aria-label="Preview moods"></div>
+        </div>
+      </div>
+
+      <!-- Omar's Voice UI (connects to Ziad's /api/v1/voice WebSocket) -->
+      <div class="card">
+        <h2>
+          <span>Voice Interface</span>
+          <span class="subtitle">Wake word: <code id="wake-word-label">[UNDECIDED]</code></span>
+        </h2>
+        <div class="voice-controls">
+          <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
+          <button id="voice-ptt-btn" class="btn" type="button" disabled>Hold to Talk (PTT)</button>
+        </div>
+        <div class="voice-status-box">
+          <div>
+            <span id="voice-dot" class="voice-dot"></span>
+            <strong id="voice-state-text">Idle (microphone off)</strong>
+          </div>
+          <div class="subtitle">Last command: <span id="voice-last-cmd">None</span></div>
+          <div class="subtitle">Spoken reply: <span id="voice-spoken-text">--</span></div>
+          <div id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Navigation, Live Stats, Alerts, Brain, Guard Dog, History -->
+    <section class="content-column">
+      <nav class="panel-tabs" aria-label="Dashboard panels">
+        <button class="tab-btn active" data-panel="status">Status</button>
+        <button class="tab-btn" data-panel="cpu">CPU</button>
+        <button class="tab-btn" data-panel="ram">RAM</button>
+        <button class="tab-btn" data-panel="disk">Disk</button>
+        <button class="tab-btn" data-panel="network">Network</button>
+        <button class="tab-btn" data-panel="temperature">Temperature</button>
+        <button class="tab-btn" data-panel="brain">Brain</button>
+        <button class="tab-btn" data-panel="danger">Danger</button>
+      </nav>
+
+      <!-- Live System Statistics -->
+      <div id="panel-metrics" class="card">
+        <h2>
+          <span>Live System Metrics</span>
+          <span id="panel-focus-label" class="subtitle">Overview</span>
+        </h2>
+        <div id="metrics-grid" class="metrics-grid"></div>
+      </div>
+
+      <!-- Last 5 Alerts + Brain Prediction / Guard Dog -->
+      <div class="split-grid">
+        <div id="panel-alerts" class="card">
+          <h2>
+            <span>Last 5 Alerts</span>
+            <span id="alerts-count" class="subtitle">0</span>
+          </h2>
+          <ul id="alerts-list" class="list-items"></ul>
+        </div>
+
+        <div id="panel-brain" class="card">
+          <h2>
+            <span>Brain (30m Prediction)</span>
+            <span id="brain-status" class="subtitle">--</span>
+          </h2>
+          <div id="brain-content" class="list-items"></div>
+        </div>
+      </div>
+
+      <div id="panel-danger" class="card">
+        <h2>
+          <span>Guard Dog (Security Events)</span>
+          <span id="security-count" class="subtitle">0</span>
+        </h2>
+        <ul id="security-list" class="list-items"></ul>
+      </div>
+
+      <!-- Recent History Table -->
+      <div class="card">
+        <h2>
+          <span>Recent Measurements</span>
+          <span class="subtitle">Latest records from metrics.jsonl</span>
+        </h2>
+        <div style="overflow-x: auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>CPU %</th>
+                <th>RAM %</th>
+                <th>Disk %</th>
+                <th>Load (1m)</th>
+                <th>Temp (&deg;C)</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="meta-footer">
+    SysPet &middot; FACE Component (Omar) &middot; Plain HTML, CSS &amp; JavaScript
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SysPet — Last Hour Report</title>
+  <link rel="stylesheet" href="css/report.css" />
+</head>
+<body>
+  <div class="report-wrap">
+    <header class="report-header">
+      <div>
+        <h1>SysPet — 1-Hour System Report</h1>
+        <div id="report-meta" style="color: #93a0b8; font-size: 0.85rem;">Generated: --</div>
+      </div>
+      <div class="no-print" style="display: flex; gap: 8px;">
+        <a class="btn" href="index.html">Back to Pyramid</a>
+        <button class="btn" type="button" onclick="window.print()">Print Report</button>
+      </div>
+    </header>
+
+    <section id="summary-grid" class="summary-grid"></section>
+
+    <section class="report-card">
+      <h2>CPU &amp; RAM Trend (Last Hour)</h2>
+      <svg id="trend-chart" class="trend-chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+      <div style="font-size: 0.8rem; color: #93a0b8; margin-top: 6px;">
+        <span style="color: #f5c542;">&#9632; CPU %</span> &nbsp;&nbsp;
+        <span style="color: #3b82f6;">&#9632; RAM %</span>
+      </div>
+    </section>
+
+    <section class="report-card">
+      <h2>Hourly Sample Log</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>CPU %</th>
+            <th>RAM %</th>
+            <th>Disk %</th>
+            <th>Load (1m)</th>
+            <th>Temp (&deg;C)</th>
+          </tr>
+        </thead>
+        <tbody id="report-tbody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script type="module" src="js/report.js"></script>
+</body>
+</html>
