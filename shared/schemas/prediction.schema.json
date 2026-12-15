@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SysPet Prediction Record",
+  "type": "object",
+  "required": ["schema_version", "timestamp", "host", "type", "prediction_id", "status", "horizon_minutes", "reason"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "host": { "type": "string" },
+    "type": { "type": "string", "const": "prediction" },
+    "prediction_id": { "type": "string" },
+    "status": { "type": "string", "enum": ["ok", "normal", "warning", "critical"] },
+    "horizon_minutes": { "type": "integer", "const": 30 },
+    "reason": { "type": "string" }
+  }
+}

@@ -19,7 +19,8 @@
   - `app.js` (bootstrap & state loop)
 - Built 1-hour styled HTML report (`web/face/report.html`, `web/face/css/report.css`, `web/face/js/report.js`) with summary cards, SVG CPU/RAM trend chart, and sample table.
 - Added non-root `web/Dockerfile` and `web/nginx.conf` (listening on port `8080`, `/tmp` temp paths for read-only compatibility).
-- Recorded initial AI usage in `AI_LOG.md`.
+- Added shared JSON schemas in `shared/schemas/` (`metrics`, `security-event`, `prediction`, `alert`).
+- Drafted `INTEGRATION.md`, `DESIGN.md`, `CHANGELOG.md`, and `AI_LOG.md`.
 
 ## Remaining (FACE & Integration)
 - Wire `/api/v1/` proxy upstream in `web/nginx.conf` and `docker-compose.yml` once backend service/port is finalized in `INTEGRATION.md`.
