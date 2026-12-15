@@ -38,28 +38,28 @@
 ## Remaining work
 
 - Team: choose and document the extra metric used for the Feverish mood when CPU temperature is unavailable in a VM.
-- Team: provide licensed local wake-word and Vosk models matching the spoken **“Ramses”** wake word.
+- Team: provide licensed local wake-word and Vosk models matching the **Ram-Sys** wake word, pronounced “Ramses.”
 - Reviewers: review the `senses`, `brain`, and `face` pull requests before they are merged, as required by the assignment.
 - Integration: build and exercise the complete Compose stack after review and integration; Docker CLI is not available in this environment.
 - Evidence: calibrate thresholds from team stress diary data and complete the stress diary, bug stories, decision log, and component-level validation evidence.
 
 ## Known limits
 
-- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`a07b19e`) and `origin/brain` (`bf42fbe`); neither is merged into `main` yet.
+- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`d8df26b`) and `origin/brain` (`97c6aed`); neither is merged into `main` yet.
 - FACE and BRAIN now use the shared string record version `"1.0"`; SENSES, GUARD DOG, and the local record schemas have been aligned to that convention.
-- Latest FACE commit `a07b19e` updates the integration document to the PCM/`voice.*` contract, builds BRAIN from `brain/Dockerfile`, mounts shared thresholds into SENSES, mounts `./models` read-only into Web, and gates PTT-only audio across microphone and WebSocket startup. Confirm behavior during integrated review, including interaction with continuous voice.
-- Voice processing still requires locally supplied wake-word and Vosk models matching `SYSPET_WAKE_WORD=Ramses`; model availability is a team dependency.
+- Latest FACE commits `a07b19e` and `d8df26b` provide the PCM/`voice.*` contract, Compose mounts, PTT-only audio lifecycle, and Ram-Sys pet identity. The wake phrase is written/configured as Ram-Sys and pronounced “Ramses.” Confirm behavior during integrated review, including interaction with continuous voice.
+- Voice processing still requires locally supplied wake-word and Vosk models matching `SYSPET_WAKE_WORD=Ram-Sys` (pronounced “Ramses”); model availability is a team dependency.
 - SENSES and GUARD DOG smoke checks and voice-router unit tests passed in Ubuntu WSL. The Brain test suite could not run because `jq` is not installed in that WSL distro. Docker Compose could not be checked because Docker CLI is unavailable here.
 - Authentication log access depends on host permissions. Temperature is null when no readable thermal zone exists.
 
 ## Remote branch review and integration blockers
 
-- **Ziad / FACE integration:** pushed `origin/face` at `a07b19e`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, and updated Compose file are present there. The voice PCM/event contract and shared voice documentation are aligned.
-- **Garf / BRAIN:** pushed `origin/brain` at `bf42fbe`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
+- **Ziad / FACE integration:** pushed `origin/face` at `d8df26b`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, updated Compose file, and Ram-Sys identity are present there. The wake phrase is written/configured Ram-Sys and pronounced “Ramses.”
+- **Garf / BRAIN:** pushed `origin/brain` at `97c6aed`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
 - **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
 
 ## Next steps
 
-1. Get the team decision for the Feverish VM fallback metric and obtain licensed local models matching the spoken “Ramses” wake word for the Ram-Sys pet.
+1. Get the team decision for the Feverish VM fallback metric and obtain licensed local models matching the Ram-Sys wake word (pronounced “Ramses”).
 2. Review the component PRs, then integrate the reviewed branches.
 3. Exercise the full Compose stack and finish threshold calibration and assignment evidence.
