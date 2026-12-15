@@ -23,6 +23,6 @@
   - Shared JSON schemas (`shared/schemas/*.json`), `README.md`, `ARCHITECTURE.md`, `DESIGN.md`, `INTEGRATION.md`, `CHANGELOG.md`, `AI_LOG.md`, `evidence/` templates, and `tests/face-moods.test.mjs` (passing).
 
 ## Next Integration Steps (PRs & Full Compose)
-1. Open & merge PRs on GitHub: `senses` -> `main`, `brain` -> `main`, and `face` -> `main`.
-2. Note for `brain` service in `docker-compose.yml`: Garf's `brain/brain/predict.sh` requires `jq` and `gawk`; add a `brain/Dockerfile` (or install `jq gawk` in `brain` image) if `debian:bookworm-slim` doesn't include `jq`.
+1. Open & review Pull Requests on GitHub: `senses` -> `main`, `brain` -> `main`, and `face` -> `main`.
+2. Team decision: finalize VM fallback metric for **Feverish** mood and wake word (`SYSPET_WAKE_WORD`), plus mood face credits in `README.md`.
 3. Run `docker compose up --build` after merging all 3 branches into `main`, then collect `evidence/stress-diary/` and `evidence/bug-stories.md`.

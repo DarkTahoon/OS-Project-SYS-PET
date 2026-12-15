@@ -54,6 +54,7 @@ export class VoiceUI {
     this.wakeWordEl.textContent = config.wakeWordPlaceholder || "[UNDECIDED]";
 
     this.enabled = false;
+    this.pttActive = false;
     this.ws = null;
     this.mediaStream = null;
     this.audioCtx = null;
@@ -61,9 +62,12 @@ export class VoiceUI {
     this.sourceNode = null;
 
     this.toggleBtn.addEventListener("click", () => this.toggle());
-    this.pttBtn.addEventListener("pointerdown", () => this.#sendControl("ptt_start"));
-    this.pttBtn.addEventListener("pointerup", () => this.#sendControl("ptt_stop"));
-    this.pttBtn.addEventListener("pointercancel", () => this.#sendControl("ptt_stop"));
+    this.pttBtn.addEventListener("pointerdown", () => this.#startPtt());
+    this.pttBtn.addEventListener("pointerup", () => this.#stopPtt());
+    this.pttBtn.addEventListener("pointercancel", () => this.#stopPtt());
+    this.pttBtn.addEventListener("pointerleave", () => {
+      if (this.pttActive) this.#stopPtt();
+    });
   }
 
   async toggle() {
@@ -105,7 +109,6 @@ export class VoiceUI {
       this.enabled = true;
       this.toggleBtn.textContent = "Disable Voice";
       this.toggleBtn.classList.add("active");
-      this.pttBtn.disabled = false;
 
       // Required first JSON frame per shared/schemas/voice-audio-config.schema.json
       this.ws.send(
@@ -137,9 +140,10 @@ export class VoiceUI {
 
   disable() {
     this.enabled = false;
+    this.pttActive = false;
     this.toggleBtn.textContent = "Enable Voice";
     this.toggleBtn.classList.remove("active");
-    this.pttBtn.disabled = true;
+    this.pttBtn.classList.remove("active");
 
     this.#stopMic();
 
@@ -161,6 +165,7 @@ export class VoiceUI {
 
     this.processor.onaudioprocess = (event) => {
       if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      // In continuous mode stream always; in PTT-held state stream while pressed.
       const input = event.inputBuffer.getChannelData(0);
       const pcmBuffer = downsampleTo16kInt16(input, this.audioCtx.sampleRate);
       this.ws.send(pcmBuffer);
@@ -192,14 +197,23 @@ export class VoiceUI {
     }
   }
 
-  #sendControl(action) {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-    this.ws.send(
-      JSON.stringify({
-        type: action,
-        timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z")
-      })
-    );
+  async #startPtt() {
+    this.pttActive = true;
+    this.pttBtn.classList.add("active");
+    if (!this.enabled) {
+      await this.enable();
+    } else {
+      this.#setStatus("listening", "PTT active — speak command");
+    }
+  }
+
+  #stopPtt() {
+    if (!this.pttActive) return;
+    this.pttActive = false;
+    this.pttBtn.classList.remove("active");
+    if (this.enabled) {
+      this.disable();
+    }
   }
 
   #handleServerEvent(raw) {
