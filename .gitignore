@@ -1,0 +1,8 @@
+# Runtime data and local Guard Dog state
+data/*.jsonl
+data/.guarddog-state/
+voice/models/
+
+# Local Python bytecode
+__pycache__/
+*.py[cod]

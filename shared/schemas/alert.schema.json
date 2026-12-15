@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syspet.local/schemas/alert.schema.json",
+  "title": "SysPet alert record",
+  "type": "object",
+  "required": ["schema_version", "timestamp", "host", "type", "alert_id", "severity", "source", "message"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "host": { "type": "string", "minLength": 1 },
+    "type": { "const": "alert" },
+    "alert_id": { "type": "string", "minLength": 1 },
+    "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+    "source": { "type": "string", "minLength": 1 },
+    "message": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": true
+}
