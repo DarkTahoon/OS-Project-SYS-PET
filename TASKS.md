@@ -14,14 +14,14 @@
 - Developer reran the expanded suite in WSL after adding schema assertions; all six cases passed.
 - Developer reran all six WSL smoke cases after centering regression timestamps; all passed.
 - Added validation for configured threshold ranges and an isolated invalid-config smoke check.
-- Latest inspected GitHub heads: `brain` (`bf42fbe`), `face` (`a07b19e`), `senses` (`130f9c8`), and `main` (`3e556c1`). Ziad's `senses` branch includes Guard Dog and voice foundations; no separate `guard-dog` branch is currently published.
+- Latest inspected GitHub heads: `brain` (`97c6aed`), `face` (`d8df26b`), `senses` (`44b28a0`), and `main` (`3e556c1`). Ziad's `senses` branch includes Guard Dog and voice foundations; no separate `guard-dog` branch is currently published.
 - No pull requests are open and component branches have not been merged into `main`.
 - Reviewed pushed `face` and latest `senses` branches via GitHub API. Ziad's latest commit aligns SENSES and shared schemas to string version `"1.0"`; BRAIN retains legacy integer-input tolerance, emits `"1.0"`, and matches the shared prediction fields/statuses.
 - Removed BRAIN's duplicate local prediction schema; BRAIN now references the shared schema owned in `shared/schemas/`.
 - Added a non-root Brain Docker image with jq and the agreed shared data/config paths; latest FACE Compose now builds it and mounts shared thresholds and local models.
-- Recorded team decision: creature name Ramses (wordplay, pronounced `ram-sys`) and wake phrase `ram-sys`; added `.env.example` and documented pending local model paths.
+- Recorded team decision: pet name Ram-Sys; wake phrase is written `ram-sys` and pronounced “Ramses.” Added `.env.example` and documented pending local model paths.
 - Removed BRAIN's duplicate local prediction schema; BRAIN now references the shared schema owned in `shared/schemas/`.
-- Latest BRAIN commits `a642cb8` and `bf42fbe` are pushed to `origin/brain`.
+- Latest BRAIN commits `a642cb8`, `bf42fbe`, and `97c6aed` are pushed to `origin/brain`.
 - Developer reran the updated WSL suite after contract changes: insufficient-history, clear, CPU, memory, disk, temperature, and invalid-config cases all passed.
 - Commit `a642cb8` was pushed to `origin/brain` and verified through the GitHub API.
 
@@ -29,7 +29,7 @@
 
 - Calibrate thresholds from member stress diaries.
 - Open and review component PRs; merge only after teammate review.
-- Select a compatible local wake-word model for `ram-sys` and a Vosk model; set their real file paths in `.env`.
+- Select compatible local models for the `ram-sys` wake phrase (spoken “Ramses”) and Vosk; set their real file paths in `.env`.
 - Choose and document a VM fallback metric for Feverish mood.
 - Reconcile the shared record version documentation (`"1.0"` is the selected standard; FACE integration docs currently allow both `1` and `"1.0"`).
 - Calibrate thresholds using real stress diary measurements and complete evidence materials.

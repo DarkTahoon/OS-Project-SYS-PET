@@ -1,8 +1,9 @@
-# SysPet — Ramses
+# SysPet — Ram-Sys
 
-SysPet's creature is **Ramses**, a wordplay on the computer's RAM, pronounced
-**ram-sys**. `ram-sys` is also the selected voice wake phrase. SysPet turns
-system health into a responsive digital pet. The team ownership is:
+SysPet's creature is **Ram-Sys**, a wordplay on RAM + System, pronounced
+**“Ramses.”** The wake phrase is written/configured as `ram-sys` and spoken as
+“Ramses.” SysPet turns system health into a responsive digital pet. The team
+ownership is:
 
 - Ziad: SENSES, GUARD DOG, voice processing.
 - Omar: FACE and voice interface.

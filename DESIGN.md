@@ -12,9 +12,9 @@ them from each member's stress diary before relying on them as team thresholds.
 
 ## Personality
 
-Name: Ramses, a wordplay on RAM, written and pronounced `ram-sys`. The selected
-voice wake phrase is `ram-sys`. Further speech style/personality details remain
-for the team to define.
+Pet name: **Ram-Sys**, a wordplay on RAM + System. Say **“Ramses”** to wake the
+pet; `SYSPET_WAKE_WORD` is written/configured as `ram-sys`. Further speech
+style/personality details remain for the team to define.
 
 ## Extra metric and mood
 

@@ -24,7 +24,7 @@ port 8080. See the current `docker-compose.yml` on `face` for complete host
 mounts and environment variables. The team still needs to verify `docker compose
 up --build` after reviewed branch integration.
 
-The selected pet name is Ramses and the selected wake phrase is `ram-sys`.
-`.env.example` sets `SYSPET_WAKE_WORD=ram-sys`. Compatible local model files are
-not yet supplied; set `SYSPET_WAKE_MODEL_PATH` and `SYSPET_VOSK_MODEL_PATH` in
-`.env` when the team has selected the actual files.
+The selected pet name is **Ram-Sys**. Say **“Ramses”** to wake it; `.env.example`
+sets `SYSPET_WAKE_WORD=ram-sys`. Compatible local model files are not yet
+supplied; set `SYSPET_WAKE_MODEL_PATH` and `SYSPET_VOSK_MODEL_PATH` in `.env`
+when the team has selected the actual files.
