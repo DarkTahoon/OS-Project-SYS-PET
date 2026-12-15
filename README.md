@@ -17,6 +17,18 @@ Copy `.env.example` to `.env` before starting Compose to configure the selected
 wake phrase. Compatible local wake-word and Vosk models still need to be
 supplied and their paths set in `.env`.
 
+## Feverish in VMs
+
+When `temperature.celsius` is unavailable (`null`), memory usage at or above
+85% triggers Feverish (`memory.usage_percent >= 85`). This metric is collected
+on virtualized hosts without thermal sensors; the cutoff remains provisional
+until checked against the team stress diaries.
+
+## Mood Face Credits
+
+Per-mood design credits are awaiting confirmation from the contributors. Add
+each member next to the mood face they designed before Stage 1 sign-off.
+
 ## Current state
 
 The `brain`, `face`, and `senses` component branches are pushed and await

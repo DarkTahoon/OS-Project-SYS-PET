@@ -14,7 +14,7 @@
 - Developer reran the expanded suite in WSL after adding schema assertions; all six cases passed.
 - Developer reran all six WSL smoke cases after centering regression timestamps; all passed.
 - Added validation for configured threshold ranges and an isolated invalid-config smoke check.
-- Latest inspected GitHub heads: `brain` (`fd002e8`), `face` (`6102596`), `senses` (`3dbc6eb`), and `main` (`3e556c1`). Ziad's `senses` branch includes Guard Dog and voice foundations; no separate `guard-dog` branch is currently published.
+- Latest inspected GitHub heads: `brain` (`fd002e8`), `face` (`1b33e48`), `senses` (`cbadfb0`), and `main` (`3e556c1`). Ziad's `senses` branch includes Guard Dog and voice foundations; no separate `guard-dog` branch is currently published.
 - No pull requests are open and component branches have not been merged into `main`.
 - Reviewed pushed `face` and latest `senses` branches via GitHub API. Ziad's latest commit aligns SENSES and shared schemas to string version `"1.0"`; BRAIN retains legacy integer-input tolerance, emits `"1.0"`, and matches the shared prediction fields/statuses.
 - Removed BRAIN's duplicate local prediction schema; BRAIN now references the shared schema owned in `shared/schemas/`.
@@ -29,7 +29,7 @@
 - Calibrate thresholds from member stress diaries.
 - Open and review component PRs; merge only after teammate review.
 - Select compatible local models for the `ram-sys` wake phrase (spoken “Ramses”) and Vosk; set their real file paths in `.env`.
-- Choose and document a VM fallback metric for Feverish mood.
+- Use `memory.usage_percent >= 85` for Feverish when CPU temperature is unavailable; calibrate the provisional cutoff against stress diaries.
 - Calibrate thresholds using real stress diary measurements and complete evidence materials.
 - Run Compose and end-to-end validation after PR integration.
 - Finish required evidence pack, report, and end-to-end verification.

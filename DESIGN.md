@@ -18,7 +18,10 @@ style/personality details remain for the team to define.
 
 ## Extra metric and mood
 
-Pending team decision, informed by what the target VM or host can measure.
+When CPU temperature is unavailable (`temperature.celsius` is `null`), use
+`memory.usage_percent >= 85` as the Feverish mood fallback. Memory usage is
+already collected on virtualized hosts without thermal sensors. The 85% cutoff
+is provisional and must be calibrated against member stress diaries.
 
 ## Report style
 
