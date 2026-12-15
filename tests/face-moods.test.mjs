@@ -103,6 +103,20 @@ assert.equal(
   "worried"
 );
 
+// 7b. Brain clear / insufficient_data must NOT trigger worried
+for (const nonWorried of ["clear", "insufficient_data", "ok", "normal"]) {
+  assert.equal(
+    evaluateMood({
+      latestMetric: makeMetric(),
+      securityEvents: [],
+      latestPrediction: { status: nonWorried, reason: "No issue" },
+      lowActivitySeconds: 0,
+      config: DEFAULT_CONFIG
+    }).key,
+    "happy"
+  );
+}
+
 // 8. Sleeping (sustained low activity)
 assert.equal(
   evaluateMood({

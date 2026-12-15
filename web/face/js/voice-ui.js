@@ -1,9 +1,42 @@
 /**
  * Omar's Voice UI component.
  * Connects to Ziad's voice-processing WebSocket at /api/v1/voice.
- * Sends microphone audio ONLY after explicit user opt-in & permission.
+ * Sends audio.config + mono 16 kHz PCM s16le chunks ONLY after explicit user opt-in.
  * Performs NO speech recognition or command interpretation locally.
  */
+const COMMAND_TO_PANEL = {
+  status: "status",
+  security: "danger",
+  predictions: "brain",
+  cpu: "cpu",
+  memory: "ram",
+  temperature: "temperature",
+  disk: "disk",
+  network: "network"
+};
+
+function downsampleTo16kInt16(float32Samples, inputSampleRate) {
+  const targetRate = 16000;
+  if (inputSampleRate === targetRate) {
+    const out = new Int16Array(float32Samples.length);
+    for (let i = 0; i < float32Samples.length; i += 1) {
+      const s = Math.max(-1, Math.min(1, float32Samples[i]));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return out.buffer;
+  }
+
+  const ratio = inputSampleRate / targetRate;
+  const newLength = Math.round(float32Samples.length / ratio);
+  const out = new Int16Array(newLength);
+  for (let i = 0; i < newLength; i += 1) {
+    const idx = Math.min(float32Samples.length - 1, Math.floor(i * ratio));
+    const s = Math.max(-1, Math.min(1, float32Samples[idx]));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  return out.buffer;
+}
+
 export class VoiceUI {
   constructor({ config, onNavigatePanel }) {
     this.config = config;
@@ -23,7 +56,9 @@ export class VoiceUI {
     this.enabled = false;
     this.ws = null;
     this.mediaStream = null;
-    this.mediaRecorder = null;
+    this.audioCtx = null;
+    this.processor = null;
+    this.sourceNode = null;
 
     this.toggleBtn.addEventListener("click", () => this.toggle());
     this.pttBtn.addEventListener("pointerdown", () => this.#sendControl("ptt_start"));
@@ -47,7 +82,9 @@ export class VoiceUI {
     }
 
     try {
-      this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+      });
     } catch (err) {
       this.#showError(`Microphone permission denied: ${err.message}`);
       return;
@@ -69,8 +106,19 @@ export class VoiceUI {
       this.toggleBtn.textContent = "Disable Voice";
       this.toggleBtn.classList.add("active");
       this.pttBtn.disabled = false;
+
+      // Required first JSON frame per shared/schemas/voice-audio-config.schema.json
+      this.ws.send(
+        JSON.stringify({
+          type: "audio.config",
+          sample_rate_hz: 16000,
+          channels: 1,
+          encoding: "pcm_s16le"
+        })
+      );
+
       this.#setStatus("listening", "Listening (connected to /api/v1/voice)");
-      this.#startAudioStream();
+      this.#startPcmStream();
     });
 
     this.ws.addEventListener("message", (event) => {
@@ -78,7 +126,7 @@ export class VoiceUI {
     });
 
     this.ws.addEventListener("error", () => {
-      this.#showError("Voice WebSocket unavailable (waiting for Ziad's /api/v1/voice service).");
+      this.#showError("Voice WebSocket unavailable (waiting for /api/v1/voice service).");
       this.disable();
     });
 
@@ -93,31 +141,49 @@ export class VoiceUI {
     this.toggleBtn.classList.remove("active");
     this.pttBtn.disabled = true;
 
-    if (this.mediaRecorder && this.mediaRecorder.state !== "inactive") {
-      this.mediaRecorder.stop();
-    }
-    this.mediaRecorder = null;
     this.#stopMic();
 
     if (this.ws) {
       this.ws.close();
       this.ws = null;
     }
-    this.#setStatus("idle", "Idle (microphone off)");
+    this.#setStatus("idle", "Voice Idle");
   }
 
-  #startAudioStream() {
-    if (!this.mediaStream || typeof MediaRecorder === "undefined") return;
-    this.mediaRecorder = new MediaRecorder(this.mediaStream);
-    this.mediaRecorder.addEventListener("dataavailable", (e) => {
-      if (e.data.size > 0 && this.ws && this.ws.readyState === WebSocket.OPEN) {
-        this.ws.send(e.data);
-      }
-    });
-    this.mediaRecorder.start(250);
+  #startPcmStream() {
+    if (!this.mediaStream) return;
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) return;
+
+    this.audioCtx = new AudioContextCtor();
+    this.sourceNode = this.audioCtx.createMediaStreamSource(this.mediaStream);
+    this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
+
+    this.processor.onaudioprocess = (event) => {
+      if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      const input = event.inputBuffer.getChannelData(0);
+      const pcmBuffer = downsampleTo16kInt16(input, this.audioCtx.sampleRate);
+      this.ws.send(pcmBuffer);
+    };
+
+    this.sourceNode.connect(this.processor);
+    this.processor.connect(this.audioCtx.destination);
   }
 
   #stopMic() {
+    if (this.processor) {
+      this.processor.disconnect();
+      this.processor.onaudioprocess = null;
+      this.processor = null;
+    }
+    if (this.sourceNode) {
+      this.sourceNode.disconnect();
+      this.sourceNode = null;
+    }
+    if (this.audioCtx) {
+      this.audioCtx.close().catch(() => {});
+      this.audioCtx = null;
+    }
     if (this.mediaStream) {
       for (const track of this.mediaStream.getTracks()) {
         track.stop();
@@ -145,27 +211,53 @@ export class VoiceUI {
     }
 
     switch (msg.type) {
-      case "status":
-        this.#setStatus(msg.state || "listening", msg.message || msg.state || "Active");
+      case "voice.status":
+        this.#setStatus(
+          msg.status === "recognizing" ? "processing" : msg.status === "disabled" ? "idle" : "listening",
+          `Voice: ${msg.status}`
+        );
         break;
-      case "wake_word_detected":
-        this.#setStatus("wake_detected", `Wake word detected (${msg.wake_word || this.config.wakeWordPlaceholder})`);
+      case "voice.wake_detected":
+        this.wakeWordEl.textContent = msg.wake_word || this.config.wakeWordPlaceholder;
+        this.#setStatus("wake_detected", `Wake word: ${this.wakeWordEl.textContent}`);
         break;
-      case "command_recognized":
-        this.cmdEl.textContent = msg.command || msg.raw_text || "Recognized";
-        if (msg.panel && this.onNavigatePanel) {
-          this.onNavigatePanel(msg.panel);
+      case "voice.command_recognized": {
+        this.cmdEl.textContent = msg.command_text || msg.command || "Recognized";
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        const targetPanel = COMMAND_TO_PANEL[msg.command];
+        if (targetPanel && this.onNavigatePanel) {
+          this.onNavigatePanel(targetPanel);
         }
         break;
-      case "spoken_response":
-        this.#setStatus(msg.status || "speaking", msg.status === "done" ? "Listening" : "Speaking response...");
-        if (msg.text) this.spokenEl.textContent = msg.text;
+      }
+      case "voice.command_unrecognized":
+        this.cmdEl.textContent = msg.command_text || "Unrecognized";
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
         break;
-      case "error":
+      case "voice.response":
+        this.#setStatus("speaking", "Speaking response...");
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        if (msg.audio_base64) {
+          this.#playWavBase64(msg.audio_base64);
+        }
+        break;
+      case "voice.error":
         this.#showError(msg.message || "Voice module error");
         break;
       default:
         break;
+    }
+  }
+
+  #playWavBase64(base64Audio) {
+    try {
+      const audio = new Audio(`data:audio/wav;base64,${base64Audio}`);
+      audio.addEventListener("ended", () => {
+        if (this.enabled) this.#setStatus("listening", "Listening");
+      });
+      audio.play().catch(() => {});
+    } catch {
+      // Ignore playback errors when autoplay is blocked
     }
   }
 

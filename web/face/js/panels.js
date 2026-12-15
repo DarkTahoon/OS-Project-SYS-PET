@@ -172,7 +172,7 @@ export class PanelsView {
         <div>
           <h3>Brain (30m) &amp; Guard Dog</h3>
           <div class="list-items">
-            <div class="list-item ${latestPred && latestPred.status !== "ok" && latestPred.status !== "normal" ? "warning" : "info"}">
+            <div class="list-item ${latestPred && (latestPred.status === "warning" || latestPred.status === "critical") ? "warning" : "info"}">
               <div class="item-meta"><span>Brain Prediction</span><span>${escapeHtml(latestPred?.status ?? "waiting")}</span></div>
               <div>${escapeHtml(latestPred?.reason ?? "No predictions published yet.")}</div>
             </div>
@@ -286,7 +286,7 @@ export class PanelsView {
         ${list.length === 0
           ? `<div class="list-item">No 30-minute predictions published yet.</div>`
           : list.map((p) => `
-            <div class="list-item ${p.status === "ok" || p.status === "normal" ? "info" : "warning"}">
+            <div class="list-item ${p.status === "warning" || p.status === "critical" ? "warning" : "info"}">
               <div class="item-meta"><span>Status: ${escapeHtml(p.status)} (${escapeHtml(p.horizon_minutes ?? 30)}m)</span><span>${escapeHtml(p.timestamp)}</span></div>
               <div>${escapeHtml(p.reason)}</div>
             </div>`).join("")}

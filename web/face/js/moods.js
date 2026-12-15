@@ -120,12 +120,11 @@ export function evaluateMood({ latestMetric, securityEvents, latestPrediction, l
     return MOODS.hungry;
   }
 
-  // 5. Worried: Brain predicts a warning/critical issue within 30 minutes
+  // 5. Worried: Brain predicts trouble within 30 minutes (warning/critical only;
+  // "ok", "normal", "clear", and "insufficient_data" are non-worried states)
   if (
     latestPrediction &&
-    latestPrediction.status &&
-    latestPrediction.status !== "ok" &&
-    latestPrediction.status !== "normal"
+    (latestPrediction.status === "warning" || latestPrediction.status === "critical")
   ) {
     return MOODS.worried;
   }

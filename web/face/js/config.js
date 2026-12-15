@@ -10,7 +10,7 @@ export const DEFAULT_CONFIG = {
     cpuTiredPercent: 70,
     loadOneTired: 2.0,
     diskHungryPercent: 85,
-    tempFeverCelsius: 75,
+    tempFeverCelsius: 80,
     // Fallback when running inside a VM where temperature.celsius is null
     vmMemoryFeverPercent: 85,
     sleepIdleSeconds: 300,
