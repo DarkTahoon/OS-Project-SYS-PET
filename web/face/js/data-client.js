@@ -57,7 +57,15 @@ export class DataClient {
 
       if (!mRes.ok) return false;
 
-      this.state.metricsHistory = await mRes.json();
+      const metrics = await mRes.json();
+      if (!Array.isArray(metrics) || metrics.length === 0) {
+        // Backend is up, but data/metrics.jsonl has no records yet:
+        // show mock preview until live SSE records arrive.
+        this.#connectSSE();
+        return false;
+      }
+
+      this.state.metricsHistory = metrics;
       this.state.alerts = aRes.ok ? await aRes.json() : [];
       this.state.predictions = pRes.ok ? await pRes.json() : [];
       this.state.securityEvents = sRes.ok ? await sRes.json() : [];
@@ -75,6 +83,17 @@ export class DataClient {
     this.eventSource.onmessage = (event) => {
       try {
         const record = JSON.parse(event.data);
+        if (this.mode !== "live") {
+          this.mode = "live";
+          if (this.pollTimer) {
+            clearInterval(this.pollTimer);
+            this.pollTimer = null;
+          }
+          this.state.metricsHistory = [];
+          this.state.alerts = [];
+          this.state.predictions = [];
+          this.state.securityEvents = [];
+        }
         this.#ingestRecord(record);
         this.onUpdate(this.state, "live");
       } catch (err) {
