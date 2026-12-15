@@ -15,7 +15,12 @@
 *All three members share responsibility for `INTEGRATION.md`, `DESIGN.md`, `docker-compose.yml`, testing, and pull-request reviews.*
 
 ### Mood Face Credits
-- All 7 mood faces (`happy`, `tired`, `hungry`, `feverish`, `scared`, `worried`, `sleeping`) are defined in `DESIGN.md` and `web/face/js/moods.js` (to be finalized with per-member face credits before Stage 1 sign-off).
+- All 7 mood faces (`happy`, `tired`, `hungry`, `feverish`, `scared`, `worried`, `sleeping`) are defined in `DESIGN.md` and `web/face/js/moods.js`.
+- Per-mood design credits still need confirmation from the contributors; add each member beside the mood face they designed before Stage 1 sign-off.
+
+### Feverish in VMs
+- When `temperature.celsius` is unavailable (`null`), **memory usage at or above 85%** triggers the Feverish mood (`memory.usage_percent >= 85`). Memory usage is already collected in virtualized environments, so it provides a sensor-independent fallback.
+- The 85% cutoff is provisional and should be checked against the team's stress diaries.
 
 ---
 
