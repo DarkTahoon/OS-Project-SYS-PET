@@ -45,7 +45,7 @@
 
 ## Known limits
 
-- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`6102596`) and `origin/brain` (`fd002e8`); neither is merged into `main` yet.
+- The local `senses` branch does not contain the separately pushed FACE or BRAIN implementations. Latest fetched heads are `origin/face` (`6102596`) and `origin/brain` (`b671239`); neither is merged into `main` yet.
 - FACE and BRAIN now use the shared string record version `"1.0"`; SENSES, GUARD DOG, and the local record schemas have been aligned to that convention.
 - Latest FACE commits `a07b19e`, `d8df26b`, `53bda93`, and `6102596` provide the PCM/`voice.*` contract, Compose mounts, PTT-only audio lifecycle, Ram-Sys pet identity, and aligned 1.0 record version documentation. The wake phrase is written/configured as Ram-Sys and pronounced “Ramses.” Confirm behavior during integrated review, including interaction with continuous voice.
 - Voice processing still requires locally supplied wake-word and Vosk models matching `SYSPET_WAKE_WORD=Ram-Sys` (pronounced “Ramses”); model availability is a team dependency.
@@ -55,7 +55,7 @@
 ## Remote branch review and integration blockers
 
 - **Ziad / FACE integration:** pushed `origin/face` at `6102596`; the UI, report, pyramid asset, API/SSE/voice WebSocket server, updated Compose file, Ram-Sys identity, and aligned 1.0 record version documentation are present there. The wake phrase is written/configured Ram-Sys and pronounced “Ramses.”
-- **Garf / BRAIN:** pushed `origin/brain` at `fd002e8`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
+- **Garf / BRAIN:** pushed `origin/brain` at `b671239`; the predictor uses the shared prediction schema. Its Dockerfile, threshold placeholders, and smoke tests are present; latest Compose now builds it from `brain/Dockerfile`.
 - **Shared integration:** the team must select and document the VM extra metric. Component PRs need review before merge to `main`.
 
 ## Next steps
