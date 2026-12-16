@@ -119,7 +119,7 @@ body {
   min-height: calc(100vh - 58px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   overflow: hidden;
   padding: 18px 20px 14px;
@@ -129,70 +129,82 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* Reference-inspired sunset pixel-art desert: teal zenith -> apricot -> coral -> mesa horizon */
-  background-color: #74949a;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' shape-rendering='crispEdges'%3E%3Crect width='160' height='12' fill='%236c8e95'/%3E%3Crect y='12' width='160' height='14' fill='%23dfaa78'/%3E%3Crect y='26' width='160' height='18' fill='%23eb8653'/%3E%3Crect y='44' width='160' height='14' fill='%23d86b52'/%3E%3Crect y='58' width='160' height='12' fill='%23995863'/%3E%3Crect y='70' width='160' height='20' fill='%23693b4b'/%3E%3Crect x='24' y='30' width='2' height='1' fill='%233d1e26'/%3E%3Crect x='25' y='29' width='1' height='1' fill='%233d1e26'/%3E%3Crect x='118' y='22' width='2' height='1' fill='%233d1e26'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  image-rendering: pixelated;
+  /* Smooth, cohesive twilight-to-amber desert sky (no flat color bars) */
+  background:
+    radial-gradient(circle at 50% 48%, rgba(245, 197, 66, 0.22) 0%, rgba(217, 119, 54, 0.12) 32%, transparent 62%),
+    linear-gradient(
+      180deg,
+      #0c1222 0%,
+      #1a2038 28%,
+      #3b2a3e 50%,
+      #7c4435 68%,
+      #b96c38 82%,
+      #4a2c18 100%
+    );
   pointer-events: none;
 }
 
 .pixel-sun {
   position: absolute;
-  top: 42px;
+  top: 56px;
   left: 50%;
   transform: translateX(-50%);
-  width: 140px;
-  height: 140px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='14' fill='%23ffe699' fill-opacity='0.22'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23ffe699' fill-opacity='0.24'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23fff3c4' fill-opacity='0.45'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  image-rendering: pixelated;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 238, 173, 0.55) 0%,
+    rgba(245, 197, 66, 0.22) 45%,
+    transparent 72%
+  );
+  filter: blur(1px);
 }
 
-/* Stepped Mesas & Warm Sunlit Desert Foreground */
+/* Smooth Layered Desert Mesas, Dunes & Grounded Temple Floor */
 .dune {
   position: absolute;
   left: 0;
   width: 100%;
-  image-rendering: pixelated;
   background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 .dune-back {
-  bottom: 95px;
-  height: 130px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V6h10v2h8v3h14V8h12v3h8V5h12v11z' fill='%23784452'/%3E%3Cpath d='M0 16V9h14v2h18V9h16v2h16v5z' fill='%235f3442'/%3E%3C/svg%3E");
+  bottom: 130px;
+  height: 140px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140 L0 85 L90 78 L160 52 L290 52 L340 82 L520 92 L690 88 L850 56 L980 56 L1040 84 L1200 76 L1200 140 Z' fill='%234b2b36' fill-opacity='0.78'/%3E%3C/svg%3E");
 }
 
 .dune-mid {
-  bottom: 34px;
+  bottom: 68px;
   height: 120px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V4h14v2h18v1h18V5h14v11z' fill='%23d98859'/%3E%3Cpath d='M0 16V8h20v2h24V8h20v8z' fill='%23b56645'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120 L0 58 Q260 14 560 48 T1200 42 L1200 120 Z' fill='%23784a22'/%3E%3C/svg%3E");
 }
 
 .dune-front {
   bottom: 0;
-  height: 85px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V4h9v3h6v3h34V7h6V4h9v12z' fill='%233d1e26'/%3E%3C/svg%3E");
+  height: 112px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 112' preserveAspectRatio='none'%3E%3Cpath d='M0 112 L0 32 Q320 6 600 22 T1200 28 L1200 112 Z' fill='%234a2d14'/%3E%3Cpath d='M0 32 Q320 6 600 22 T1200 28 L1200 34 Q900 18 600 28 T0 38 Z' fill='%23a66f32' fill-opacity='0.65'/%3E%3C/svg%3E");
 }
 
-/* ---------------- 8 Monumental Obelisk Pillars Colonnade ---------------- */
+/* ---------------- 8 Monumental Obelisk Pillars Grounded on Desert Floor ---------------- */
 .obelisk-colonnade {
-  position: relative;
+  position: absolute;
+  bottom: 102px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 8;
-  width: min(1320px, 98%);
+  width: min(1240px, 96%);
   display: flex;
   justify-content: center;
   align-items: flex-end;
   gap: 18px;
-  margin-top: 2px;
-  margin-bottom: -245px;
   pointer-events: auto;
 }
 
 .obelisk-spacer {
-  width: 245px;
+  width: 260px;
   flex-shrink: 0;
 }
 
@@ -206,22 +218,34 @@ body {
   padding: 0;
   cursor: pointer;
   color: var(--text);
-  transition: transform 0.25s ease, filter 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
-/* Monumental height progression grounded in the desert sand */
+/* Cast ground shadow under each obelisk so it is anchored to the sand */
+.obelisk::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  width: 96px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 6, 3, 0.72), transparent 72%);
+  pointer-events: none;
+}
+
+/* Monumental height progression grounded behind the pyramid */
 .obelisk[data-panel="status"],
-.obelisk[data-panel="danger"] { height: 405px; }
+.obelisk[data-panel="danger"] { height: 390px; }
 .obelisk[data-panel="cpu"],
-.obelisk[data-panel="brain"] { height: 370px; }
+.obelisk[data-panel="brain"] { height: 355px; }
 .obelisk[data-panel="ram"],
-.obelisk[data-panel="temperature"] { height: 340px; }
+.obelisk[data-panel="temperature"] { height: 325px; }
 .obelisk[data-panel="disk"],
-.obelisk[data-panel="network"] { height: 315px; }
+.obelisk[data-panel="network"] { height: 295px; }
 
 .obelisk:hover,
 .obelisk.active {
-  transform: translateY(-10px);
+  transform: translateY(-8px);
 }
 
 .obelisk-cap {
@@ -233,7 +257,7 @@ body {
   margin-bottom: 6px;
   border-radius: 8px;
   background: rgba(13, 17, 26, 0.9);
-  border: 1px solid rgba(245, 197, 66, 0.35);
+  border: 1px solid rgba(245, 197, 66, 0.38);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -267,33 +291,33 @@ body {
 
 .obelisk-tip {
   width: 48px;
-  height: 32px;
-  background: linear-gradient(90deg, #a86434 0%, #ffe680 55%, #fff5c0 100%);
+  height: 30px;
+  background: linear-gradient(155deg, #ffe57f 0%, #d49b1a 55%, #7a5005 100%);
   clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-  filter: drop-shadow(0 -2px 8px rgba(255, 224, 112, 0.55));
+  filter: drop-shadow(0 -2px 8px rgba(255, 224, 112, 0.45));
   transition: filter 0.3s ease;
 }
 
 .obelisk-shaft {
   position: relative;
   flex: 1;
-  width: 62px;
-  /* Two-tone split lighting matching the sunset obelisk art (shadow left, warm sunlit right) */
+  width: 60px;
+  /* Matches the Pyramid's golden sandstone stone-block art style */
   background:
     repeating-linear-gradient(
       to bottom,
-      rgba(24, 12, 16, 0.22) 0px,
-      rgba(24, 12, 16, 0.22) 2px,
+      rgba(255, 255, 255, 0.07) 0px,
+      rgba(255, 255, 255, 0.07) 2px,
       transparent 2px,
-      transparent 26px
+      transparent 24px
     ),
-    linear-gradient(90deg, #4b2d38 0%, #5c3740 48%, #e49456 50%, #f7be6e 100%);
+    linear-gradient(90deg, #b8832a 0%, #dfae4b 38%, #8f5e14 82%, #5e3b08 100%);
   clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.25);
 }
 
 /* Golden Progress Glow rising up the Obelisk shaft based on --fill (0%..100%) */
@@ -305,11 +329,11 @@ body {
   height: var(--fill, 0%);
   background: linear-gradient(
     to top,
-    rgba(245, 197, 66, 0.78) 0%,
-    rgba(255, 229, 127, 0.62) 65%,
-    rgba(255, 245, 180, 0.35) 100%
+    rgba(255, 224, 102, 0.82) 0%,
+    rgba(255, 236, 153, 0.55) 70%,
+    rgba(255, 248, 200, 0.28) 100%
   );
-  box-shadow: 0 -4px 16px rgba(245, 197, 66, 0.75);
+  box-shadow: 0 -4px 16px rgba(245, 197, 66, 0.7);
   transition: height 0.55s ease, background 0.4s ease;
   pointer-events: none;
 }
@@ -318,7 +342,7 @@ body {
   background: linear-gradient(
     to top,
     rgba(239, 68, 68, 0.85) 0%,
-    rgba(248, 113, 113, 0.6) 100%
+    rgba(248, 113, 113, 0.55) 100%
   );
   box-shadow: 0 -4px 18px rgba(239, 68, 68, 0.8);
 }
@@ -328,28 +352,29 @@ body {
   z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   letter-spacing: 5px;
-  color: rgba(40, 25, 8, 0.68);
+  color: rgba(35, 22, 6, 0.62);
   user-select: none;
 }
 
 .obelisk-base {
-  width: 84px;
-  height: 24px;
-  background: linear-gradient(90deg, #3c222b 0%, #4d2c36 48%, #8f5742 50%, #b5734d 100%);
-  border-top: 3px solid #f5b96b;
+  width: 82px;
+  height: 22px;
+  background: linear-gradient(90deg, #8a5c18 0%, #a87424 42%, #5e3b0a 100%);
+  border-top: 2px solid #f5c542;
   border-radius: 3px 3px 0 0;
 }
 
-/* ---------------- Centered Pyramid Stage (Preserves Exact Pyramid) ---------------- */
+/* ---------------- Centered Pyramid Stage (Grounded in Foreground) ---------------- */
 .center-pyramid-wrap {
   position: relative;
   z-index: 6;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-end;
   width: 100%;
+  margin-bottom: -14px;
   pointer-events: none;
 }
 
@@ -357,7 +382,7 @@ body {
   background: transparent !important;
   border: none !important;
   min-height: 410px !important;
-  max-width: 480px;
+  max-width: 460px;
   pointer-events: none;
 }
 
