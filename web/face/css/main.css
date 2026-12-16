@@ -77,8 +77,9 @@ body {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+  background: rgba(56, 35, 18, 0.48);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(245, 197, 66, 0.24);
 }
 
 .badge.live { color: var(--ok); border-color: rgba(16, 185, 129, 0.4); }
@@ -87,8 +88,9 @@ body {
 .btn {
   padding: 7px 13px;
   border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
+  border: 1px solid rgba(245, 197, 66, 0.26);
+  background: rgba(56, 35, 18, 0.48);
+  backdrop-filter: blur(8px);
   color: var(--text);
   font-size: 0.84rem;
   cursor: pointer;
@@ -363,11 +365,12 @@ body {
 
 /* ---------------- Obelisk Detail Drawer & Cards ---------------- */
 .card {
-  background: linear-gradient(180deg, #2b1b10 0%, #1f130b 100%);
-  border: 1px solid var(--border);
+  background: rgba(38, 24, 12, 0.62);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 197, 66, 0.32);
   border-radius: 14px;
   padding: 16px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px rgba(24, 14, 6, 0.28);
 }
 
 .card h2 {
@@ -383,7 +386,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(20, 12, 6, 0.74);
+  background: rgba(20, 12, 6, 0.48);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -516,7 +519,7 @@ body {
 .list-item {
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--surface-alt);
+  background: rgba(56, 35, 18, 0.46);
   border-left: 3px solid var(--info);
   font-size: 0.86rem;
 }
@@ -559,8 +562,8 @@ body {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(20, 12, 6, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 12, 6, 0.52);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;

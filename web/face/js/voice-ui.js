@@ -326,6 +326,15 @@ export class VoiceUI {
         if (msg.command === "minimize") {
           break;
         }
+        if (msg.command === "enlarge") {
+          this.#closeReportModal();
+          const drawerClose = document.getElementById("drawer-close-btn");
+          if (drawerClose) drawerClose.click();
+          if (document.hidden) {
+            window.focus();
+          }
+          break;
+        }
 
         const targetPanel = COMMAND_TO_PANEL[msg.command];
         if (targetPanel && this.onNavigatePanel) {

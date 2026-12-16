@@ -21,7 +21,7 @@ THRESHOLDS_FILE = Path(os.environ.get("SYSPET_THRESHOLDS_FILE", ROOT_DIR / "shar
 PORT = int(os.environ.get("PORT", "8080"))
 VOICE_FOCUS_STATE: dict[str, Any] = {"seq": 0, "panel": "status", "action": "restore"}
 HUMAN_MALE_VOICE = os.environ.get("SYSPET_TTS_VOICE", "en-US-AndrewNeural")
-EXTRA_COMMANDS = ("report", "minimize", "close")
+EXTRA_COMMANDS = ("report", "minimize", "enlarge", "close")
 HOST_METRICS_BUFFER: list[dict[str, Any]] = []
 HOST_METRICS_LAST_TS: float = 0.0
 SSE_QUEUES: set[asyncio.Queue[str]] = set()
@@ -309,6 +309,7 @@ class VoskDirectSession:
             replies = {
                 "report": "Opening the one hour system report.",
                 "minimize": "Minimizing the browser window.",
+                "enlarge": "Restoring the main SysPet temple view.",
                 "close": "Closing the report tab if it is open.",
             }
             reply = replies[matched_cmd]
