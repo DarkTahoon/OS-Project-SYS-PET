@@ -24,20 +24,26 @@ EXTRA_COMMANDS = ("report", "minimize", "close")
 HOST_METRICS_BUFFER: list[dict[str, Any]] = []
 HOST_METRICS_LAST_TS: float = 0.0
 SSE_QUEUES: set[asyncio.Queue[str]] = set()
+TTS_CACHE: dict[str, tuple[str, str]] = {}
 
 
 async def synthesize_human_audio(text: str) -> tuple[str, str] | None:
     """Synthesize natural male neural speech via edge-tts, returning (mime, base64)."""
     if not text or edge_tts is None:
         return None
+    if text in TTS_CACHE:
+        return TTS_CACHE[text]
     try:
-        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE)
+        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE, rate="+16%")
         chunks = bytearray()
         async for part in comm.stream():
             if part.get("type") == "audio":
                 chunks.extend(part["data"])
         if chunks:
-            return ("audio/mpeg", base64.b64encode(bytes(chunks)).decode("ascii"))
+            result = ("audio/mpeg", base64.b64encode(bytes(chunks)).decode("ascii"))
+            if len(TTS_CACHE) < 64:
+                TTS_CACHE[text] = result
+            return result
     except Exception:
         return None
     return None
