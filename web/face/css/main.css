@@ -225,15 +225,17 @@ body {
   color: #f8fafc;
 }
 
-/* ---------------- Centered Pyramid Stage (Boss on Central Dais) ---------------- */
+/* ---------------- Centered Pyramid Stage (Enthroned on Central Dais) ---------------- */
 .center-pyramid-wrap {
-  position: relative;
+  position: absolute;
+  bottom: 138px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 6;
   display: flex;
   justify-content: center;
   align-items: flex-end;
   width: 100%;
-  margin-bottom: 18px;
   pointer-events: none;
 }
 

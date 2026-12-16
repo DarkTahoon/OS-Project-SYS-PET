@@ -1,18 +1,78 @@
 import * as THREE from "../vendor/three.module.min.js";
 
 const OBELISK_DEFS = [
-  { panel: "status", label: "Status", angleDeg: -124 },
-  { panel: "cpu", label: "CPU", angleDeg: -90 },
-  { panel: "ram", label: "RAM", angleDeg: -56 },
-  { panel: "disk", label: "Disk", angleDeg: -22 },
-  { panel: "network", label: "Network", angleDeg: 22 },
-  { panel: "temperature", label: "Temp", angleDeg: 56 },
-  { panel: "brain", label: "Brain", angleDeg: 90 },
-  { panel: "danger", label: "Danger", angleDeg: 124 }
+  { panel: "status", label: "Status", angleDeg: -116 },
+  { panel: "cpu", label: "CPU", angleDeg: -82 },
+  { panel: "ram", label: "RAM", angleDeg: -48 },
+  { panel: "disk", label: "Disk", angleDeg: -17 },
+  { panel: "network", label: "Network", angleDeg: 17 },
+  { panel: "temperature", label: "Temp", angleDeg: 48 },
+  { panel: "brain", label: "Brain", angleDeg: 82 },
+  { panel: "danger", label: "Danger", angleDeg: 116 }
 ];
 
+function createHieroglyphTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+
+  // Warm carved sandstone base
+  const grad = ctx.createLinearGradient(0, 0, 256, 512);
+  grad.addColorStop(0, "#d49a56");
+  grad.addColorStop(0.5, "#c28340");
+  grad.addColorStop(1, "#a66b2e");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Subtle stone grain
+  for (let i = 0; i < 1400; i += 1) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 512;
+    ctx.fillStyle = Math.random() > 0.5 ? "rgba(60,30,10,0.12)" : "rgba(255,230,180,0.1)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Carved vertical column borders
+  ctx.strokeStyle = "rgba(58, 28, 8, 0.55)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 12, 220, 488);
+  ctx.beginPath();
+  ctx.moveTo(92, 12);
+  ctx.lineTo(92, 500);
+  ctx.moveTo(164, 12);
+  ctx.lineTo(164, 500);
+  ctx.stroke();
+
+  // Carved Egyptian glyphs along the 3 columns
+  const glyphs = ["𓂀", "𓋹", "𓊽", "𓇳", "𓆣", "𓅓", "𓎛", "𓏏", "𓉐", "𓈖", "𓁷", "𓌅"];
+  ctx.fillStyle = "rgba(48, 22, 6, 0.72)";
+  ctx.font = "bold 22px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  for (let row = 0; row < 13; row += 1) {
+    const y = 34 + row * 36;
+    for (let col = 0; col < 3; col += 1) {
+      const x = 55 + col * 73;
+      const g = glyphs[(row * 3 + col * 5) % glyphs.length];
+      ctx.fillText(g, x, y);
+    }
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(58, 28, 8, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(22, y + 18);
+    ctx.lineTo(234, y + 18);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /**
- * Renders the 3D Egyptian Desert Temple with 8 sculpted 3D Obelisks
+ * Renders the 3D Egyptian Desert Temple with 8 chiseled 3D Obelisks
  * arranged in a circular colonnade around the central Pyramid of Horus.
  */
 export class Temple3DScene {
@@ -26,15 +86,16 @@ export class Temple3DScene {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.15;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x1b1626, 0.022);
+    this.scene.fog = new THREE.FogExp2(0x1f1829, 0.018);
 
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 140);
-    this.baseCam = new THREE.Vector3(0, 4.7, 15.8);
+    // Zoomed closer so both the central Pyramid and the 8 obelisks read clearly
+    this.baseCam = new THREE.Vector3(0, 4.15, 13.3);
     this.camera.position.copy(this.baseCam);
-    this.camera.lookAt(0, 1.35, 0);
+    this.camera.lookAt(0, 1.55, 0);
 
     this.mouseNdc = new THREE.Vector2(0, 0);
     this.raycaster = new THREE.Raycaster();
@@ -43,6 +104,7 @@ export class Temple3DScene {
     this.obelisks = new Map();
     this.hitMeshes = [];
     this.clock = new THREE.Clock();
+    this.hieroglyphTex = createHieroglyphTexture();
 
     this.#setupLights();
     this.#setupDesertTerrain();
@@ -55,15 +117,17 @@ export class Temple3DScene {
   }
 
   #setupLights() {
-    const hemi = new THREE.HemisphereLight(0xffd29d, 0x3b2216, 0.85);
+    // Warm balanced sky & sand ambient fill so carved glyphs stay crisp
+    const hemi = new THREE.HemisphereLight(0xffe0b2, 0x5c3720, 1.15);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xffb86c, 2.3);
-    sun.position.set(14, 16, 10);
+    // Front-right golden sunset key light
+    const sun = new THREE.DirectionalLight(0xffcb85, 2.0);
+    sun.position.set(11, 15, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 48;
+    sun.shadow.camera.far = 45;
     sun.shadow.camera.left = -14;
     sun.shadow.camera.right = 14;
     sun.shadow.camera.top = 14;
@@ -71,13 +135,13 @@ export class Temple3DScene {
     sun.shadow.bias = -0.0005;
     this.scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x60a5fa, 0.55);
-    rim.position.set(-12, 8, -10);
-    this.scene.add(rim);
+    // Soft front-left fill light so left obelisks aren't overly dark
+    const fill = new THREE.DirectionalLight(0xffd7a8, 0.75);
+    fill.position.set(-10, 7, 10);
+    this.scene.add(fill);
 
-    // Golden aura light radiating from the central Pyramid throne
-    this.centerLight = new THREE.PointLight(0xf5c542, 2.2, 18, 1.5);
-    this.centerLight.position.set(0, 2.2, 0);
+    this.centerLight = new THREE.PointLight(0xf5c542, 2.4, 20, 1.4);
+    this.centerLight.position.set(0, 2.5, 0.8);
     this.scene.add(this.centerLight);
   }
 
@@ -89,32 +153,30 @@ export class Temple3DScene {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       const dist = Math.hypot(x, z);
-      // Keep the inner temple circle flat so obelisks sit cleanly on the sand
       const outerWeight = Math.max(0, Math.min(1, (dist - 8.5) / 10));
       const dune =
-        (Math.sin(x * 0.16 + z * 0.08) * 1.15 +
-          Math.cos(z * 0.14 - x * 0.05) * 0.95) *
+        (Math.sin(x * 0.16 + z * 0.08) * 1.1 +
+          Math.cos(z * 0.14 - x * 0.05) * 0.9) *
         outerWeight;
       pos.setY(i, dune);
     }
     geo.computeVertexNormals();
 
     const mat = new THREE.MeshStandardMaterial({
-      color: 0x9e6a35,
+      color: 0xa66f38,
       roughness: 0.92,
-      metalness: 0.04
+      metalness: 0.03
     });
     const ground = new THREE.Mesh(geo, mat);
     ground.receiveShadow = true;
     this.scene.add(ground);
 
-    // Subtle circular temple floor ring connecting all 8 obelisks around the Pyramid
-    const ringGeo = new THREE.RingGeometry(5.6, 8.2, 64);
+    const ringGeo = new THREE.RingGeometry(5.2, 8.6, 64);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshStandardMaterial({
-      color: 0x6e4720,
-      roughness: 0.85,
-      metalness: 0.08
+      color: 0x734a22,
+      roughness: 0.86,
+      metalness: 0.06
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.position.y = 0.02;
@@ -124,46 +186,41 @@ export class Temple3DScene {
 
   #setupCentralDais() {
     const stoneMat = new THREE.MeshStandardMaterial({
-      color: 0x805524,
+      color: 0x8a5c28,
       roughness: 0.78,
-      metalness: 0.12
+      metalness: 0.1,
+      flatShading: true
     });
     const goldTrimMat = new THREE.MeshStandardMaterial({
-      color: 0xd49b1a,
-      emissive: 0x3b2604,
+      color: 0xe5b53a,
+      emissive: 0x4d3206,
       roughness: 0.35,
       metalness: 0.7
     });
 
-    const step1 = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.55, 0.28, 4), stoneMat);
+    const step1 = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.25, 0.24, 4), stoneMat);
     step1.rotation.y = Math.PI / 4;
-    step1.position.y = 0.14;
+    step1.position.y = 0.12;
     step1.receiveShadow = true;
     step1.castShadow = true;
     this.scene.add(step1);
 
-    const step2 = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.8, 0.26, 4), stoneMat);
+    const step2 = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.55, 0.22, 4), stoneMat);
     step2.rotation.y = Math.PI / 4;
-    step2.position.y = 0.41;
+    step2.position.y = 0.35;
     step2.receiveShadow = true;
     step2.castShadow = true;
     this.scene.add(step2);
 
-    const trim = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.05, 48), goldTrimMat);
+    const trim = new THREE.Mesh(new THREE.RingGeometry(2.65, 2.8, 48), goldTrimMat);
     trim.rotation.x = -Math.PI / 2;
     trim.position.y = 0.04;
     this.scene.add(trim);
   }
 
   #setupObeliskRing() {
-    const radiusX = 7.1;
-    const radiusZ = 5.3;
-
-    const stoneBaseMat = new THREE.MeshStandardMaterial({
-      color: 0x6b4518,
-      roughness: 0.8,
-      metalness: 0.15
-    });
+    const radiusX = 7.4;
+    const radiusZ = 4.6;
 
     for (const def of OBELISK_DEFS) {
       const rad = (def.angleDeg * Math.PI) / 180;
@@ -172,74 +229,80 @@ export class Temple3DScene {
 
       const group = new THREE.Group();
       group.position.set(x, 0, z);
-      // Face each obelisk slightly inward toward the central Pyramid boss
       group.lookAt(0, 0, 0);
 
-      // Two-stepped stone plinth
-      const plinth1 = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.28, 1.35), stoneBaseMat);
-      plinth1.position.y = 0.14;
-      plinth1.castShadow = true;
-      plinth1.receiveShadow = true;
-      group.add(plinth1);
-
-      const plinth2 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.24, 1.05), stoneBaseMat);
-      plinth2.position.y = 0.4;
-      plinth2.castShadow = true;
-      plinth2.receiveShadow = true;
-      group.add(plinth2);
-
-      // Main 4-sided tapered sandstone shaft
-      const shaftMat = new THREE.MeshStandardMaterial({
-        color: 0xc9943b,
-        roughness: 0.65,
-        metalness: 0.18
+      // Tapered sandstone plinth base (matching reference obelisk)
+      const baseMat = new THREE.MeshStandardMaterial({
+        map: this.hieroglyphTex,
+        color: 0xc28a48,
+        roughness: 0.78,
+        metalness: 0.08,
+        flatShading: true
       });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 3.85, 4), shaftMat);
+      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.74, 0.82, 4), baseMat);
+      baseMesh.rotation.y = Math.PI / 4;
+      baseMesh.position.y = 0.41;
+      baseMesh.castShadow = true;
+      baseMesh.receiveShadow = true;
+      baseMesh.userData.panel = def.panel;
+      group.add(baseMesh);
+
+      // Chiseled 4-sided tapered obelisk shaft with carved hieroglyphics
+      const shaftMat = new THREE.MeshStandardMaterial({
+        map: this.hieroglyphTex,
+        color: 0xd9a15b,
+        roughness: 0.68,
+        metalness: 0.1,
+        flatShading: true
+      });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 3.65, 4), shaftMat);
       shaft.rotation.y = Math.PI / 4;
-      shaft.position.y = 2.44;
+      shaft.position.y = 2.645;
       shaft.castShadow = true;
       shaft.receiveShadow = true;
       shaft.userData.panel = def.panel;
       group.add(shaft);
 
-      // Inner glowing progress sheath (rises from base as metric % increases)
+      // Flush golden energy progress sheath rising up the 4 flat sides
       const glowMat = new THREE.MeshStandardMaterial({
         color: 0xffe57f,
         emissive: 0xf5c542,
-        emissiveIntensity: 0.9,
+        emissiveIntensity: 0.85,
         roughness: 0.25,
-        metalness: 0.5,
+        metalness: 0.45,
         transparent: true,
-        opacity: 0.72
+        opacity: 0.62,
+        flatShading: true
       });
-      const glowGeo = new THREE.CylinderGeometry(0.305, 0.495, 3.82, 4);
-      glowGeo.translate(0, 1.91, 0); // Pivot at bottom so scale.y grows upward
+      const glowGeo = new THREE.CylinderGeometry(0.252, 0.432, 3.64, 4);
+      glowGeo.translate(0, 1.82, 0);
       const glowMesh = new THREE.Mesh(glowGeo, glowMat);
       glowMesh.rotation.y = Math.PI / 4;
-      glowMesh.position.y = 0.52;
+      glowMesh.position.y = 0.82;
       glowMesh.scale.y = 0.05;
       glowMesh.userData.panel = def.panel;
       group.add(glowMesh);
 
-      // Golden Pyramidion tip
+      // Flush 4-sided Pyramidion tip (exact 0.24 radius matching shaft top — no rocket overhang!)
       const tipMat = new THREE.MeshStandardMaterial({
-        color: 0xffe57f,
-        emissive: 0x8f620a,
-        emissiveIntensity: 0.6,
-        roughness: 0.22,
-        metalness: 0.85
+        color: 0xffe074,
+        emissive: 0x99660c,
+        emissiveIntensity: 0.55,
+        roughness: 0.3,
+        metalness: 0.75,
+        flatShading: true
       });
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.395, 0.62, 4), tipMat);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.58, 4), tipMat);
       tip.rotation.y = Math.PI / 4;
-      tip.position.y = 4.67;
+      tip.position.y = 4.76;
       tip.castShadow = true;
       tip.userData.panel = def.panel;
       group.add(tip);
 
       this.scene.add(group);
-      this.hitMeshes.push(shaft, glowMesh, tip);
+      this.hitMeshes.push(baseMesh, shaft, glowMesh, tip);
 
-      // Projected HTML nameplate above the 3D obelisk tip
+      // Projected HTML nameplate above each 3D obelisk tip
       const plaque = document.createElement("button");
       plaque.type = "button";
       plaque.className = "obelisk-plaque tab-btn";
@@ -266,7 +329,7 @@ export class Temple3DScene {
         plaque,
         targetFill: 0.08,
         isAlert: false,
-        anchor: new THREE.Vector3(x, 5.25, z)
+        anchor: new THREE.Vector3(x, 5.3, z)
       });
     }
   }
@@ -275,17 +338,17 @@ export class Temple3DScene {
     const count = 130;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
-      positions[i * 3] = (Math.random() - 0.5) * 26;
-      positions[i * 3 + 1] = 0.4 + Math.random() * 6.5;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 18;
+      positions[i * 3] = (Math.random() - 0.5) * 24;
+      positions[i * 3 + 1] = 0.4 + Math.random() * 6.0;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 16;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
       color: 0xfde68a,
-      size: 0.07,
+      size: 0.065,
       transparent: true,
-      opacity: 0.55
+      opacity: 0.52
     });
     this.dust = new THREE.Points(geo, mat);
     this.scene.add(this.dust);
@@ -358,12 +421,11 @@ export class Temple3DScene {
   #animate() {
     const t = this.clock.getElapsedTime();
 
-    // Gentle 3D camera parallax so the circular ring depth feels alive
-    const targetCamX = this.mouseNdc.x * 0.75;
-    const targetCamY = this.baseCam.y + this.mouseNdc.y * 0.35;
+    const targetCamX = this.mouseNdc.x * 0.65;
+    const targetCamY = this.baseCam.y + this.mouseNdc.y * 0.3;
     this.camera.position.x += (targetCamX - this.camera.position.x) * 0.05;
     this.camera.position.y += (targetCamY - this.camera.position.y) * 0.05;
-    this.camera.lookAt(0, 1.35, 0);
+    this.camera.lookAt(0, 1.55, 0);
 
     if (this.dust) {
       this.dust.rotation.y = t * 0.025;
@@ -374,11 +436,10 @@ export class Temple3DScene {
     const proj = new THREE.Vector3();
 
     for (const [panel, ob] of this.obelisks.entries()) {
-      // Smoothly animate golden progress fill height
       ob.glowMesh.scale.y += (ob.targetFill - ob.glowMesh.scale.y) * 0.08;
 
       const highlighted = panel === this.hoveredPanel || panel === this.activePanel;
-      const targetY = highlighted ? 0.18 : 0.0;
+      const targetY = highlighted ? 0.16 : 0.0;
       ob.group.position.y += (targetY - ob.group.position.y) * 0.12;
 
       if (ob.isAlert) {
@@ -389,11 +450,10 @@ export class Temple3DScene {
       } else {
         ob.glowMat.color.setHex(0xffe57f);
         ob.glowMat.emissive.setHex(0xf5c542);
-        ob.tipMat.emissive.setHex(highlighted ? 0xf5c542 : 0x8f620a);
+        ob.tipMat.emissive.setHex(highlighted ? 0xf5c542 : 0x99660c);
         ob.tipMat.emissiveIntensity = highlighted ? 1.15 : 0.55;
       }
 
-      // Project 3D obelisk tip onto 2D screen space for crisp floating nameplates
       if (w > 0 && h > 0) {
         proj.copy(ob.anchor);
         proj.y += ob.group.position.y;
