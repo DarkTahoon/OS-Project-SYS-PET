@@ -6,6 +6,7 @@ import asyncio
 import base64
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -93,11 +94,13 @@ class VoskDirectSession:
     """Fallback/PTT voice session using Vosk + Ziad's command_router & espeak-ng
     when no openWakeWord .tflite file is configured (supports 'Ram-Sys <cmd>' or PTT)."""
 
-    WAKE_ALIASES = ("ram-sys", "ram sys", "ramses", "ramsis", "ram system")
+    WAKE_ALIASES = ("ram-sys", "ram sys", "ramses", "ramsis", "ram says", "ram system")
 
     def __init__(self, ptt_mode: bool = False) -> None:
         self.ptt_mode = ptt_mode
         self.vosk_path = Path(os.environ.get("SYSPET_VOSK_MODEL_PATH", ""))
+        self.command_timeout = float(os.environ.get("SYSPET_COMMAND_TIMEOUT_SECONDS", "8"))
+        self.command_deadline = 0.0
         self.model = None
         self.recognizer = None
 
@@ -110,6 +113,7 @@ class VoskDirectSession:
             grammar = json.dumps(list(COMMANDS) + list(self.WAKE_ALIASES) + ["[unk]"])
             self.model = Model(str(self.vosk_path))
             self.recognizer = KaldiRecognizer(self.model, 16000, grammar)
+            self.command_deadline = 0.0
             return [status_event("listening")]
         except Exception as exc:
             return [error_event(f"Could not start Vosk recognizer: {exc}")]
@@ -122,19 +126,25 @@ class VoskDirectSession:
         result = json.loads(self.recognizer.Result() or "{}")
         text = (result.get("text") or "").strip().lower()
         if not text or text == "[unk]":
+            if self.command_deadline and time.monotonic() > self.command_deadline:
+                self.command_deadline = 0.0
+                return [status_event("listening")]
             return []
         return self._route_text(text)
 
     def _route_text(self, text: str) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
-        cleaned = text
+        cleaned = text.replace("[unk]", "").strip()
         wake_found = False
         for alias in self.WAKE_ALIASES:
             if alias in cleaned:
                 wake_found = True
                 cleaned = cleaned.replace(alias, "").strip()
 
-        if not self.ptt_mode and not wake_found:
+        now = time.monotonic()
+        armed = self.ptt_mode or (self.command_deadline > 0.0 and now <= self.command_deadline)
+
+        if not wake_found and not armed:
             return []
 
         if wake_found:
@@ -143,10 +153,16 @@ class VoskDirectSession:
                 "timestamp": utc_now(),
                 "wake_word": os.environ.get("SYSPET_WAKE_WORD", "Ram-Sys"),
             })
+            if not cleaned:
+                # User said the wake word and paused: arm an 8s window for the command
+                self.command_deadline = now + self.command_timeout
+                events.append(status_event("recognizing"))
+                return events
 
         if not cleaned:
             return events
 
+        self.command_deadline = 0.0
         routed = route_transcript_events(cleaned, build_voice_snapshot())
         for ev in routed:
             if ev.get("type") == "voice.response" and synthesize_wav is not None:
@@ -157,6 +173,8 @@ class VoskDirectSession:
                 except Exception:
                     pass
             events.append(ev)
+        if not self.ptt_mode:
+            events.append(status_event("listening"))
         return events
 
     def stop(self) -> list[dict[str, Any]]:
