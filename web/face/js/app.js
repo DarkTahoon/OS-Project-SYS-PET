@@ -20,6 +20,7 @@ async function bootstrap() {
   const templeScene = new Temple3DScene({
     canvas: document.getElementById("temple-canvas"),
     labelsContainer: document.getElementById("obelisk-labels"),
+    pyramidWrap: document.querySelector(".center-pyramid-wrap"),
     onSelectPanel: (panel) => {
       if (panelsView) panelsView.focusPanel(panel);
     }

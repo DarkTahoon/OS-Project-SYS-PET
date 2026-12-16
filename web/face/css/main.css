@@ -129,36 +129,35 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* Smooth, cohesive twilight-to-amber desert sky (no flat color bars) */
+  /* Luminous Daytime Egyptian Azure Sky -> Warm Horizon Haze */
   background:
-    radial-gradient(circle at 50% 48%, rgba(245, 197, 66, 0.22) 0%, rgba(217, 119, 54, 0.12) 32%, transparent 62%),
+    radial-gradient(circle at 50% 24%, rgba(255, 246, 200, 0.55) 0%, rgba(255, 224, 150, 0.18) 28%, transparent 55%),
     linear-gradient(
       180deg,
-      #0c1222 0%,
-      #1a2038 28%,
-      #3b2a3e 50%,
-      #7c4435 68%,
-      #b96c38 82%,
-      #4a2c18 100%
+      #1e5fa8 0%,
+      #3b82c4 24%,
+      #7cc0ea 48%,
+      #d8e6df 65%,
+      #f2d5a7 78%,
+      #d9a86c 100%
     );
   pointer-events: none;
 }
 
 .pixel-sun {
   position: absolute;
-  top: 56px;
+  top: 28px;
   left: 50%;
   transform: translateX(-50%);
-  width: 190px;
-  height: 190px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 238, 173, 0.55) 0%,
-    rgba(245, 197, 66, 0.22) 45%,
+    rgba(255, 252, 230, 0.92) 0%,
+    rgba(255, 232, 158, 0.45) 42%,
     transparent 72%
   );
-  filter: blur(1px);
 }
 
 /* ---------------- Three.js 3D Temple Canvas & Projected Nameplates ---------------- */
@@ -225,17 +224,17 @@ body {
   color: #f8fafc;
 }
 
-/* ---------------- Centered Pyramid Stage (Enthroned on Central Dais) ---------------- */
+/* ---------------- Centered Pyramid Stage (Locked Onto 3D Dais Center) ---------------- */
 .center-pyramid-wrap {
   position: absolute;
-  bottom: 138px;
   left: 50%;
-  transform: translateX(-50%);
+  top: 56%;
+  transform: translate(-50%, -78%);
   z-index: 6;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  width: 100%;
+  width: 440px;
   pointer-events: none;
 }
 
