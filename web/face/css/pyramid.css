@@ -4,40 +4,23 @@
  * CSS `filter` flattens `transform-style: preserve-3d` into 2D.
  */
 .pyramid-stage {
+  --stone-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='none'/%3E%3Cg stroke='%23542c0e' stroke-opacity='0.28' stroke-width='1.1' fill='none'%3E%3Cpath d='M0 24h120M0 48h120M0 72h120M0 96h120'/%3E%3Cpath d='M30 0v24M90 0v24M60 24v24M15 48v24M75 48v24M45 72v24M105 72v24M25 96v24M85 96v24'/%3E%3C/g%3E%3Cg fill='%23542c0e' fill-opacity='0.18'%3E%3Ccircle cx='18' cy='12' r='1'/%3E%3Ccircle cx='52' cy='36' r='1.1'/%3E%3Ccircle cx='88' cy='16' r='0.9'/%3E%3Ccircle cx='34' cy='60' r='1'/%3E%3Ccircle cx='98' cy='62' r='1.1'/%3E%3Ccircle cx='66' cy='84' r='0.9'/%3E%3Ccircle cx='14' cy='108' r='1'/%3E%3Ccircle cx='72' cy='106' r='1.1'/%3E%3Crect x='42' y='8' width='8' height='4' rx='1'/%3E%3Crect x='68' y='56' width='6' height='7' rx='1'/%3E%3Crect x='22' y='80' width='9' height='4' rx='1'/%3E%3C/g%3E%3C/svg%3E");
   --face-front:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(255, 240, 210, 0.14) 0px,
-      rgba(255, 240, 210, 0.14) 1px,
-      rgba(84, 44, 14, 0.24) 1px,
-      rgba(84, 44, 14, 0.24) 2px,
-      transparent 2px,
-      transparent 24px
-    ),
-    linear-gradient(165deg, #f3cd7a 0%, #e3b878 16%, #d19d5a 58%, #b88242 100%);
+    linear-gradient(180deg, rgba(255, 240, 168, 0.96) 0%, rgba(245, 197, 66, 0.96) 15.5%, rgba(168, 114, 24, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #e8be7d 0%, #d49f5b 56%, #b67d3d 100%);
   --face-right:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(255, 236, 200, 0.07) 0px,
-      rgba(255, 236, 200, 0.07) 1px,
-      rgba(64, 32, 10, 0.28) 1px,
-      rgba(64, 32, 10, 0.28) 2px,
-      transparent 2px,
-      transparent 24px
-    ),
-    linear-gradient(165deg, #c9924c 0%, #a57030 62%, #7c501e 100%);
-  --face-back: linear-gradient(165deg, #9c6a2c 0%, #6d4619 100%);
+    linear-gradient(180deg, rgba(224, 180, 62, 0.96) 0%, rgba(188, 138, 32, 0.96) 15.5%, rgba(118, 78, 18, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #b88242 0%, #8f5e27 62%, #664018 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(196, 150, 46, 0.95) 0%, rgba(154, 108, 22, 0.95) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #9c6a2c 0%, #6d4619 100%);
   --face-left:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(255, 238, 205, 0.1) 0px,
-      rgba(255, 238, 205, 0.1) 1px,
-      rgba(74, 38, 12, 0.24) 1px,
-      rgba(74, 38, 12, 0.24) 2px,
-      transparent 2px,
-      transparent 24px
-    ),
-    linear-gradient(165deg, #e0b370 0%, #bd8644 62%, #8e6029 100%);
+    linear-gradient(180deg, rgba(255, 232, 148, 0.96) 0%, rgba(235, 184, 54, 0.96) 15.5%, rgba(156, 106, 24, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #e3b878 0%, #c48d49 62%, #94642a 100%);
   --eye-stroke: #140e04;
   --eye-sclera: #fffaf0;
   --eye-iris-inner: #34d399;
@@ -109,9 +92,10 @@
   gap: 8px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: rgba(36, 22, 12, 0.94);
+  background: rgba(38, 24, 12, 0.58);
+  backdrop-filter: blur(10px);
   border: 1.5px solid var(--eye-iris-inner);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px var(--eye-glow);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), 0 0 14px var(--eye-glow);
   white-space: nowrap;
   pointer-events: none;
   animation: bubble-bob 3s ease-in-out infinite;
@@ -145,7 +129,7 @@
 .trail-dot {
   display: block;
   border-radius: 50%;
-  background: rgba(36, 22, 12, 0.94);
+  background: rgba(38, 24, 12, 0.58);
   border: 1.5px solid var(--eye-iris-inner);
   transition: border-color 0.35s ease;
 }
@@ -245,14 +229,24 @@
   animation: mood-happy-jump 2.2s ease-in-out infinite;
 }
 
-/* 2. Tired: Dusk Bronze + Heavy Drooping Sag */
+/* 2. Tired: Dusk Sandstone + Heavy Drooping Sag */
 .pyramid-stage[data-mood="tired"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #c7a977 0%, #8a7048 60%, #524228 100%);
-  --face-right: linear-gradient(165deg, #8a7048 0%, #5c4a2e 70%, #362b19 100%);
-  --face-back: linear-gradient(165deg, #6b5636 0%, #3d301c 100%);
-  --face-left: linear-gradient(165deg, #ab8e5e 0%, #735c3a 70%, #453721 100%);
+    linear-gradient(180deg, rgba(242, 212, 128, 0.92) 0%, rgba(214, 168, 56, 0.92) 15.5%, rgba(138, 96, 28, 0.9) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #d7b178 0%, #b88a50 58%, #8f6532 100%);
+  --face-right:
+    linear-gradient(180deg, rgba(196, 156, 62, 0.92) 0%, rgba(154, 114, 34, 0.92) 15.5%, rgba(102, 70, 20, 0.9) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #a67840 0%, #7d5426 65%, #573816 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(168, 130, 48, 0.92) 0%, rgba(126, 92, 28, 0.92) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #8a602e 0%, #5c3d19 100%);
+  --face-left:
+    linear-gradient(180deg, rgba(232, 198, 112, 0.92) 0%, rgba(198, 154, 52, 0.92) 15.5%, rgba(130, 90, 28, 0.9) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #cca368 0%, #a67940 65%, #785326 100%);
   --eye-iris-inner: #fcd34d;
   --eye-iris: #78350f;
   --eye-ring: #d6a146;
@@ -262,17 +256,27 @@
 .pyramid-stage[data-mood="tired"] .pyramid {
   animation: mood-tired-droop 4.6s ease-in-out infinite;
 }
-.pyramid-stage[data-mood="tired"] .eye-lid-top { fill: #8a7048; animation: none; }
+.pyramid-stage[data-mood="tired"] .eye-lid-top { fill: #b88a50; animation: none; }
 .pyramid-stage[data-mood="tired"] .eye-gaze { animation: none; transform: translateY(2px); }
 
-/* 3. Hungry: Honey-Amber + Eager Double-Hop */
+/* 3. Hungry: Sun-Gilded Honey Sandstone + Eager Double-Hop */
 .pyramid-stage[data-mood="hungry"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #fde047 0%, #eab308 55%, #a16207 100%);
-  --face-right: linear-gradient(165deg, #ca8a04 0%, #854d0e 70%, #422006 100%);
-  --face-back: linear-gradient(165deg, #a16207 0%, #543106 100%);
-  --face-left: linear-gradient(165deg, #facc15 0%, #b45309 70%, #613606 100%);
+    linear-gradient(180deg, rgba(255, 245, 175, 0.98) 0%, rgba(250, 204, 21, 0.98) 15.5%, rgba(180, 120, 16, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #f2c86b 0%, #dca13b 56%, #b37822 100%);
+  --face-right:
+    linear-gradient(180deg, rgba(230, 184, 52, 0.96) 0%, rgba(190, 134, 22, 0.96) 15.5%, rgba(126, 80, 14, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #c78b30 0%, #99641b 65%, #6b420f 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(200, 152, 38, 0.95) 0%, rgba(154, 108, 18, 0.95) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #a67022 0%, #704812 100%);
+  --face-left:
+    linear-gradient(180deg, rgba(255, 236, 152, 0.96) 0%, rgba(240, 188, 44, 0.96) 15.5%, rgba(164, 108, 18, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #ecc05e 0%, #cc9030 65%, #99641b 100%);
   --eye-iris-inner: #fde047;
   --eye-iris: #b45309;
   --eye-ring: #fef08a;
@@ -282,15 +286,26 @@
   animation: mood-hungry-hop 1.3s ease-in-out infinite;
 }
 .pyramid-stage[data-mood="hungry"] .eye-pupil { transform: scale(1.28); }
+.pyramid-stage[data-mood="hungry"] .eye-lid-top { fill: #dca13b; }
 
-/* 4. Feverish: Crimson Heat + Fiery Pulse & Dizzy Wobble */
+/* 4. Feverish: Sun-Baked Terracotta Sandstone + Fiery Pulse & Dizzy Wobble */
 .pyramid-stage[data-mood="feverish"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #f87171 0%, #dc2626 60%, #7f1d1d 100%);
-  --face-right: linear-gradient(165deg, #b91c1c 0%, #7f1d1d 70%, #450a0a 100%);
-  --face-back: linear-gradient(165deg, #991b1b 0%, #450a0a 100%);
-  --face-left: linear-gradient(165deg, #ef4444 0%, #991b1b 70%, #5c1010 100%);
+    linear-gradient(180deg, rgba(255, 224, 150, 0.96) 0%, rgba(245, 158, 66, 0.96) 15.5%, rgba(176, 84, 34, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #e8a472 0%, #cc6c42 58%, #9c4022 100%);
+  --face-right:
+    linear-gradient(180deg, rgba(218, 148, 56, 0.96) 0%, rgba(178, 96, 36, 0.96) 15.5%, rgba(124, 52, 20, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #b55a34 0%, #873a1d 65%, #5e2410 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(188, 118, 42, 0.95) 0%, rgba(138, 68, 24, 0.95) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #964422 0%, #632712 100%);
+  --face-left:
+    linear-gradient(180deg, rgba(248, 206, 128, 0.96) 0%, rgba(228, 140, 56, 0.96) 15.5%, rgba(162, 74, 30, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #de9362 0%, #ba5b35 65%, #8a381b 100%);
   --eye-sclera: #ffe4e6;
   --eye-iris-inner: #fde047;
   --eye-iris: #dc2626;
@@ -300,16 +315,26 @@
 .pyramid-stage[data-mood="feverish"] .pyramid {
   animation: mood-fever-pulse 1.05s ease-in-out infinite;
 }
-.pyramid-stage[data-mood="feverish"] .eye-lid-top { fill: #b91c1c; }
+.pyramid-stage[data-mood="feverish"] .eye-lid-top { fill: #cc6c42; }
 
-/* 5. Scared: Electric Violet + Panicked Jump & Rapid Tremble */
+/* 5. Scared: Twilight Amethyst Sandstone + Panicked Jump & Rapid Tremble */
 .pyramid-stage[data-mood="scared"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #a78bfa 0%, #7c3aed 60%, #4c1d95 100%);
-  --face-right: linear-gradient(165deg, #6d28d9 0%, #4c1d95 70%, #2e1065 100%);
-  --face-back: linear-gradient(165deg, #5b21b6 0%, #2e1065 100%);
-  --face-left: linear-gradient(165deg, #8b5cf6 0%, #5b21b6 70%, #3b0764 100%);
+    linear-gradient(180deg, rgba(250, 224, 152, 0.95) 0%, rgba(220, 172, 68, 0.95) 15.5%, rgba(136, 94, 62, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #ceb2c4 0%, #9f79a6 58%, #6d4c7a 100%);
+  --face-right:
+    linear-gradient(180deg, rgba(202, 162, 68, 0.95) 0%, rgba(154, 114, 52, 0.95) 15.5%, rgba(92, 64, 52, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #8b6692 0%, #64446e 65%, #442b4d 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(168, 132, 56, 0.95) 0%, rgba(114, 84, 48, 0.95) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #6e4e78 0%, #462e50 100%);
+  --face-left:
+    linear-gradient(180deg, rgba(242, 212, 136, 0.95) 0%, rgba(206, 158, 62, 0.95) 15.5%, rgba(124, 86, 58, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #bfa0b6 0%, #906a98 65%, #62426c 100%);
   --eye-iris-inner: #f43f5e;
   --eye-iris: #4c1d95;
   --eye-ring: #e879f9;
@@ -320,17 +345,27 @@
 }
 .pyramid-stage[data-mood="scared"] .eye-gaze { animation: horus-dart 0.8s steps(3, end) infinite; }
 .pyramid-stage[data-mood="scared"] .eye-pupil { transform: scale(0.72); }
-.pyramid-stage[data-mood="scared"] .eye-lid-top { animation: none; }
+.pyramid-stage[data-mood="scared"] .eye-lid-top { fill: #9f79a6; animation: none; }
 .pyramid-stage[data-mood="scared"] .thought-bubble { animation: bubble-jitter 0.32s ease-in-out infinite; }
 
-/* 6. Worried: Storm Blue + Anxious Side-to-Side Pacing Tilt */
+/* 6. Worried: Dusk Slate-Sandstone + Anxious Side-to-Side Pacing Tilt */
 .pyramid-stage[data-mood="worried"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #60a5fa 0%, #2563eb 60%, #1e3a8a 100%);
-  --face-right: linear-gradient(165deg, #1d4ed8 0%, #1e3a8a 70%, #172554 100%);
-  --face-back: linear-gradient(165deg, #1e40af 0%, #172554 100%);
-  --face-left: linear-gradient(165deg, #3b82f6 0%, #1d4ed8 70%, #172554 100%);
+    linear-gradient(180deg, rgba(248, 224, 152, 0.95) 0%, rgba(218, 174, 70, 0.95) 15.5%, rgba(124, 100, 68, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #c7b8a8 0%, #958a88 58%, #64616b 100%);
+  --face-right:
+    linear-gradient(180deg, rgba(198, 162, 68, 0.95) 0%, rgba(152, 118, 56, 0.95) 15.5%, rgba(88, 74, 62, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #837a7c 0%, #5b5862 65%, #3d3c46 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(164, 134, 58, 0.95) 0%, rgba(114, 92, 52, 0.95) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #68636b 0%, #42404a 100%);
+  --face-left:
+    linear-gradient(180deg, rgba(238, 212, 136, 0.95) 0%, rgba(202, 158, 62, 0.95) 15.5%, rgba(114, 92, 64, 0.92) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #b8aa9c 0%, #867c7e 65%, #595660 100%);
   --eye-iris-inner: #67e8f9;
   --eye-iris: #1e40af;
   --eye-ring: #93c5fd;
@@ -340,16 +375,26 @@
   animation: mood-worried-sway 2.1s ease-in-out infinite;
 }
 .pyramid-stage[data-mood="worried"] .eye-gaze { animation: horus-worried 2.8s ease-in-out infinite; }
-.pyramid-stage[data-mood="worried"] .eye-lid-top { fill: #1d4ed8; }
+.pyramid-stage[data-mood="worried"] .eye-lid-top { fill: #958a88; }
 
-/* 7. Sleeping: Night Slate + Calm Breathing */
+/* 7. Sleeping: Moonlit Limestone + Calm Breathing */
 .pyramid-stage[data-mood="sleeping"] {
   --face-front:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,0.04) 0 2px, transparent 2px 22px),
-    linear-gradient(165deg, #94a3b8 0%, #475569 65%, #1e293b 100%);
-  --face-right: linear-gradient(165deg, #475569 0%, #334155 70%, #0f172a 100%);
-  --face-back: linear-gradient(165deg, #334155 0%, #0f172a 100%);
-  --face-left: linear-gradient(165deg, #64748b 0%, #334155 70%, #1e293b 100%);
+    linear-gradient(180deg, rgba(232, 206, 138, 0.9) 0%, rgba(188, 154, 76, 0.9) 15.5%, rgba(112, 92, 56, 0.9) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #b5a692 0%, #867968 62%, #595044 100%);
+  --face-right:
+    linear-gradient(180deg, rgba(184, 154, 78, 0.9) 0%, rgba(138, 110, 56, 0.9) 15.5%, rgba(82, 66, 42, 0.9) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #75695a 0%, #52493e 68%, #363028 100%);
+  --face-back:
+    linear-gradient(180deg, rgba(148, 122, 62, 0.9) 0%, rgba(102, 82, 46, 0.9) 16.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #5e5448 0%, #3a342c 100%);
+  --face-left:
+    linear-gradient(180deg, rgba(218, 190, 120, 0.9) 0%, rgba(172, 138, 68, 0.9) 15.5%, rgba(102, 84, 52, 0.9) 17.5%, transparent 18.2%),
+    var(--stone-grain),
+    linear-gradient(165deg, #a49682 0%, #786c5c 68%, #4d453a 100%);
   --eye-iris-inner: #cbd5e1;
   --eye-iris: #334155;
   --eye-ring: #94a3b8;
@@ -359,7 +404,7 @@
 .pyramid-stage[data-mood="sleeping"] .pyramid {
   animation: mood-sleeping-breathe 5s ease-in-out infinite;
 }
-.pyramid-stage[data-mood="sleeping"] .eye-lid-top { fill: #475569; animation: none; }
+.pyramid-stage[data-mood="sleeping"] .eye-lid-top { fill: #867968; animation: none; }
 .pyramid-stage[data-mood="sleeping"] .eye-gaze { animation: none; }
 
 /* ---------------- Expressive Mood Keyframes (Scaled 1.38x Centerpiece) ---------------- */
