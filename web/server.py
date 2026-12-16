@@ -189,9 +189,8 @@ class VoskDirectSession:
     when no openWakeWord .tflite file is configured (supports 'Ram-Sys <cmd>' or PTT)."""
 
     WAKE_ALIASES = ("ram-sys", "ram sys", "ramses", "ramsis", "ram says", "ram system")
-    # Small set of phonetic-neighbor distractors so words like "sick" map to
-    # themselves (and are ignored) without diluting command recognition.
-    DISTRACTOR_WORDS = ("sick", "six", "sit", "set", "hello", "okay", "yes", "no")
+    # Only include "sick" so it maps to itself (and is ignored) instead of "security".
+    DISTRACTOR_WORDS = ("sick",)
 
     def __init__(self, ptt_mode: bool = False) -> None:
         self.ptt_mode = ptt_mode
@@ -236,6 +235,8 @@ class VoskDirectSession:
         if self.recognizer.AcceptWaveform(pcm_s16le):
             result = json.loads(self.recognizer.Result() or "{}")
             text = (result.get("text") or "").strip().lower()
+            if text and text != "[unk]":
+                print(f"[voice] final: {text!r}", flush=True)
             if not text or text == "[unk]":
                 if self.command_deadline and now > self.command_deadline:
                     self.command_deadline = 0.0
