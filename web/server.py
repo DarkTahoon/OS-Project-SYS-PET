@@ -117,9 +117,19 @@ def get_active_metrics(limit: int = 50) -> list[dict[str, Any]]:
     return read_jsonl("metrics.jsonl", limit)
 
 
+def read_security_events(limit: int = 10) -> list[dict[str, Any]]:
+    events = read_jsonl("security-events.jsonl", limit * 2 if limit > 0 else 0)
+    # Ignore any stale :8080 listening-port events from SysPet's own web port
+    filtered = [
+        e for e in events
+        if not (":8080" in str(e.get("message", "")) and "listening" in str(e.get("message", "")).lower())
+    ]
+    return filtered[-limit:] if limit > 0 else filtered
+
+
 def build_voice_snapshot() -> dict[str, Any]:
     metrics_list = get_active_metrics(1)
-    sec_list = read_jsonl("security-events.jsonl", 20)
+    sec_list = read_security_events(20)
     pred_list = read_jsonl("predictions.jsonl", 1)
     active_sec = [e for e in sec_list if e.get("severity") not in ("info", "resolved")]
     latest_pred = pred_list[-1] if pred_list else {}
@@ -396,7 +406,7 @@ async def handle_predictions(request: web.Request) -> web.Response:
 
 
 async def handle_security(request: web.Request) -> web.Response:
-    return web.json_response(read_jsonl("security-events.jsonl", int(request.query.get("limit", "10"))))
+    return web.json_response(read_security_events(int(request.query.get("limit", "10"))))
 
 
 async def handle_events(request: web.Request) -> web.StreamResponse:

@@ -16,15 +16,16 @@ SECURITY_FILE="$DATA_DIR/security-events.jsonl"
 ALERT_FILE="$DATA_DIR/alerts.jsonl"
 STATE_DIR="$DATA_DIR/.guarddog-state"
 AUTH_LOG_PATH="${SYSPET_AUTH_LOG_PATH:-/var/log/auth.log}"
-TRUSTED_PORTS="${SYSPET_TRUSTED_PORTS:-8080}"
+TRUSTED_PORTS="${SYSPET_TRUSTED_PORTS:-8080,53}"
 mkdir -p -- "$STATE_DIR"
 
 is_trusted_port() {
   local port_line="$1"
   local port="${port_line##*:}"
+  port="${port//[^0-9]/}"
   local IFS=','
   for trusted in $TRUSTED_PORTS; do
-    trusted="${trusted// /}"
+    trusted="${trusted//[^0-9]/}"
     [[ -n "$trusted" && "$port" == "$trusted" ]] && return 0
   done
   return 1
