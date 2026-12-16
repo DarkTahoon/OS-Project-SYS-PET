@@ -446,7 +446,7 @@ export class VoiceUI {
       this.isSpeaking = true;
       const audio = new Audio(`data:${mimeType};base64,${base64Audio}`);
       const finish = () => {
-        setTimeout(() => { this.isSpeaking = false; }, 350);
+        setTimeout(() => { this.isSpeaking = false; }, 180);
         if (this.enabled) this.#setStatus("listening", "Listening");
       };
       audio.addEventListener("ended", finish);

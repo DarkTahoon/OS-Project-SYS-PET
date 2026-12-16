@@ -183,12 +183,23 @@ class VoskDirectSession:
     when no openWakeWord .tflite file is configured (supports 'Ram-Sys <cmd>' or PTT)."""
 
     WAKE_ALIASES = ("ram-sys", "ram sys", "ramses", "ramsis", "ram says", "ram system")
+    # Common & phonetic-neighbor distractors so out-of-vocabulary words like "sick"
+    # map to themselves (and are ignored) instead of being forced into "security".
+    DISTRACTOR_WORDS = (
+        "sick", "six", "sit", "set", "say", "see", "system", "screen", "check",
+        "open", "show", "start", "stop", "hello", "hey", "okay", "yes", "no",
+        "please", "thanks", "what", "how", "the", "a", "is", "it", "my",
+        "this", "that", "test", "one", "two", "three", "uh", "um", "program",
+    )
 
     def __init__(self, ptt_mode: bool = False) -> None:
         self.ptt_mode = ptt_mode
         self.vosk_path = Path(os.environ.get("SYSPET_VOSK_MODEL_PATH", ""))
         self.command_timeout = float(os.environ.get("SYSPET_COMMAND_TIMEOUT_SECONDS", "8"))
+        self.min_conf = float(os.environ.get("SYSPET_COMMAND_MIN_CONF", "0.70"))
         self.command_deadline = 0.0
+        self._pending_cmd: str | None = None
+        self._pending_since: float = 0.0
         self.model = None
         self.recognizer = None
 
@@ -198,13 +209,39 @@ class VoskDirectSession:
         try:
             from vosk import KaldiRecognizer, Model  # type: ignore
 
-            grammar = json.dumps(list(COMMANDS) + list(EXTRA_COMMANDS) + list(self.WAKE_ALIASES) + ["[unk]"])
+            grammar_words = (
+                list(COMMANDS)
+                + list(EXTRA_COMMANDS)
+                + list(self.WAKE_ALIASES)
+                + list(self.DISTRACTOR_WORDS)
+                + ["[unk]"]
+            )
+            grammar = json.dumps(grammar_words)
             self.model = Model(str(self.vosk_path))
             self.recognizer = KaldiRecognizer(self.model, 16000, grammar)
+            self.recognizer.SetWords(True)
             self.command_deadline = 0.0
+            self._pending_cmd = None
+            self._pending_since = 0.0
             return [status_event("listening")]
         except Exception as exc:
             return [error_event(f"Could not start Vosk recognizer: {exc}")]
+
+    def _match_whole_command(self, text: str) -> str | None:
+        for cmd in sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True):
+            if re.search(rf"(?:^|\s){re.escape(cmd)}(?:\s|$)", text):
+                return cmd
+        return None
+
+    def _passes_confidence(self, result_obj: dict[str, Any], matched_cmd: str) -> bool:
+        words = result_obj.get("result")
+        if not isinstance(words, list) or not words:
+            return True
+        cmd_tokens = set(matched_cmd.split())
+        confs = [float(w.get("conf", 1.0)) for w in words if w.get("word") in cmd_tokens]
+        if not confs:
+            return True
+        return min(confs) >= self.min_conf
 
     def feed_audio(self, pcm_s16le: bytes) -> list[dict[str, Any]]:
         if self.recognizer is None:
@@ -212,6 +249,7 @@ class VoskDirectSession:
 
         now = time.monotonic()
         if self.recognizer.AcceptWaveform(pcm_s16le):
+            self._pending_cmd = None
             result = json.loads(self.recognizer.Result() or "{}")
             text = (result.get("text") or "").strip().lower()
             if not text or text == "[unk]":
@@ -219,25 +257,35 @@ class VoskDirectSession:
                     self.command_deadline = 0.0
                     return [status_event("listening")]
                 return []
-            return self._route_text(text)
+            return self._route_text(text, result_obj=result)
 
-        # While armed after wake word, check PartialResult for instant command response
+        # Fast 220ms stable whole-word debounce on PartialResult while armed
         if self.ptt_mode or (self.command_deadline > 0.0 and now <= self.command_deadline):
             partial = json.loads(self.recognizer.PartialResult() or "{}")
             ptext = (partial.get("partial") or "").replace("[unk]", "").strip().lower()
-            if ptext:
-                all_cmds = sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True)
-                for cmd in all_cmds:
-                    if cmd in ptext.split() or ptext.endswith(cmd):
-                        self.recognizer.Reset()
-                        return self._route_text(cmd)
+            matched = self._match_whole_command(ptext) if ptext else None
+            if matched:
+                if matched != self._pending_cmd:
+                    self._pending_cmd = matched
+                    self._pending_since = now
+                elif (now - self._pending_since) >= 0.22:
+                    self._pending_cmd = None
+                    self.recognizer.Reset()
+                    return self._route_text(matched)
+            else:
+                self._pending_cmd = None
 
         if self.command_deadline and now > self.command_deadline:
+            pending = self._pending_cmd
+            self._pending_cmd = None
             self.command_deadline = 0.0
+            if pending:
+                self.recognizer.Reset()
+                return self._route_text(pending)
             return [status_event("listening")]
         return []
 
-    def _route_text(self, text: str) -> list[dict[str, Any]]:
+    def _route_text(self, text: str, result_obj: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
         cleaned = text.replace("[unk]", "").strip()
         wake_found = False
@@ -259,20 +307,20 @@ class VoskDirectSession:
                 "wake_word": os.environ.get("SYSPET_WAKE_WORD", "Ram-Sys"),
             })
             if not cleaned:
-                # User said the wake word and paused: arm an 8s window for the command
                 self.command_deadline = now + self.command_timeout
+                self._pending_cmd = None
                 events.append(status_event("recognizing"))
                 return events
 
         if not cleaned:
             return events
 
-        # Extract known command if extra filler words exist
-        matched_cmd = cleaned
-        for cmd in sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True):
-            if cmd in cleaned:
-                matched_cmd = cmd
-                break
+        matched_cmd = self._match_whole_command(cleaned)
+        if matched_cmd is None:
+            return events
+        if result_obj is not None and not self._passes_confidence(result_obj, matched_cmd):
+            print(f"[voice] rejected low-confidence '{matched_cmd}' from '{text}'", flush=True)
+            return events
 
         self.command_deadline = 0.0
         print(f"[voice] routing command: '{matched_cmd}' (raw: '{text}')", flush=True)
