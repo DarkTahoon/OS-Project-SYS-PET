@@ -229,7 +229,7 @@ body {
   position: absolute;
   left: 50%;
   top: 56%;
-  transform: translate(-50%, -78%);
+  transform: translate(-50%, calc(-100% + 42px));
   z-index: 6;
   display: flex;
   justify-content: center;
@@ -242,6 +242,8 @@ body {
   background: transparent !important;
   border: none !important;
   min-height: 390px !important;
+  align-items: flex-end !important;
+  padding: 70px 16px 42px !important;
   max-width: 440px;
   pointer-events: none;
 }

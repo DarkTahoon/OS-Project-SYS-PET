@@ -68,22 +68,22 @@
   animation: aura-spin-rev 26s linear infinite;
 }
 
-/* Ambient floor shadow & glow behind the 3D pyramid (safe for preserve-3d) */
+/* Grounded contact shadow directly beneath the 3D pyramid base */
 .pyramid-stage::after {
   content: "";
   position: absolute;
-  bottom: 34px;
-  width: 260px;
-  height: 30px;
-  background: radial-gradient(ellipse at center, var(--eye-glow), transparent 72%);
-  filter: blur(10px);
+  bottom: 24px;
+  width: 244px;
+  height: 22px;
+  background: radial-gradient(ellipse at center, rgba(36, 18, 6, 0.56) 0%, rgba(36, 18, 6, 0.2) 58%, transparent 76%);
+  filter: blur(6px);
   pointer-events: none;
 }
 
 /* ---------------- Thought Bubble Above Pyramid ---------------- */
 .thought-bubble {
   position: absolute;
-  top: 22px;
+  top: 48px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
@@ -115,7 +115,7 @@
 
 .thought-trail {
   position: absolute;
-  top: 62px;
+  top: 88px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
@@ -407,45 +407,45 @@
 .pyramid-stage[data-mood="sleeping"] .eye-lid-top { fill: #867968; animation: none; }
 .pyramid-stage[data-mood="sleeping"] .eye-gaze { animation: none; }
 
-/* ---------------- Expressive Mood Keyframes (Scaled 1.38x Centerpiece) ---------------- */
+/* ---------------- Expressive Mood Keyframes (Grounded 1.22x Dais Scale) ---------------- */
 @keyframes mood-happy-jump {
-  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateY(2px) scaleY(0.96); }
-  20% { transform: scale(1.38) rotateX(-6deg) translateY(-18px) scaleY(1.06); }
-  40% { transform: scale(1.38) rotateX(-8deg) translateY(0px) scaleY(0.97); }
-  65% { transform: scale(1.38) rotateX(-6deg) translateY(-10px) scaleY(1.03); }
+  0%, 100% { transform: scale(1.22) rotateX(-8deg) translateY(2px) scaleY(0.96); }
+  20% { transform: scale(1.22) rotateX(-6deg) translateY(-16px) scaleY(1.06); }
+  40% { transform: scale(1.22) rotateX(-8deg) translateY(0px) scaleY(0.97); }
+  65% { transform: scale(1.22) rotateX(-6deg) translateY(-9px) scaleY(1.03); }
 }
 
 @keyframes mood-tired-droop {
-  0%, 100% { transform: scale(1.35) rotateX(-16deg) translateY(8px); }
-  50% { transform: scale(1.35) rotateX(-20deg) translateY(15px); }
+  0%, 100% { transform: scale(1.20) rotateX(-14deg) translateY(4px); }
+  50% { transform: scale(1.20) rotateX(-18deg) translateY(9px); }
 }
 
 @keyframes mood-hungry-hop {
-  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateY(2px) scaleY(0.96); }
-  30% { transform: scale(1.38) rotateX(-4deg) translateY(-16px) scaleY(1.06); }
-  55% { transform: scale(1.38) rotateX(-9deg) translateY(1px) scaleY(0.96); }
-  75% { transform: scale(1.38) rotateX(-5deg) translateY(-9px) scaleY(1.03); }
+  0%, 100% { transform: scale(1.22) rotateX(-8deg) translateY(2px) scaleY(0.96); }
+  30% { transform: scale(1.22) rotateX(-4deg) translateY(-14px) scaleY(1.06); }
+  55% { transform: scale(1.22) rotateX(-9deg) translateY(1px) scaleY(0.96); }
+  75% { transform: scale(1.22) rotateX(-5deg) translateY(-8px) scaleY(1.03); }
 }
 
 @keyframes mood-fever-pulse {
-  0%, 100% { transform: scale(1.38) rotateX(-8deg) rotateZ(-2deg); }
-  50% { transform: scale(1.46) rotateX(-6deg) translateY(-6px) rotateZ(2deg); }
+  0%, 100% { transform: scale(1.22) rotateX(-8deg) rotateZ(-2deg); }
+  50% { transform: scale(1.28) rotateX(-6deg) translateY(-5px) rotateZ(2deg); }
 }
 
 @keyframes mood-scared-tremble {
-  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateY(-8px) translateX(0px) rotateZ(0deg); }
-  25% { transform: scale(1.38) rotateX(-8deg) translateY(-11px) translateX(-7px) rotateZ(-3.5deg); }
-  75% { transform: scale(1.38) rotateX(-8deg) translateY(-11px) translateX(7px) rotateZ(3.5deg); }
+  0%, 100% { transform: scale(1.22) rotateX(-8deg) translateY(-6px) translateX(0px) rotateZ(0deg); }
+  25% { transform: scale(1.22) rotateX(-8deg) translateY(-9px) translateX(-6px) rotateZ(-3deg); }
+  75% { transform: scale(1.22) rotateX(-8deg) translateY(-9px) translateX(6px) rotateZ(3deg); }
 }
 
 @keyframes mood-worried-sway {
-  0%, 100% { transform: scale(1.38) rotateX(-8deg) translateX(-6px) rotateZ(-4.5deg) translateY(-2px); }
-  50% { transform: scale(1.38) rotateX(-8deg) translateX(6px) rotateZ(4.5deg) translateY(-6px); }
+  0%, 100% { transform: scale(1.22) rotateX(-8deg) translateX(-5px) rotateZ(-4deg) translateY(-2px); }
+  50% { transform: scale(1.22) rotateX(-8deg) translateX(5px) rotateZ(4deg) translateY(-5px); }
 }
 
 @keyframes mood-sleeping-breathe {
-  0%, 100% { transform: scale(1.34) rotateX(-11deg) translateY(4px); }
-  50% { transform: scale(1.39) rotateX(-9deg) translateY(-3px); }
+  0%, 100% { transform: scale(1.19) rotateX(-11deg) translateY(3px); }
+  50% { transform: scale(1.23) rotateX(-9deg) translateY(-2px); }
 }
 
 /* ---------------- Eye, Aura & Thought Bubble Keyframes ---------------- */

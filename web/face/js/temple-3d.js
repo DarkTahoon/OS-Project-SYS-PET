@@ -237,6 +237,16 @@ export class Temple3DScene {
     trim.rotation.x = -Math.PI / 2;
     trim.position.y = 0.03;
     this.scene.add(trim);
+
+    // Invisible 3D pyramid proxy that casts a real directional shadow onto the dais & plaza
+    const shadowProxy = new THREE.Mesh(
+      new THREE.ConeGeometry(1.45, 2.3, 4),
+      new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
+    );
+    shadowProxy.rotation.y = Math.PI / 4;
+    shadowProxy.position.y = 1.61;
+    shadowProxy.castShadow = true;
+    this.scene.add(shadowProxy);
   }
 
   #setupObeliskRing() {
