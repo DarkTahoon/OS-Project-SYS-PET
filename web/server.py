@@ -331,13 +331,6 @@ class VoskDirectSession:
                     )
 
         for ev in routed:
-            if ev.get("type") == "voice.response" and synthesize_wav is not None:
-                try:
-                    wav_bytes = synthesize_wav(ev["response_text"])
-                    ev["audio_format"] = "audio/wav"
-                    ev["audio_base64"] = base64.b64encode(wav_bytes).decode("ascii")
-                except Exception:
-                    pass
             events.append(ev)
         if not self.ptt_mode:
             events.append(status_event("listening"))
@@ -502,15 +495,6 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
                             VOICE_FOCUS_STATE["seq"] = int(VOICE_FOCUS_STATE["seq"]) + 1
                             VOICE_FOCUS_STATE["panel"] = cmd_name
                             VOICE_FOCUS_STATE["action"] = "minimize" if cmd_name == "minimize" else "restore"
-                        elif ev.get("type") == "voice.response" and ev.get("response_text"):
-                            try:
-                                neural = await asyncio.wait_for(
-                                    synthesize_human_audio(ev["response_text"]), timeout=4.0
-                                )
-                            except asyncio.TimeoutError:
-                                neural = None
-                            if neural is not None:
-                                ev["audio_format"], ev["audio_base64"] = neural
                         await ws.send_json(ev)
                 except Exception as exc:
                     print(f"[voice] ws frame error: {exc}", flush=True)

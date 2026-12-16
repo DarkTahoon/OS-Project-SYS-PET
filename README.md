@@ -33,10 +33,16 @@ Then open `http://localhost:8080/index.html` (and `/report.html` for the 1-hour 
 ### Run Full Stack (Docker)
 1. *(Optional, for offline voice recognition)* Download `vosk-model-small-en-us-0.15` into `voice/models/vosk-model-small-en-us-0.15`.
 2. Start all 4 containers:
-```bash
-docker compose up --build
-```
+   - **Linux / macOS:** `docker compose up --build`
+   - **Windows (includes real Windows host metrics + minimized browser restore/minimize):**
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\start-syspet.ps1
+     ```
 The web dashboard will be available at `http://localhost:8080`.
+
+### Voice Commands (Wake Word: `Ram-Sys` / `Ramses`)
+Say **"Ramses"** (plays a rising wake **ding**), then say any command (plays a distinct confirmation **chime** and opens the view):
+- `status`, `cpu`, `ram`, `disk`, `network`, `temperature`, `brain`, `danger`, `report`, `minimize`, `close` (closes the report modal when open).
 
 ---
 
@@ -56,5 +62,6 @@ The web dashboard will be available at `http://localhost:8080`.
 - **`: invalid option name ... line 2: set: pipefail` in `collector` / `guard`:** Git on Windows checked out `.sh` files with `CRLF` (`\r\n`). Fixed by adding `.gitattributes` (`*.sh text eol=lf`) and normalizing all `.sh` files to `LF`.
 - **`guard-1 | wc: 'standard input': Is a directory` on Windows Docker Desktop:** When `/var/log/auth.log` does not exist on the host, Docker creates an empty directory at the mount target. Fixed in `guard/guarddog/monitor.sh` by checking `-f "$AUTH_LOG_PATH" && -r "$AUTH_LOG_PATH"`.
 - **Flat 2D pyramid / empty `Waiting for metrics...` in UI:** CSS `filter: drop-shadow` on `.pyramid` flattened `transform-style: preserve-3d` (moved glow to `.pyramid-stage::after`), and `data-client.js` now falls back to mock preview when `/api/v1/metrics` returns `[]`.
+- **`NameError: name 're' is not defined` in `web/server.py`:** Restoring `web/server.py` omitted `import re`; added `import re` and WebSocket frame error isolation.
 
 *(Full error stories and root causes are also recorded in `evidence/bug-stories.md`.)*

@@ -311,6 +311,7 @@ export class VoiceUI {
       case "voice.command_recognized": {
         this.cmdEl.textContent = msg.command_text || msg.command || "Recognized";
         if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        this.#playActionChime();
 
         if (msg.command === "report") {
           this.#openReportModal();
@@ -344,15 +345,12 @@ export class VoiceUI {
       }
       case "voice.command_unrecognized":
         this.cmdEl.textContent = msg.command_text || "Unrecognized";
-        if (msg.response_text) {
-          this.spokenEl.textContent = msg.response_text;
-          this.#speakHumanized(msg.response_text, null);
-        }
+        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        if (this.enabled) this.#setStatus("listening", "Listening");
         break;
       case "voice.response":
-        this.#setStatus("speaking", "Speaking response...");
         if (msg.response_text) this.spokenEl.textContent = msg.response_text;
-        this.#speakHumanized(msg.response_text, msg.audio_base64, msg.audio_format);
+        if (this.enabled) this.#setStatus("listening", "Listening");
         break;
       case "voice.error":
         this.#showError(msg.message || "Voice module error");
@@ -383,6 +381,32 @@ export class VoiceUI {
       // Crisp two-note ding signaling Ram-Sys woke up and is listening
       playTone(880, 0.0, 0.11);
       playTone(1174.66, 0.09, 0.18);
+    } catch {
+      // Ignore audio chime errors if AudioContext is unavailable
+    }
+  }
+
+  #playActionChime() {
+    const ctx = this.audioCtx;
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const playNote = (freq, startOffset, duration) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.01);
+      };
+      // Distinct confirmation chime when a command action completes
+      playNote(587.33, 0.0, 0.09);
+      playNote(1318.51, 0.07, 0.16);
     } catch {
       // Ignore audio chime errors if AudioContext is unavailable
     }
