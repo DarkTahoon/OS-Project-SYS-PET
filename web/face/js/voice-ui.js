@@ -56,6 +56,7 @@ export class VoiceUI {
     this.enabled = false;
     this.pttActive = false;
     this.pttOnly = false;
+    this.isSpeaking = false;
     this.enableAttempt = 0;
     this.ws = null;
     this.mediaStream = null;
@@ -205,7 +206,7 @@ export class VoiceUI {
         if (!this.enabled || !this.audioCtx) return;
         this.processor = new AudioWorkletNode(this.audioCtx, "pcm-16k-processor");
         this.processor.port.onmessage = (event) => {
-          if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+          if (!this.enabled || this.isSpeaking || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
           if (this.pttOnly && !this.pttActive) return;
           this.ws.send(event.data);
         };
@@ -331,7 +332,7 @@ export class VoiceUI {
       case "voice.response":
         this.#setStatus("speaking", "Speaking response...");
         if (msg.response_text) this.spokenEl.textContent = msg.response_text;
-        this.#speakHumanized(msg.response_text, msg.audio_base64);
+        this.#speakHumanized(msg.response_text, msg.audio_base64, msg.audio_format);
         break;
       case "voice.error":
         this.#showError(msg.message || "Voice module error");
@@ -367,7 +368,12 @@ export class VoiceUI {
     }
   }
 
-  #speakHumanized(text, fallbackBase64) {
+  #speakHumanized(text, fallbackBase64, audioFormat = "audio/wav") {
+    // Prefer server-synthesized neural voice (edge-tts audio/mpeg) for consistent humanoid male quality
+    if (fallbackBase64) {
+      this.#playAudioBase64(fallbackBase64, audioFormat);
+      return;
+    }
     if (text && "speechSynthesis" in window) {
       const voices = window.speechSynthesis.getVoices();
       if (voices.length > 0) {
@@ -377,41 +383,45 @@ export class VoiceUI {
         const preferred =
           enVoices.find((v) => isMale(v) && /(natural|online|google)/i.test(v.name)) ||
           enVoices.find((v) => isMale(v)) ||
-          enVoices.find((v) => !isFemale(v) && /(natural|online|google)/i.test(v.name)) ||
           enVoices.find((v) => !isFemale(v)) ||
           enVoices[0] ||
           voices[0];
+        this.isSpeaking = true;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.voice = preferred;
         utter.rate = 1.0;
         utter.pitch = 0.92;
         utter.onend = () => {
+          setTimeout(() => { this.isSpeaking = false; }, 350);
           if (this.enabled) this.#setStatus("listening", "Listening");
         };
         utter.onerror = () => {
-          if (fallbackBase64) this.#playWavBase64(fallbackBase64);
+          this.isSpeaking = false;
+          if (this.enabled) this.#setStatus("listening", "Listening");
         };
         window.speechSynthesis.speak(utter);
         return;
       }
     }
-    if (fallbackBase64) {
-      this.#playWavBase64(fallbackBase64);
-    } else if (this.enabled) {
+    if (this.enabled) {
       this.#setStatus("listening", "Listening");
     }
   }
 
-  #playWavBase64(base64Audio) {
+  #playAudioBase64(base64Audio, mimeType = "audio/mpeg") {
     try {
-      const audio = new Audio(`data:audio/wav;base64,${base64Audio}`);
-      audio.addEventListener("ended", () => {
+      this.isSpeaking = true;
+      const audio = new Audio(`data:${mimeType};base64,${base64Audio}`);
+      const finish = () => {
+        setTimeout(() => { this.isSpeaking = false; }, 350);
         if (this.enabled) this.#setStatus("listening", "Listening");
-      });
-      audio.play().catch(() => {});
+      };
+      audio.addEventListener("ended", finish);
+      audio.addEventListener("error", finish);
+      audio.play().catch(finish);
     } catch {
-      // Ignore playback errors when autoplay is blocked
+      this.isSpeaking = false;
     }
   }
 

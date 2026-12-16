@@ -1,1 +1,2 @@
 aiohttp==3.11.11
+edge-tts==7.0.0

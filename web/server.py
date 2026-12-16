@@ -18,7 +18,30 @@ FACE_DIR = Path(__file__).resolve().parent / "face"
 DATA_DIR = Path(os.environ.get("SYSPET_DATA_DIR", ROOT_DIR / "data"))
 THRESHOLDS_FILE = Path(os.environ.get("SYSPET_THRESHOLDS_FILE", ROOT_DIR / "shared" / "config" / "thresholds.json"))
 PORT = int(os.environ.get("PORT", "8080"))
-VOICE_FOCUS_STATE: dict[str, Any] = {"last_command_ts": 0.0, "panel": "status"}
+VOICE_FOCUS_STATE: dict[str, Any] = {"seq": 0, "panel": "status"}
+HUMAN_MALE_VOICE = os.environ.get("SYSPET_TTS_VOICE", "en-US-AndrewNeural")
+
+
+async def synthesize_human_audio(text: str) -> tuple[str, str] | None:
+    """Synthesize natural male neural speech via edge-tts, returning (mime, base64)."""
+    if not text or edge_tts is None:
+        return None
+    try:
+        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE)
+        chunks = bytearray()
+        async for part in comm.stream():
+            if part.get("type") == "audio":
+                chunks.extend(part["data"])
+        if chunks:
+            return ("audio/mpeg", base64.b64encode(bytes(chunks)).decode("ascii"))
+    except Exception:
+        return None
+    return None
+
+try:
+    import edge_tts  # type: ignore
+except Exception:
+    edge_tts = None
 
 try:
     from voice.audio_pipeline import COMMANDS, LocalVoicePipeline  # type: ignore
@@ -332,8 +355,12 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
                 events = await asyncio.to_thread(pipeline.feed_audio, msg.data)
                 for ev in events:
                     if ev.get("type") == "voice.command_recognized":
-                        VOICE_FOCUS_STATE["last_command_ts"] = time.time()
+                        VOICE_FOCUS_STATE["seq"] = int(VOICE_FOCUS_STATE["seq"]) + 1
                         VOICE_FOCUS_STATE["panel"] = ev.get("command", "status")
+                    elif ev.get("type") == "voice.response" and ev.get("response_text"):
+                        neural = await synthesize_human_audio(ev["response_text"])
+                        if neural is not None:
+                            ev["audio_format"], ev["audio_base64"] = neural
                     await ws.send_json(ev)
             elif msg.type == WSMsgType.ERROR:
                 break
