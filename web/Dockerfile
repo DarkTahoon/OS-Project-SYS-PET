@@ -16,14 +16,12 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY web/requirements.txt /app/web/requirements.txt
-RUN pip install --no-cache-dir -r /app/web/requirements.txt
+COPY voice/requirements.txt /app/voice/requirements.txt
+RUN pip install --no-cache-dir -r /app/web/requirements.txt \
+    && pip install --no-cache-dir -r /app/voice/requirements.txt
 
-# Install Ziad's voice dependencies if voice/ is present in the build context
 COPY . /app/
-RUN if [ -f /app/voice/requirements.txt ]; then \
-      pip install --no-cache-dir -r /app/voice/requirements.txt; \
-    fi \
-    && chown -R 10001:10001 /app
+RUN chown -R 10001:10001 /app
 
 USER 10001:10001
 
