@@ -90,6 +90,10 @@ export class VoiceUI {
       return;
     }
 
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
@@ -303,6 +307,18 @@ export class VoiceUI {
         if (targetPanel && this.onNavigatePanel) {
           this.onNavigatePanel(targetPanel);
         }
+        if (document.hidden) {
+          window.focus();
+          if ("Notification" in window && Notification.permission === "granted") {
+            const n = new Notification(`Ram-Sys — ${(targetPanel || "Status").toUpperCase()}`, {
+              body: msg.response_text || `Opened ${targetPanel} panel`
+            });
+            n.onclick = () => {
+              window.focus();
+              n.close();
+            };
+          }
+        }
         break;
       }
       case "voice.command_unrecognized":
@@ -312,9 +328,7 @@ export class VoiceUI {
       case "voice.response":
         this.#setStatus("speaking", "Speaking response...");
         if (msg.response_text) this.spokenEl.textContent = msg.response_text;
-        if (msg.audio_base64) {
-          this.#playWavBase64(msg.audio_base64);
-        }
+        this.#speakHumanized(msg.response_text, msg.audio_base64);
         break;
       case "voice.error":
         this.#showError(msg.message || "Voice module error");
@@ -347,6 +361,36 @@ export class VoiceUI {
       playTone(1174.66, 0.09, 0.18);
     } catch {
       // Ignore audio chime errors if AudioContext is unavailable
+    }
+  }
+
+  #speakHumanized(text, fallbackBase64) {
+    if (text && "speechSynthesis" in window) {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        const preferred =
+          voices.find((v) => /en/i.test(v.lang) && /(natural|online|google|aria|jenny|guy|zira)/i.test(v.name)) ||
+          voices.find((v) => /en/i.test(v.lang)) ||
+          voices[0];
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.voice = preferred;
+        utter.rate = 1.02;
+        utter.pitch = 1.04;
+        utter.onend = () => {
+          if (this.enabled) this.#setStatus("listening", "Listening");
+        };
+        utter.onerror = () => {
+          if (fallbackBase64) this.#playWavBase64(fallbackBase64);
+        };
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+    }
+    if (fallbackBase64) {
+      this.#playWavBase64(fallbackBase64);
+    } else if (this.enabled) {
+      this.#setStatus("listening", "Listening");
     }
   }
 
