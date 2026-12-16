@@ -1,15 +1,15 @@
 :root {
-  --bg: #0b0d12;
-  --surface: #141822;
-  --surface-alt: #1b2130;
-  --border: #283146;
-  --text: #e8ecf5;
-  --muted: #93a0b8;
+  --bg: #1a110a;
+  --surface: #25180f;
+  --surface-alt: #332115;
+  --border: #593b22;
+  --text: #fdf6e7;
+  --muted: #cbb492;
   --accent: #f5c542;
   --ok: #10b981;
   --warn: #f59e0b;
   --crit: #ef4444;
-  --info: #3b82f6;
+  --info: #eab308;
 }
 
 * {
@@ -40,9 +40,9 @@ body {
   align-items: center;
   gap: 12px;
   padding: 12px 24px;
-  background: rgba(13, 16, 24, 0.88);
+  background: rgba(34, 21, 12, 0.88);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(245, 197, 66, 0.2);
+  border-bottom: 1px solid rgba(245, 197, 66, 0.3);
 }
 
 .brand {
@@ -187,9 +187,9 @@ body {
   gap: 1px;
   padding: 5px 11px;
   border-radius: 8px;
-  background: rgba(12, 16, 26, 0.86);
+  background: rgba(34, 21, 12, 0.88);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(245, 197, 66, 0.36);
+  border: 1px solid rgba(245, 197, 66, 0.42);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
   color: var(--text);
   cursor: pointer;
@@ -221,7 +221,7 @@ body {
   font-size: 0.78rem;
   font-style: italic;
   font-weight: 700;
-  color: #f8fafc;
+  color: #fdf6e7;
 }
 
 /* ---------------- Centered Pyramid Stage (Locked Onto 3D Dais Center) ---------------- */
@@ -257,9 +257,9 @@ body {
 }
 
 .hud-card {
-  background: rgba(14, 18, 28, 0.88);
+  background: rgba(34, 21, 12, 0.88);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(245, 197, 66, 0.22);
+  border: 1px solid rgba(245, 197, 66, 0.3);
   border-radius: 12px;
   padding: 10px 14px;
 }
@@ -360,7 +360,7 @@ body {
 
 /* ---------------- Obelisk Detail Drawer & Cards ---------------- */
 .card {
-  background: linear-gradient(180deg, #161b26 0%, #121620 100%);
+  background: linear-gradient(180deg, #2b1b10 0%, #1f130b 100%);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px;
@@ -380,7 +380,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(6, 8, 14, 0.72);
+  background: rgba(20, 12, 6, 0.74);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -556,7 +556,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(6, 8, 12, 0.78);
+  background: rgba(20, 12, 6, 0.78);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -584,7 +584,7 @@ body {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #0b0d12;
+  background: #1a110a;
 }
 
 @media (max-width: 1040px) {

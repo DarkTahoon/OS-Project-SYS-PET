@@ -7,15 +7,37 @@
   --face-front:
     repeating-linear-gradient(
       to bottom,
-      rgba(255, 255, 255, 0.06) 0px,
-      rgba(255, 255, 255, 0.06) 2px,
+      rgba(255, 240, 210, 0.14) 0px,
+      rgba(255, 240, 210, 0.14) 1px,
+      rgba(84, 44, 14, 0.24) 1px,
+      rgba(84, 44, 14, 0.24) 2px,
       transparent 2px,
-      transparent 22px
+      transparent 24px
     ),
-    linear-gradient(165deg, #ffe57f 0%, #d49b1a 55%, #7a5005 100%);
-  --face-right: linear-gradient(165deg, #c99214 0%, #8f6008 65%, #543603 100%);
-  --face-back: linear-gradient(165deg, #9c6d0b 0%, #634204 100%);
-  --face-left: linear-gradient(165deg, #e3b32b 0%, #a8740c 65%, #664404 100%);
+    linear-gradient(165deg, #f3cd7a 0%, #e3b878 16%, #d19d5a 58%, #b88242 100%);
+  --face-right:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 236, 200, 0.07) 0px,
+      rgba(255, 236, 200, 0.07) 1px,
+      rgba(64, 32, 10, 0.28) 1px,
+      rgba(64, 32, 10, 0.28) 2px,
+      transparent 2px,
+      transparent 24px
+    ),
+    linear-gradient(165deg, #c9924c 0%, #a57030 62%, #7c501e 100%);
+  --face-back: linear-gradient(165deg, #9c6a2c 0%, #6d4619 100%);
+  --face-left:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 238, 205, 0.1) 0px,
+      rgba(255, 238, 205, 0.1) 1px,
+      rgba(74, 38, 12, 0.24) 1px,
+      rgba(74, 38, 12, 0.24) 2px,
+      transparent 2px,
+      transparent 24px
+    ),
+    linear-gradient(165deg, #e0b370 0%, #bd8644 62%, #8e6029 100%);
   --eye-stroke: #140e04;
   --eye-sclera: #fffaf0;
   --eye-iris-inner: #34d399;
@@ -87,7 +109,7 @@
   gap: 8px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: rgba(15, 20, 30, 0.95);
+  background: rgba(36, 22, 12, 0.94);
   border: 1.5px solid var(--eye-iris-inner);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px var(--eye-glow);
   white-space: nowrap;
@@ -104,7 +126,7 @@
 .thought-text {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #f3f6fc;
+  color: #fdf6e7;
 }
 
 .thought-trail {
@@ -123,7 +145,7 @@
 .trail-dot {
   display: block;
   border-radius: 50%;
-  background: rgba(15, 20, 30, 0.95);
+  background: rgba(36, 22, 12, 0.94);
   border: 1.5px solid var(--eye-iris-inner);
   transition: border-color 0.35s ease;
 }
@@ -153,6 +175,7 @@
   justify-content: center;
   padding-top: 44px;
   box-sizing: border-box;
+  box-shadow: inset 0 0 18px rgba(68, 36, 12, 0.22);
   transition: background 0.4s ease;
 }
 
@@ -202,7 +225,7 @@
 }
 
 .horus-emblem .eye-lid-top {
-  fill: #c99214;
+  fill: #d19d5a;
   transform: translateY(var(--lid-offset));
   transition: transform 0.35s ease, fill 0.35s ease;
   animation: horus-blink 4.8s ease-in-out infinite;
