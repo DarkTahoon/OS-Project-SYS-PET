@@ -16,7 +16,19 @@ SECURITY_FILE="$DATA_DIR/security-events.jsonl"
 ALERT_FILE="$DATA_DIR/alerts.jsonl"
 STATE_DIR="$DATA_DIR/.guarddog-state"
 AUTH_LOG_PATH="${SYSPET_AUTH_LOG_PATH:-/var/log/auth.log}"
+TRUSTED_PORTS="${SYSPET_TRUSTED_PORTS:-8080}"
 mkdir -p -- "$STATE_DIR"
+
+is_trusted_port() {
+  local port_line="$1"
+  local port="${port_line##*:}"
+  local IFS=','
+  for trusted in $TRUSTED_PORTS; do
+    trusted="${trusted// /}"
+    [[ -n "$trusted" && "$port" == "$trusted" ]] && return 0
+  done
+  return 1
+}
 
 json_escape() {
   local value="$1"
@@ -160,6 +172,9 @@ while true; do
   if [[ -f "$ports_file" ]]; then
     while IFS= read -r port_line; do
       [[ -n "$port_line" ]] || continue
+      if is_trusted_port "$port_line"; then
+        continue
+      fi
       if ! grep -Fqx -- "$port_line" "$ports_file"; then
         emit_event "new_listening_port" "warning" "A new listening socket appeared: $port_line"
       fi
