@@ -176,15 +176,44 @@ export class VoiceUI {
     this.#setStatus("idle", "Voice Idle");
   }
 
-  #startPcmStream() {
+  async #startPcmStream() {
     if (!this.mediaStream) return;
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextCtor) return;
 
     this.audioCtx = new AudioContextCtor();
+    if (this.audioCtx.state === "suspended") {
+      await this.audioCtx.resume().catch(() => {});
+    }
     this.sourceNode = this.audioCtx.createMediaStreamSource(this.mediaStream);
-    this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
 
+    // Keep audio thread alive if browser throttles minimized/background tabs
+    this.visibilityHandler = () => {
+      if (this.enabled && this.audioCtx && this.audioCtx.state === "suspended") {
+        this.audioCtx.resume().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", this.visibilityHandler);
+
+    if (this.audioCtx.audioWorklet) {
+      try {
+        await this.audioCtx.audioWorklet.addModule("js/pcm-worklet.js");
+        if (!this.enabled || !this.audioCtx) return;
+        this.processor = new AudioWorkletNode(this.audioCtx, "pcm-16k-processor");
+        this.processor.port.onmessage = (event) => {
+          if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+          if (this.pttOnly && !this.pttActive) return;
+          this.ws.send(event.data);
+        };
+        this.sourceNode.connect(this.processor);
+        this.processor.connect(this.audioCtx.destination);
+        return;
+      } catch {
+        // Fall back to ScriptProcessorNode below if AudioWorklet fails
+      }
+    }
+
+    this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
     this.processor.onaudioprocess = (event) => {
       if (!this.enabled || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
       if (this.pttOnly && !this.pttActive) return;
@@ -198,9 +227,18 @@ export class VoiceUI {
   }
 
   #stopMic() {
+    if (this.visibilityHandler) {
+      document.removeEventListener("visibilitychange", this.visibilityHandler);
+      this.visibilityHandler = null;
+    }
     if (this.processor) {
       this.processor.disconnect();
-      this.processor.onaudioprocess = null;
+      if ("port" in this.processor && this.processor.port) {
+        this.processor.port.onmessage = null;
+      }
+      if ("onaudioprocess" in this.processor) {
+        this.processor.onaudioprocess = null;
+      }
       this.processor = null;
     }
     if (this.sourceNode) {
@@ -255,7 +293,8 @@ export class VoiceUI {
         break;
       case "voice.wake_detected":
         this.wakeWordEl.textContent = msg.wake_word || this.config.wakeWordPlaceholder;
-        this.#setStatus("wake_detected", `Wake word: ${this.wakeWordEl.textContent}`);
+        this.#setStatus("wake_detected", `Wake word: ${this.wakeWordEl.textContent} (listening for command...)`);
+        this.#playWakeChime();
         break;
       case "voice.command_recognized": {
         this.cmdEl.textContent = msg.command_text || msg.command || "Recognized";
@@ -282,6 +321,32 @@ export class VoiceUI {
         break;
       default:
         break;
+    }
+  }
+
+  #playWakeChime() {
+    const ctx = this.audioCtx;
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const playTone = (freq, startOffset, duration) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + startOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.01);
+      };
+      // Crisp two-note ding signaling Ram-Sys woke up and is listening
+      playTone(880, 0.0, 0.11);
+      playTone(1174.66, 0.09, 0.18);
+    } catch {
+      // Ignore audio chime errors if AudioContext is unavailable
     }
   }
 
