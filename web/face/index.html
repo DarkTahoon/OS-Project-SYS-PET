@@ -127,6 +127,20 @@
     </aside>
   </main>
 
+  <!-- In-page 1-Hour Report Modal (works reliably with Voice without popup blockers) -->
+  <div id="report-modal" class="report-modal hidden" role="dialog" aria-modal="true" aria-label="1-Hour System Report">
+    <div class="report-modal-card card">
+      <div class="report-modal-header">
+        <strong>1-Hour System Report</strong>
+        <div style="display: flex; gap: 8px;">
+          <a class="btn" href="report.html" target="_blank">Open Full Page</a>
+          <button id="report-close-btn" class="btn primary" type="button">Close</button>
+        </div>
+      </div>
+      <iframe id="report-frame" class="report-frame" title="SysPet 1-Hour Report"></iframe>
+    </div>
+  </div>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

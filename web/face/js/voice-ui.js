@@ -57,8 +57,14 @@ export class VoiceUI {
     this.pttActive = false;
     this.pttOnly = false;
     this.isSpeaking = false;
-    this.reportWindow = null;
+    this.reportModal = document.getElementById("report-modal");
+    this.reportFrame = document.getElementById("report-frame");
+    this.reportCloseBtn = document.getElementById("report-close-btn");
     this.enableAttempt = 0;
+
+    if (this.reportCloseBtn) {
+      this.reportCloseBtn.addEventListener("click", () => this.#closeReportModal());
+    }
     this.ws = null;
     this.mediaStream = null;
     this.audioCtx = null;
@@ -307,14 +313,11 @@ export class VoiceUI {
         if (msg.response_text) this.spokenEl.textContent = msg.response_text;
 
         if (msg.command === "report") {
-          this.reportWindow = window.open("report.html", "_blank");
+          this.#openReportModal();
           break;
         }
         if (msg.command === "close") {
-          if (this.reportWindow && !this.reportWindow.closed) {
-            this.reportWindow.close();
-            this.reportWindow = null;
-          }
+          this.#closeReportModal();
           break;
         }
         if (msg.command === "minimize") {
@@ -383,6 +386,18 @@ export class VoiceUI {
     } catch {
       // Ignore audio chime errors if AudioContext is unavailable
     }
+  }
+
+  #openReportModal() {
+    if (!this.reportModal || !this.reportFrame) return;
+    this.reportFrame.src = `report.html?t=${Date.now()}`;
+    this.reportModal.classList.remove("hidden");
+  }
+
+  #closeReportModal() {
+    if (!this.reportModal) return;
+    this.reportModal.classList.add("hidden");
+    if (this.reportFrame) this.reportFrame.src = "about:blank";
   }
 
   #speakHumanized(text, fallbackBase64, audioFormat = "audio/wav") {

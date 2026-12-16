@@ -3,12 +3,17 @@
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
+$focusScript = "`"$PSScriptRoot\scripts\focus-brave.ps1`""
+$metricsScript = "`"$PSScriptRoot\scripts\windows-host-metrics.ps1`""
+
 $watcher = Start-Process -FilePath "powershell.exe" `
-  -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", "$PSScriptRoot\scripts\focus-brave.ps1" `
+  -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", $focusScript) `
+  -WorkingDirectory $PSScriptRoot `
   -PassThru
 
 $metricsAgent = Start-Process -FilePath "powershell.exe" `
-  -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", "$PSScriptRoot\scripts\windows-host-metrics.ps1" `
+  -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", $metricsScript) `
+  -WorkingDirectory $PSScriptRoot `
   -PassThru
 
 try {
