@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/pyramid.css" />
   <link rel="stylesheet" href="css/main.css" />
 </head>
-<body>
+<body class="desert-body">
   <header class="topbar">
     <div class="brand">
       <h1>SysPet</h1>
@@ -20,56 +20,84 @@
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Left / Main Area: True Instant Tabs (zero scrolling, voice-ready) -->
-    <section class="stats-workspace">
-      <nav class="panel-tabs" aria-label="Dashboard panels">
-        <button class="tab-btn active" data-panel="status">Status</button>
-        <button class="tab-btn" data-panel="cpu">CPU</button>
-        <button class="tab-btn" data-panel="ram">RAM</button>
-        <button class="tab-btn" data-panel="disk">Disk</button>
-        <button class="tab-btn" data-panel="network">Network</button>
-        <button class="tab-btn" data-panel="temperature">Temperature</button>
-        <button class="tab-btn" data-panel="brain">Brain</button>
-        <button class="tab-btn" data-panel="danger">Danger</button>
-      </nav>
+  <!-- Full-Viewport Egyptian Desert Sanctuary -->
+  <main class="desert-sanctuary">
+    <!-- Atmospheric Desert Sky, Sun/Moon Disc & Sand Dunes -->
+    <div class="desert-sky" aria-hidden="true">
+      <div class="desert-stars"></div>
+      <div class="desert-celestial"></div>
+      <div class="dune dune-back"></div>
+      <div class="dune dune-mid"></div>
+      <div class="dune dune-front"></div>
+    </div>
 
-      <!-- Dynamic Tab Content Container -->
-      <div id="tab-view" class="tab-view card"></div>
+    <!-- Temple Colonnade: 8 Clickable Egyptian Obelisks Behind the Pyramid -->
+    <nav class="obelisk-colonnade" aria-label="System Obelisks">
+      <button class="obelisk tab-btn" data-panel="status" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">Status</span><span class="obelisk-stat" id="ob-stat-status">--</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓂀 𓋹 𓊽</span></span>
+        <span class="obelisk-base"></span>
+      </button>
 
-      <!-- Compact Voice Interface Bar (always reachable without scrolling) -->
-      <div class="card voice-bar">
-        <div class="voice-bar-left">
-          <span class="voice-dot" id="voice-dot"></span>
-          <strong id="voice-state-text">Voice Idle</strong>
-          <span class="subtitle">&middot; Wake: <code id="wake-word-label">Ram-Sys</code></span>
-          <span class="subtitle">&middot; Cmd: <span id="voice-last-cmd">None</span></span>
-          <span id="voice-spoken-text" class="subtitle"></span>
-          <span id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></span>
-        </div>
-        <div class="voice-controls">
-          <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
-          <button id="voice-ptt-btn" class="btn" type="button">Hold to Talk (PTT)</button>
-        </div>
-      </div>
-    </section>
+      <button class="obelisk tab-btn" data-panel="cpu" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">CPU</span><span class="obelisk-stat" id="ob-stat-cpu">--%</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓇳 𓏤 𓀀</span></span>
+        <span class="obelisk-base"></span>
+      </button>
 
-    <!-- Right Overlay Stage: Pyramid of Horus watching the statistics -->
-    <aside class="pet-stage-card card">
-      <div class="hero-header">
-        <h2>
-          <span>Ram-Sys</span>
-          <span id="mood-trigger-badge" class="subtitle">All metrics normal</span>
-        </h2>
-        <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
-      </div>
+      <button class="obelisk tab-btn" data-panel="ram" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">RAM</span><span class="obelisk-stat" id="ob-stat-ram">--%</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓎛 𓆼 𓏏</span></span>
+        <span class="obelisk-base"></span>
+      </button>
 
-      <div id="pyramid-stage" class="pyramid-stage" data-mood="happy">
-        <!-- Animated Aura Rings -->
+      <button class="obelisk tab-btn" data-panel="disk" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">Disk</span><span class="obelisk-stat" id="ob-stat-disk">--%</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓉐 𓐍 𓂓</span></span>
+        <span class="obelisk-base"></span>
+      </button>
+
+      <div class="obelisk-spacer" aria-hidden="true"></div>
+
+      <button class="obelisk tab-btn" data-panel="network" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">Network</span><span class="obelisk-stat" id="ob-stat-network">--</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓈗 𓇋 𓈖</span></span>
+        <span class="obelisk-base"></span>
+      </button>
+
+      <button class="obelisk tab-btn" data-panel="temperature" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">Temp</span><span class="obelisk-stat" id="ob-stat-temperature">--</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓊮 𓍿 𓏤</span></span>
+        <span class="obelisk-base"></span>
+      </button>
+
+      <button class="obelisk tab-btn" data-panel="brain" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">Brain</span><span class="obelisk-stat" id="ob-stat-brain">--</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓁷 𓏤 𓆣</span></span>
+        <span class="obelisk-base"></span>
+      </button>
+
+      <button class="obelisk tab-btn" data-panel="danger" type="button">
+        <span class="obelisk-cap"><span class="obelisk-name">Danger</span><span class="obelisk-stat" id="ob-stat-danger">0</span></span>
+        <span class="obelisk-tip"></span>
+        <span class="obelisk-shaft"><span class="obelisk-glyphs">𓌅 𓂝 𓅓</span></span>
+        <span class="obelisk-base"></span>
+      </button>
+    </nav>
+
+    <!-- Centered 3D Pyramid (Exact Model + Animations + Thought Bubble) -->
+    <section class="center-pyramid-wrap">
+      <div id="pyramid-stage" class="pyramid-stage desert-stage" data-mood="happy">
         <div class="pyramid-aura ring-1" aria-hidden="true"></div>
         <div class="pyramid-aura ring-2" aria-hidden="true"></div>
 
-        <!-- Thought Bubble -->
         <div id="thought-bubble" class="thought-bubble" aria-live="polite">
           <span id="thought-icon" class="thought-icon">&#10024;</span>
           <span id="thought-text" class="thought-text">All calm!</span>
@@ -113,21 +141,52 @@
           <div class="face left"></div>
         </div>
       </div>
+    </section>
 
-      <div class="mood-banner">
-        <div class="mood-header">
-          <span class="mood-title-group">
-            <span id="mood-name" class="mood-name">Happy</span>
-            <code id="ascii-face" class="mood-ascii">(^_^)</code>
-          </span>
+    <!-- Bottom HUD: Mood Controls & Voice Interface -->
+    <footer class="hud-dock">
+      <div class="hud-card mood-dock">
+        <div class="mood-dock-info">
+          <span id="mood-name" class="mood-name">Happy</span>
+          <code id="ascii-face" class="mood-ascii">(^_^)</code>
+          <span id="mood-trigger-badge" class="subtitle">All metrics normal</span>
+          <span id="mood-message" class="subtitle">All systems calm inside the pyramid.</span>
         </div>
-        <p id="mood-message" class="mood-message">All systems calm inside the pyramid.</p>
-        <div id="mood-pills" class="mood-pills" aria-label="Preview moods"></div>
+        <div class="mood-dock-controls">
+          <div id="mood-pills" class="mood-pills" aria-label="Preview moods"></div>
+          <button id="mood-auto-btn" class="btn" type="button" title="Return to live metric-driven mood">Auto Mood</button>
+        </div>
       </div>
-    </aside>
+
+      <div class="hud-card voice-bar">
+        <div class="voice-bar-left">
+          <span class="voice-dot" id="voice-dot"></span>
+          <strong id="voice-state-text">Voice Idle</strong>
+          <span class="subtitle">&middot; Wake: <code id="wake-word-label">Ram-Sys</code></span>
+          <span class="subtitle">&middot; Cmd: <span id="voice-last-cmd">None</span></span>
+          <span id="voice-spoken-text" class="subtitle"></span>
+          <span id="voice-error-text" class="subtitle hidden" style="color: var(--crit);"></span>
+        </div>
+        <div class="voice-controls">
+          <button id="voice-toggle-btn" class="btn primary" type="button">Enable Voice</button>
+          <button id="voice-ptt-btn" class="btn" type="button">Hold to Talk (PTT)</button>
+        </div>
+      </div>
+    </footer>
   </main>
 
-  <!-- In-page 1-Hour Report Modal (works reliably with Voice without popup blockers) -->
+  <!-- Obelisk Detail Drawer (opens when clicking an obelisk or via voice command) -->
+  <div id="stats-drawer" class="stats-drawer hidden" role="dialog" aria-modal="true" aria-label="Obelisk Details">
+    <div class="stats-drawer-card card">
+      <div class="stats-drawer-bar">
+        <span class="subtitle">Click any obelisk or say &ldquo;Ramses, &lt;command&gt;&rdquo;</span>
+        <button id="drawer-close-btn" class="btn primary" type="button">Return to Desert</button>
+      </div>
+      <div id="tab-view" class="tab-view"></div>
+    </div>
+  </div>
+
+  <!-- In-page 1-Hour Report Modal -->
   <div id="report-modal" class="report-modal hidden" role="dialog" aria-modal="true" aria-label="1-Hour System Report">
     <div class="report-modal-card card">
       <div class="report-modal-header">

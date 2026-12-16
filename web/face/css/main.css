@@ -22,17 +22,27 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.desert-body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .topbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 14px 24px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  background: rgba(13, 16, 24, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(245, 197, 66, 0.2);
 }
 
 .brand {
@@ -49,7 +59,7 @@ body {
 
 .subtitle {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .topbar-actions {
@@ -80,10 +90,10 @@ body {
   border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
 }
 
 .btn:hover {
@@ -102,31 +112,396 @@ body {
   color: var(--ok);
 }
 
-.workspace {
-  max-width: 1420px;
-  margin: 0 auto;
-  padding: 16px 20px;
+/* ---------------- Full-Viewport Egyptian Desert Sanctuary ---------------- */
+.desert-sanctuary {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 58px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  padding: 18px 20px 14px;
+}
+
+.desert-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    #080c18 0%,
+    #14192e 36%,
+    #2f2438 62%,
+    #6e4726 82%,
+    #a16e38 100%
+  );
+  pointer-events: none;
+}
+
+.desert-stars {
+  position: absolute;
+  inset: 0 0 42% 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 248, 220, 0.75), transparent),
+    radial-gradient(1px 1px at 26% 12%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 41% 24%, rgba(255, 232, 160, 0.7), transparent),
+    radial-gradient(1px 1px at 58% 10%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 74% 22%, rgba(255, 248, 220, 0.75), transparent),
+    radial-gradient(1px 1px at 88% 14%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 33% 34%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 67% 31%, rgba(255, 255, 255, 0.5), transparent);
+}
+
+.desert-celestial {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 197, 66, 0.28) 0%, rgba(245, 197, 66, 0.08) 45%, transparent 72%);
+  filter: blur(2px);
+}
+
+/* Layered Desert Sand Dunes */
+.dune {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  border-radius: 50% 50% 0 0;
+}
+
+.dune-back {
+  bottom: 92px;
+  height: 150px;
+  background: linear-gradient(180deg, #7c5228 0%, #563718 100%);
+  transform: translateX(-6%);
+  opacity: 0.85;
+}
+
+.dune-mid {
+  bottom: 42px;
+  height: 140px;
+  background: linear-gradient(180deg, #966432 0%, #63401c 100%);
+  transform: translateX(7%);
+}
+
+.dune-front {
+  bottom: -48px;
+  height: 145px;
+  background: linear-gradient(180deg, #b0783d 0%, #6d4720 100%);
+}
+
+/* ---------------- 8 Obelisk Pillars Colonnade ---------------- */
+.obelisk-colonnade {
+  position: relative;
+  z-index: 4;
+  width: min(1240px, 98%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 8px;
+  margin-bottom: -165px;
+}
+
+.obelisk-spacer {
+  width: 230px;
+  flex-shrink: 0;
+}
+
+.obelisk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* Arc height progression: outer obelisks slightly taller, framing the center pyramid */
+.obelisk[data-panel="status"],
+.obelisk[data-panel="danger"] { height: 295px; }
+.obelisk[data-panel="cpu"],
+.obelisk[data-panel="brain"] { height: 265px; }
+.obelisk[data-panel="ram"],
+.obelisk[data-panel="temperature"] { height: 240px; }
+.obelisk[data-panel="disk"],
+.obelisk[data-panel="network"] { height: 220px; }
+
+.obelisk:hover,
+.obelisk.active {
+  transform: translateY(-8px);
+}
+
+.obelisk-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: rgba(13, 17, 26, 0.88);
+  border: 1px solid rgba(245, 197, 66, 0.32);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.obelisk:hover .obelisk-cap,
+.obelisk.active .obelisk-cap {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(245, 197, 66, 0.38);
+}
+
+.obelisk[data-panel="danger"].has-alert .obelisk-cap {
+  border-color: var(--crit);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+}
+
+.obelisk-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.obelisk-stat {
+  font-size: 0.76rem;
+  font-style: italic;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.obelisk-tip {
+  width: 34px;
+  height: 24px;
+  background: linear-gradient(135deg, #ffe57f 0%, #c99214 60%, #7a5005 100%);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.obelisk-shaft {
+  flex: 1;
+  width: 44px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(20, 14, 6, 0.14) 0px,
+      rgba(20, 14, 6, 0.14) 2px,
+      transparent 2px,
+      transparent 24px
+    ),
+    linear-gradient(90deg, #e0c392 0%, #b9935a 55%, #7d5b2d 100%);
+  clip-path: polygon(11% 0%, 89% 0%, 100% 100%, 0% 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.25);
+}
+
+.obelisk-glyphs {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 0.78rem;
+  letter-spacing: 4px;
+  color: rgba(45, 29, 10, 0.58);
+  user-select: none;
+}
+
+.obelisk-base {
+  width: 58px;
+  height: 16px;
+  background: linear-gradient(90deg, #9c7946 0%, #634822 100%);
+  border-top: 2px solid #d4af6a;
+  border-radius: 3px 3px 0 0;
+}
+
+/* ---------------- Centered Pyramid Stage (Preserves Exact Pyramid) ---------------- */
+.center-pyramid-wrap {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  pointer-events: none;
+}
+
+.desert-stage {
+  background: transparent !important;
+  border: none !important;
+  min-height: 410px !important;
+  max-width: 480px;
+  pointer-events: auto;
+}
+
+/* ---------------- Bottom HUD (Mood & Voice) ---------------- */
+.hud-dock {
+  position: relative;
+  z-index: 12;
+  width: min(1240px, 100%);
   display: grid;
-  grid-template-columns: 1fr 500px;
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
 }
 
-@media (max-width: 1020px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
+.hud-card {
+  background: rgba(14, 18, 28, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+  border-radius: 12px;
+  padding: 10px 14px;
 }
 
-.stats-workspace {
+.mood-dock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.mood-dock-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mood-dock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mood-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.mood-ascii {
+  font-size: 0.82rem;
+  color: var(--accent);
+  background: rgba(245, 197, 66, 0.12);
+  border: 1px solid rgba(245, 197, 66, 0.28);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.mood-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mood-pill {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.mood-pill.current {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.voice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.voice-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.voice-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.voice-dot.listening { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.voice-dot.wake_detected { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.voice-dot.processing,
+.voice-dot.speaking { background: var(--info); }
+.voice-dot.error { background: var(--crit); }
+
+/* ---------------- Obelisk Detail Drawer & Cards ---------------- */
+.card {
+  background: linear-gradient(180deg, #161b26 0%, #121620 100%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stats-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(6, 8, 14, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.stats-drawer-card {
+  width: min(920px, 95vw);
+  max-height: 85vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 0;
+  border-color: rgba(245, 197, 66, 0.35);
 }
 
-.tab-view {
-  min-height: 415px;
+.stats-drawer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 
 .tab-view h3 {
@@ -144,210 +519,6 @@ body {
 @keyframes tab-fade-in {
   from { opacity: 0.45; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.voice-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-}
-
-.voice-bar-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.84rem;
-}
-
-.voice-bar .voice-controls {
-  margin-bottom: 0;
-}
-
-.pet-stage-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: sticky;
-  top: 16px;
-}
-
-.hero-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.hero-header h2 {
-  margin: 0;
-  gap: 10px;
-}
-
-.card {
-  background: linear-gradient(180deg, #161b26 0%, #121620 100%);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-}
-
-.card h2 {
-  margin: 0 0 12px;
-  font-size: 0.98rem;
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pet-column {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.mood-banner {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-}
-
-.mood-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.mood-title-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mood-ascii {
-  font-size: 0.82rem;
-  color: var(--accent);
-  background: rgba(245, 197, 66, 0.12);
-  border: 1px solid rgba(245, 197, 66, 0.28);
-  padding: 2px 7px;
-  border-radius: 6px;
-}
-
-.mood-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.mood-message {
-  margin: 0;
-  color: var(--text);
-  font-size: 0.92rem;
-}
-
-.mood-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.mood-pill {
-  font-size: 0.75rem;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.mood-pill.current {
-  color: var(--accent);
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-/* Voice UI Panel */
-.voice-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.voice-status-box {
-  font-size: 0.85rem;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.voice-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--muted);
-  margin-right: 6px;
-}
-
-.voice-dot.listening { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-.voice-dot.wake_detected { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.voice-dot.processing,
-.voice-dot.speaking { background: var(--info); }
-.voice-dot.error { background: var(--crit); }
-
-/* Right Column: Tabs & Panels */
-.content-column {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.panel-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tab-btn {
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: rgba(20, 24, 34, 0.9);
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 0.84rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  transition: all 0.2s ease;
-}
-
-.tab-btn:hover {
-  color: var(--text);
-  border-color: rgba(245, 197, 66, 0.45);
-  transform: translateY(-1px);
-}
-
-.tab-btn.active {
-  background: linear-gradient(135deg, rgba(245, 197, 66, 0.2), rgba(245, 197, 66, 0.06));
-  color: var(--accent);
-  border-color: var(--accent);
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(245, 197, 66, 0.14);
 }
 
 .metrics-grid {
@@ -428,12 +599,6 @@ body {
   gap: 16px;
 }
 
-@media (max-width: 760px) {
-  .split-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .list-items {
   list-style: none;
   margin: 0;
@@ -484,13 +649,6 @@ body {
   display: none !important;
 }
 
-.meta-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.78rem;
-  padding: 16px;
-}
-
 /* In-page Report Modal */
 .report-modal {
   position: fixed;
@@ -525,4 +683,15 @@ body {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: #0b0d12;
+}
+
+@media (max-width: 1040px) {
+  .obelisk-colonnade {
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .obelisk-spacer { display: none; }
+  .obelisk { height: 150px !important; }
+  .hud-dock { grid-template-columns: 1fr; }
+  .split-grid { grid-template-columns: 1fr; }
 }

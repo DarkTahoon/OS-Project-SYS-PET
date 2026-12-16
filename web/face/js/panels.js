@@ -25,6 +25,8 @@ function escapeHtml(str) {
 export class PanelsView {
   constructor() {
     this.tabView = document.getElementById("tab-view");
+    this.drawer = document.getElementById("stats-drawer");
+    this.drawerCloseBtn = document.getElementById("drawer-close-btn");
     this.activePanel = "status";
     this.lastState = null;
     this.lastConfig = null;
@@ -37,10 +39,28 @@ export class PanelsView {
         this.focusPanel(btn.dataset.panel);
       });
     }
+    if (this.drawerCloseBtn) {
+      this.drawerCloseBtn.addEventListener("click", () => this.closeDrawer());
+    }
+    if (this.drawer) {
+      this.drawer.addEventListener("click", (e) => {
+        if (e.target === this.drawer) this.closeDrawer();
+      });
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") this.closeDrawer();
+    });
+  }
+
+  closeDrawer() {
+    if (this.drawer) this.drawer.classList.add("hidden");
+    for (const btn of document.querySelectorAll(".tab-btn")) {
+      btn.classList.remove("active");
+    }
   }
 
   /**
-   * Immediately switches to the requested tab (also called by Voice UI).
+   * Immediately opens the Obelisk detail drawer to the requested panel (also called by Voice UI).
    */
   focusPanel(panelName) {
     const valid = ["status", "cpu", "ram", "disk", "network", "temperature", "brain", "danger"];
@@ -51,6 +71,8 @@ export class PanelsView {
       btn.classList.toggle("active", btn.dataset.panel === this.activePanel);
     }
 
+    if (this.drawer) this.drawer.classList.remove("hidden");
+
     if (this.lastState && this.lastConfig) {
       this.render(this.lastState, this.lastConfig, true);
     }
@@ -59,6 +81,7 @@ export class PanelsView {
   render(state, config, animate = false) {
     this.lastState = state;
     this.lastConfig = config;
+    this.#updateObeliskBadges(state);
 
     if (animate) {
       this.tabView.classList.remove("tab-enter");
@@ -95,6 +118,37 @@ export class PanelsView {
         this.#bindOverviewClicks();
         break;
     }
+  }
+
+  #updateObeliskBadges(state) {
+    const latest = state.metricsHistory[state.metricsHistory.length - 1];
+    const m = latest?.metrics;
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    if (m) {
+      const diskPct = m.disk && m.disk[0] ? `${m.disk[0].usage_percent}%` : "--%";
+      const tempC = m.temperature && m.temperature.celsius !== null ? `${m.temperature.celsius}°C` : "VM";
+      const rates = this.#computeNetRates(state.metricsHistory);
+      setText("ob-stat-status", document.getElementById("mood-name")?.textContent || "Live");
+      setText("ob-stat-cpu", `${m.cpu?.usage_percent ?? "--"}%`);
+      setText("ob-stat-ram", `${m.memory?.usage_percent ?? "--"}%`);
+      setText("ob-stat-disk", diskPct);
+      setText("ob-stat-network", `${rates.rxKbps.toFixed(1)} KB/s`);
+      setText("ob-stat-temperature", tempC);
+    }
+
+    const latestPred = (state.predictions || [])[state.predictions.length - 1];
+    setText("ob-stat-brain", latestPred?.status || "ok");
+
+    const secCount = (state.securityEvents || []).filter(
+      (ev) => ev && ev.severity !== "info" && ev.severity !== "resolved"
+    ).length;
+    setText("ob-stat-danger", `${secCount}`);
+    const dangerBtn = document.querySelector('.obelisk[data-panel="danger"]');
+    if (dangerBtn) dangerBtn.classList.toggle("has-alert", secCount > 0);
   }
 
   #bindOverviewClicks() {
