@@ -493,18 +493,27 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
                 except json.JSONDecodeError:
                     continue
             elif msg.type == WSMsgType.BINARY:
-                events = await asyncio.to_thread(pipeline.feed_audio, msg.data)
-                for ev in events:
-                    if ev.get("type") == "voice.command_recognized":
-                        cmd_name = ev.get("command", "status")
-                        VOICE_FOCUS_STATE["seq"] = int(VOICE_FOCUS_STATE["seq"]) + 1
-                        VOICE_FOCUS_STATE["panel"] = cmd_name
-                        VOICE_FOCUS_STATE["action"] = "minimize" if cmd_name == "minimize" else "restore"
-                    elif ev.get("type") == "voice.response" and ev.get("response_text"):
-                        neural = await synthesize_human_audio(ev["response_text"])
-                        if neural is not None:
-                            ev["audio_format"], ev["audio_base64"] = neural
-                    await ws.send_json(ev)
+                try:
+                    events = await asyncio.to_thread(pipeline.feed_audio, msg.data)
+                    for ev in events:
+                        if ev.get("type") == "voice.command_recognized":
+                            cmd_name = ev.get("command", "status")
+                            VOICE_FOCUS_STATE["seq"] = int(VOICE_FOCUS_STATE["seq"]) + 1
+                            VOICE_FOCUS_STATE["panel"] = cmd_name
+                            VOICE_FOCUS_STATE["action"] = "minimize" if cmd_name == "minimize" else "restore"
+                        elif ev.get("type") == "voice.response" and ev.get("response_text"):
+                            try:
+                                neural = await asyncio.wait_for(
+                                    synthesize_human_audio(ev["response_text"]), timeout=4.0
+                                )
+                            except asyncio.TimeoutError:
+                                neural = None
+                            if neural is not None:
+                                ev["audio_format"], ev["audio_base64"] = neural
+                        await ws.send_json(ev)
+                except Exception as exc:
+                    print(f"[voice] ws frame error: {exc}", flush=True)
+                    await ws.send_json(error_event(f"Voice processing error: {exc}"))
             elif msg.type == WSMsgType.ERROR:
                 break
     finally:
