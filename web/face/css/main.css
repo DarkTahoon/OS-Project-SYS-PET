@@ -131,17 +131,20 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* Luminous Daytime Egyptian Azure Sky -> Warm Horizon Haze */
+  /* Painterly Daytime Egyptian Sky: Cerulean Zenith -> Wispy Cirrus -> Golden Horizon Haze */
   background:
-    radial-gradient(circle at 50% 24%, rgba(255, 246, 200, 0.55) 0%, rgba(255, 224, 150, 0.18) 28%, transparent 55%),
+    radial-gradient(circle at 50% 23%, rgba(255, 248, 212, 0.72) 0%, rgba(255, 224, 152, 0.28) 22%, transparent 52%),
+    radial-gradient(ellipse 38% 6% at 22% 20%, rgba(255, 250, 238, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 5% at 76% 16%, rgba(255, 250, 238, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 7% at 44% 32%, rgba(255, 244, 220, 0.16) 0%, transparent 72%),
     linear-gradient(
       180deg,
-      #1e5fa8 0%,
-      #3b82c4 24%,
-      #7cc0ea 48%,
-      #d8e6df 65%,
-      #f2d5a7 78%,
-      #d9a86c 100%
+      #17569c 0%,
+      #2f78c0 22%,
+      #6cb8e6 46%,
+      #cce2e0 62%,
+      #f5d8a8 76%,
+      #dfa96a 100%
     );
   pointer-events: none;
 }
@@ -588,9 +591,9 @@ body {
 .report-frame {
   flex: 1;
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(245, 197, 66, 0.26);
   border-radius: 10px;
-  background: #1a110a;
+  background: transparent;
 }
 
 @media (max-width: 1040px) {

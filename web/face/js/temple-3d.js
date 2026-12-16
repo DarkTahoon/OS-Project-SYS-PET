@@ -166,25 +166,60 @@ export class Temple3DScene {
   }
 
   #setupDesertTerrain() {
-    const geo = new THREE.PlaneGeometry(110, 110, 64, 64);
+    // Warm golden horizon haze so distant dunes blend into the painted sky
+    this.scene.fog = new THREE.FogExp2(0xecd0a2, 0.0115);
+
+    // Procedural wind-rippled Sahara sand texture
+    const sandCanvas = document.createElement("canvas");
+    sandCanvas.width = 512;
+    sandCanvas.height = 512;
+    const sctx = sandCanvas.getContext("2d");
+    sctx.fillStyle = "#dba968";
+    sctx.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 6) {
+      const wave = Math.sin(y * 0.11) * 8;
+      sctx.strokeStyle = y % 12 === 0 ? "rgba(255, 232, 184, 0.18)" : "rgba(148, 92, 38, 0.14)";
+      sctx.lineWidth = 2;
+      sctx.beginPath();
+      for (let x = 0; x <= 512; x += 16) {
+        const py = y + Math.sin((x + wave) * 0.05) * 2.5;
+        if (x === 0) sctx.moveTo(x, py);
+        else sctx.lineTo(x, py);
+      }
+      sctx.stroke();
+    }
+    for (let i = 0; i < 2400; i += 1) {
+      const gx = (i * 73) % 512;
+      const gy = (i * 137) % 512;
+      sctx.fillStyle = i % 2 === 0 ? "rgba(255, 238, 198, 0.14)" : "rgba(116, 68, 24, 0.12)";
+      sctx.fillRect(gx, gy, 2, 2);
+    }
+    const sandTex = new THREE.CanvasTexture(sandCanvas);
+    sandTex.wrapS = THREE.RepeatWrapping;
+    sandTex.wrapT = THREE.RepeatWrapping;
+    sandTex.repeat.set(14, 14);
+    sandTex.colorSpace = THREE.SRGBColorSpace;
+
+    const geo = new THREE.PlaneGeometry(140, 140, 96, 96);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i += 1) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       const dist = Math.hypot(x, z);
-      const outerWeight = Math.max(0, Math.min(1, (dist - 9.0) / 11));
-      const dune =
-        (Math.sin(x * 0.14 + z * 0.08) * 1.25 +
-          Math.cos(z * 0.12 - x * 0.06) * 0.95) *
-        outerWeight;
+      const outerWeight = Math.max(0, Math.min(1, (dist - 9.2) / 14));
+      const ridge1 = Math.sin(x * 0.11 + Math.sin(z * 0.08) * 1.4) * 1.65;
+      const ridge2 = Math.cos(z * 0.09 - x * 0.05) * 1.25;
+      const farRise = Math.max(0, (-z - 18) * 0.12);
+      const dune = (ridge1 + ridge2 + farRise) * outerWeight;
       pos.setY(i, dune);
     }
     geo.computeVertexNormals();
 
     const mat = new THREE.MeshStandardMaterial({
-      color: 0xd9a86c,
-      roughness: 0.92,
+      map: sandTex,
+      color: 0xe2b172,
+      roughness: 0.94,
       metalness: 0.02
     });
     const ground = new THREE.Mesh(geo, mat);
