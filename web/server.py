@@ -18,8 +18,9 @@ FACE_DIR = Path(__file__).resolve().parent / "face"
 DATA_DIR = Path(os.environ.get("SYSPET_DATA_DIR", ROOT_DIR / "data"))
 THRESHOLDS_FILE = Path(os.environ.get("SYSPET_THRESHOLDS_FILE", ROOT_DIR / "shared" / "config" / "thresholds.json"))
 PORT = int(os.environ.get("PORT", "8080"))
-VOICE_FOCUS_STATE: dict[str, Any] = {"seq": 0, "panel": "status"}
+VOICE_FOCUS_STATE: dict[str, Any] = {"seq": 0, "panel": "status", "action": "restore"}
 HUMAN_MALE_VOICE = os.environ.get("SYSPET_TTS_VOICE", "en-US-AndrewNeural")
+EXTRA_COMMANDS = ("report", "minimize", "close")
 
 
 async def synthesize_human_audio(text: str) -> tuple[str, str] | None:
@@ -106,12 +107,66 @@ def build_voice_snapshot() -> dict[str, Any]:
     pred_list = read_jsonl("predictions.jsonl", 1)
     active_sec = [e for e in sec_list if e.get("severity") not in ("info", "resolved")]
     latest_pred = pred_list[-1] if pred_list else {}
+    metrics = metrics_list[-1].get("metrics", {}) if metrics_list else {}
+    t = load_thresholds()
+
+    mood = "happy"
+    if active_sec:
+        mood = "scared"
+    elif metrics:
+        temp_c = (metrics.get("temperature") or {}).get("celsius")
+        mem_pct = (metrics.get("memory") or {}).get("usage_percent", 0)
+        cpu_pct = (metrics.get("cpu") or {}).get("usage_percent", 0)
+        load_one = (metrics.get("load") or {}).get("one", 0)
+        disks = metrics.get("disk") or []
+        if temp_c is not None and temp_c >= t["tempFeverCelsius"]:
+            mood = "feverish"
+        elif temp_c is None and mem_pct >= t["vmMemoryFeverPercent"]:
+            mood = "feverish"
+        elif cpu_pct >= t["cpuTiredPercent"] or load_one >= t["loadOneTired"]:
+            mood = "tired"
+        elif any(d.get("usage_percent", 0) >= t["diskHungryPercent"] for d in disks):
+            mood = "hungry"
+        elif latest_pred.get("status") in ("warning", "critical"):
+            mood = "worried"
+
     return {
-        "mood": "unknown",
-        "metrics": metrics_list[-1].get("metrics", {}) if metrics_list else {},
+        "mood": mood,
+        "metrics": metrics,
         "security_alert_count": len(active_sec),
         "prediction_summary": latest_pred.get("reason", ""),
     }
+
+
+def enrich_response_text(command: str, default_text: str, snapshot: dict[str, Any]) -> str:
+    """Produce natural, informative spoken replies using live system measurements."""
+    m = snapshot.get("metrics") or {}
+    cpu = (m.get("cpu") or {}).get("usage_percent")
+    mem = m.get("memory") or {}
+    mem_pct = mem.get("usage_percent")
+    load_one = (m.get("load") or {}).get("one")
+    disks = m.get("disk") or []
+    temp_c = (m.get("temperature") or {}).get("celsius")
+
+    if command == "status":
+        mood = snapshot.get("mood", "happy")
+        cpu_str = f"{cpu:.1f}" if isinstance(cpu, (int, float)) else "unavailable"
+        mem_str = f"{mem_pct:.1f}" if isinstance(mem_pct, (int, float)) else "unavailable"
+        return f"I am feeling {mood}. CPU is at {cpu_str} percent and memory is at {mem_str} percent."
+    if command == "cpu" and isinstance(cpu, (int, float)):
+        load_str = f" with a load average of {load_one}" if load_one is not None else ""
+        return f"CPU usage is currently {cpu:.1f} percent{load_str}."
+    if command == "memory" and isinstance(mem_pct, (int, float)):
+        used_gb = mem.get("used_bytes", 0) / (1024 ** 3)
+        total_gb = mem.get("total_bytes", 0) / (1024 ** 3)
+        return f"Memory usage is {mem_pct:.1f} percent, using {used_gb:.1f} of {total_gb:.1f} gigabytes."
+    if command == "disk" and disks:
+        d = disks[0]
+        free_gb = d.get("free_bytes", 0) / (1024 ** 3)
+        return f"Disk usage is {d.get('usage_percent', 0):.0f} percent, with {free_gb:.1f} gigabytes free."
+    if command == "temperature" and temp_c is None:
+        return "CPU temperature sensor is unavailable in this virtual machine, so I am watching memory pressure instead."
+    return default_text
 
 
 class VoskDirectSession:
@@ -134,7 +189,7 @@ class VoskDirectSession:
         try:
             from vosk import KaldiRecognizer, Model  # type: ignore
 
-            grammar = json.dumps(list(COMMANDS) + list(self.WAKE_ALIASES) + ["[unk]"])
+            grammar = json.dumps(list(COMMANDS) + list(EXTRA_COMMANDS) + list(self.WAKE_ALIASES) + ["[unk]"])
             self.model = Model(str(self.vosk_path))
             self.recognizer = KaldiRecognizer(self.model, 16000, grammar)
             self.command_deadline = 0.0
@@ -162,7 +217,8 @@ class VoskDirectSession:
             partial = json.loads(self.recognizer.PartialResult() or "{}")
             ptext = (partial.get("partial") or "").replace("[unk]", "").strip().lower()
             if ptext:
-                for cmd in sorted(COMMANDS, key=len, reverse=True):
+                all_cmds = sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True)
+                for cmd in all_cmds:
                     if cmd in ptext.split() or ptext.endswith(cmd):
                         self.recognizer.Reset()
                         return self._route_text(cmd)
@@ -204,19 +260,49 @@ class VoskDirectSession:
 
         # Extract known command if extra filler words exist
         matched_cmd = cleaned
-        for cmd in sorted(COMMANDS, key=len, reverse=True):
+        for cmd in sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True):
             if cmd in cleaned:
                 matched_cmd = cmd
                 break
 
         self.command_deadline = 0.0
-        wake_prefix = os.environ.get("SYSPET_WAKE_WORD", "Ram-Sys")
         print(f"[voice] routing command: '{matched_cmd}' (raw: '{text}')", flush=True)
-        routed = route_transcript_events(
-            f"{wake_prefix} {matched_cmd}",
-            build_voice_snapshot(),
-            wake_word=wake_prefix,
-        )
+
+        if matched_cmd in EXTRA_COMMANDS:
+            replies = {
+                "report": "Opening the one hour system report.",
+                "minimize": "Minimizing the browser window.",
+                "close": "Closing the report tab if it is open.",
+            }
+            reply = replies[matched_cmd]
+            routed = [
+                {
+                    "type": "voice.command_recognized",
+                    "timestamp": utc_now(),
+                    "command": matched_cmd,
+                    "command_text": matched_cmd,
+                    "response_text": reply,
+                },
+                {
+                    "type": "voice.response",
+                    "timestamp": utc_now(),
+                    "response_text": reply,
+                },
+            ]
+        else:
+            wake_prefix = os.environ.get("SYSPET_WAKE_WORD", "Ram-Sys")
+            snapshot = build_voice_snapshot()
+            routed = route_transcript_events(
+                f"{wake_prefix} {matched_cmd}",
+                snapshot,
+                wake_word=wake_prefix,
+            )
+            for ev in routed:
+                if ev.get("type") in ("voice.command_recognized", "voice.response") and ev.get("response_text"):
+                    ev["response_text"] = enrich_response_text(
+                        ev.get("command", matched_cmd), ev["response_text"], snapshot
+                    )
+
         for ev in routed:
             if ev.get("type") == "voice.response" and synthesize_wav is not None:
                 try:
@@ -355,8 +441,10 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
                 events = await asyncio.to_thread(pipeline.feed_audio, msg.data)
                 for ev in events:
                     if ev.get("type") == "voice.command_recognized":
+                        cmd_name = ev.get("command", "status")
                         VOICE_FOCUS_STATE["seq"] = int(VOICE_FOCUS_STATE["seq"]) + 1
-                        VOICE_FOCUS_STATE["panel"] = ev.get("command", "status")
+                        VOICE_FOCUS_STATE["panel"] = cmd_name
+                        VOICE_FOCUS_STATE["action"] = "minimize" if cmd_name == "minimize" else "restore"
                     elif ev.get("type") == "voice.response" and ev.get("response_text"):
                         neural = await synthesize_human_audio(ev["response_text"])
                         if neural is not None:

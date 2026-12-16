@@ -57,6 +57,7 @@ export class VoiceUI {
     this.pttActive = false;
     this.pttOnly = false;
     this.isSpeaking = false;
+    this.reportWindow = null;
     this.enableAttempt = 0;
     this.ws = null;
     this.mediaStream = null;
@@ -304,6 +305,22 @@ export class VoiceUI {
       case "voice.command_recognized": {
         this.cmdEl.textContent = msg.command_text || msg.command || "Recognized";
         if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+
+        if (msg.command === "report") {
+          this.reportWindow = window.open("report.html", "_blank");
+          break;
+        }
+        if (msg.command === "close") {
+          if (this.reportWindow && !this.reportWindow.closed) {
+            this.reportWindow.close();
+            this.reportWindow = null;
+          }
+          break;
+        }
+        if (msg.command === "minimize") {
+          break;
+        }
+
         const targetPanel = COMMAND_TO_PANEL[msg.command];
         if (targetPanel && this.onNavigatePanel) {
           this.onNavigatePanel(targetPanel);

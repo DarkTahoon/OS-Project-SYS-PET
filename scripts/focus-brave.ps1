@@ -31,10 +31,14 @@ while ($true) {
               Select-Object -First 1
       if ($proc) {
         $hwnd = $proc.MainWindowHandle
-        if ([WinFocus]::IsIconic($hwnd)) {
-          [WinFocus]::ShowWindowAsync($hwnd, 9) | Out-Null # SW_RESTORE
+        if ($data.action -eq "minimize") {
+          [WinFocus]::ShowWindowAsync($hwnd, 6) | Out-Null # SW_MINIMIZE
+        } else {
+          if ([WinFocus]::IsIconic($hwnd)) {
+            [WinFocus]::ShowWindowAsync($hwnd, 9) | Out-Null # SW_RESTORE
+          }
+          [WinFocus]::SetForegroundWindow($hwnd) | Out-Null
         }
-        [WinFocus]::SetForegroundWindow($hwnd) | Out-Null
       }
     }
   } catch {

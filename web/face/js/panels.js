@@ -78,7 +78,7 @@ export class PanelsView {
         this.tabView.innerHTML = this.#renderDiskTab(latest, config);
         break;
       case "network":
-        this.tabView.innerHTML = this.#renderNetworkTab(latest);
+        this.tabView.innerHTML = this.#renderNetworkTab(latest, state.metricsHistory);
         break;
       case "temperature":
         this.tabView.innerHTML = this.#renderTempTab(latest, state.metricsHistory, config);
@@ -109,6 +109,17 @@ export class PanelsView {
     return `<div class="progress-track"><div class="progress-fill ${level}" style="width:${Math.min(100, Math.max(0, pct))}%"></div></div>`;
   }
 
+  #computeNetRates(history) {
+    if (!Array.isArray(history) || history.length < 2) return { rxKbps: 0, txKbps: 0 };
+    const prev = history[history.length - 2];
+    const curr = history[history.length - 1];
+    const dt = Math.max(1, (Date.parse(curr.timestamp) - Date.parse(prev.timestamp)) / 1000);
+    const sum = (rec, key) => (rec?.metrics?.network || []).reduce((a, n) => a + (n[key] || 0), 0);
+    const rxKbps = Math.max(0, (sum(curr, "rx_bytes") - sum(prev, "rx_bytes")) / 1024 / dt);
+    const txKbps = Math.max(0, (sum(curr, "tx_bytes") - sum(prev, "tx_bytes")) / 1024 / dt);
+    return { rxKbps, txKbps };
+  }
+
   #renderStatusTab(record, state, config) {
     if (!record || !record.metrics) {
       return `<h2><span>System Status</span></h2><p class="subtitle">Waiting for metrics...</p>`;
@@ -118,6 +129,7 @@ export class PanelsView {
     const disk = (m.disk && m.disk[0]) || { mount: "/", usage_percent: 0, free_bytes: 0 };
     const netRx = (m.network || []).reduce((acc, n) => acc + (n.rx_bytes || 0), 0);
     const netTx = (m.network || []).reduce((acc, n) => acc + (n.tx_bytes || 0), 0);
+    const rates = this.#computeNetRates(state.metricsHistory);
     const tempC = m.temperature ? m.temperature.celsius : null;
     const lastFiveAlerts = (state.alerts || []).slice(-5).reverse();
     const latestPred = (state.predictions || [])[state.predictions.length - 1];
@@ -145,8 +157,8 @@ export class PanelsView {
         </div>
         <div class="metric-tile" data-metric="network">
           <div class="metric-label">Network I/O</div>
-          <div class="metric-value">${formatBytes(netRx)}</div>
-          <div class="metric-sub">TX ${formatBytes(netTx)}</div>
+          <div class="metric-value">${rates.rxKbps.toFixed(1)} KB/s</div>
+          <div class="metric-sub">Total RX ${formatBytes(netRx)} &middot; TX ${formatBytes(netTx)}</div>
         </div>
         <div class="metric-tile" data-metric="temperature">
           <div class="metric-label">Temperature</div>
@@ -241,10 +253,11 @@ export class PanelsView {
     `;
   }
 
-  #renderNetworkTab(record) {
+  #renderNetworkTab(record, history) {
     const nets = record?.metrics?.network || [];
+    const rates = this.#computeNetRates(history);
     return `
-      <h2><span>Network Interfaces</span><span class="subtitle">Live RX / TX counters</span></h2>
+      <h2><span>Network Interfaces</span><span class="subtitle">Live: ${rates.rxKbps.toFixed(1)} KB/s down &middot; ${rates.txKbps.toFixed(1)} KB/s up</span></h2>
       <div class="metrics-grid">
         ${nets.length === 0 ? `<div class="subtitle">No network interfaces reported.</div>` : nets.map((n) => `
           <div class="metric-tile" data-metric="network">
