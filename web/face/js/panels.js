@@ -127,26 +127,47 @@ export class PanelsView {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
     };
+    const setFill = (panel, pct) => {
+      const shaft = document.querySelector(`.obelisk[data-panel="${panel}"] .obelisk-shaft`);
+      if (shaft) {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        shaft.style.setProperty("--fill", `${clamped.toFixed(0)}%`);
+      }
+    };
 
     if (m) {
-      const diskPct = m.disk && m.disk[0] ? `${m.disk[0].usage_percent}%` : "--%";
-      const tempC = m.temperature && m.temperature.celsius !== null ? `${m.temperature.celsius}°C` : "VM";
+      const cpuPct = m.cpu?.usage_percent ?? 0;
+      const ramPct = m.memory?.usage_percent ?? 0;
+      const diskPct = m.disk && m.disk[0] ? m.disk[0].usage_percent : 0;
+      const tempC = m.temperature && m.temperature.celsius !== null ? m.temperature.celsius : null;
       const rates = this.#computeNetRates(state.metricsHistory);
-      setText("ob-stat-status", document.getElementById("mood-name")?.textContent || "Live");
-      setText("ob-stat-cpu", `${m.cpu?.usage_percent ?? "--"}%`);
-      setText("ob-stat-ram", `${m.memory?.usage_percent ?? "--"}%`);
-      setText("ob-stat-disk", diskPct);
+      const moodLabel = document.getElementById("mood-name")?.textContent || "Live";
+
+      setText("ob-stat-status", moodLabel);
+      setText("ob-stat-cpu", `${cpuPct}%`);
+      setText("ob-stat-ram", `${ramPct}%`);
+      setText("ob-stat-disk", `${diskPct}%`);
       setText("ob-stat-network", `${rates.rxKbps.toFixed(1)} KB/s`);
-      setText("ob-stat-temperature", tempC);
+      setText("ob-stat-temperature", tempC !== null ? `${tempC}°C` : "VM");
+
+      setFill("status", Math.max(cpuPct, ramPct, diskPct));
+      setFill("cpu", cpuPct);
+      setFill("ram", ramPct);
+      setFill("disk", diskPct);
+      setFill("network", Math.min(100, rates.rxKbps + rates.txKbps));
+      setFill("temperature", tempC !== null ? (tempC / 80) * 100 : ramPct);
     }
 
     const latestPred = (state.predictions || [])[state.predictions.length - 1];
-    setText("ob-stat-brain", latestPred?.status || "ok");
+    const predStatus = latestPred?.status || "ok";
+    setText("ob-stat-brain", predStatus);
+    setFill("brain", predStatus === "warning" || predStatus === "critical" ? 85 : 25);
 
     const secCount = (state.securityEvents || []).filter(
       (ev) => ev && ev.severity !== "info" && ev.severity !== "resolved"
     ).length;
     setText("ob-stat-danger", `${secCount}`);
+    setFill("danger", secCount > 0 ? Math.min(100, 35 + secCount * 20) : 0);
     const dangerBtn = document.querySelector('.obelisk[data-panel="danger"]');
     if (dangerBtn) dangerBtn.classList.toggle("has-alert", secCount > 0);
   }

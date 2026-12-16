@@ -129,87 +129,69 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(
-    180deg,
-    #080c18 0%,
-    #14192e 36%,
-    #2f2438 62%,
-    #6e4726 82%,
-    #a16e38 100%
-  );
+  /* Pixel-art stepped sky bands + crisp pixel stars */
+  background-color: #080c18;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' shape-rendering='crispEdges'%3E%3Crect width='160' height='14' fill='%23070b16'/%3E%3Crect y='14' width='160' height='14' fill='%230e1428'/%3E%3Crect y='28' width='160' height='14' fill='%231b1c36'/%3E%3Crect y='42' width='160' height='14' fill='%2333223b'/%3E%3Crect y='56' width='160' height='14' fill='%2359372a'/%3E%3Crect y='70' width='160' height='20' fill='%238c5a2b'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%23fff6cc'/%3E%3Crect x='36' y='18' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='54' y='9' width='1' height='1' fill='%23ffe699'/%3E%3Crect x='106' y='11' width='1' height='1' fill='%23fff6cc'/%3E%3Crect x='128' y='21' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='144' y='6' width='1' height='1' fill='%23ffe699'/%3E%3Crect x='22' y='29' width='1' height='1' fill='%23cbd5e1'/%3E%3Crect x='138' y='32' width='1' height='1' fill='%23cbd5e1'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 
-.desert-stars {
+.pixel-sun {
   position: absolute;
-  inset: 0 0 42% 0;
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 248, 220, 0.75), transparent),
-    radial-gradient(1px 1px at 26% 12%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(1.5px 1.5px at 41% 24%, rgba(255, 232, 160, 0.7), transparent),
-    radial-gradient(1px 1px at 58% 10%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(1.5px 1.5px at 74% 22%, rgba(255, 248, 220, 0.75), transparent),
-    radial-gradient(1px 1px at 88% 14%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(1px 1px at 33% 34%, rgba(255, 255, 255, 0.45), transparent),
-    radial-gradient(1px 1px at 67% 31%, rgba(255, 255, 255, 0.5), transparent);
-}
-
-.desert-celestial {
-  position: absolute;
-  top: 48px;
+  top: 46px;
   left: 50%;
   transform: translateX(-50%);
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 197, 66, 0.28) 0%, rgba(245, 197, 66, 0.08) 45%, transparent 72%);
-  filter: blur(2px);
+  width: 128px;
+  height: 128px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='5' y='1' width='6' height='14' fill='%23f5c542' fill-opacity='0.22'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23f5c542' fill-opacity='0.22'/%3E%3Crect x='1' y='5' width='14' height='6' fill='%23f5c542' fill-opacity='0.18'/%3E%3Crect x='6' y='4' width='4' height='8' fill='%23ffe57f' fill-opacity='0.38'/%3E%3Crect x='4' y='6' width='8' height='4' fill='%23ffe57f' fill-opacity='0.38'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 
-/* Layered Desert Sand Dunes */
+/* Pixel-Art Stepped Desert Sand Dunes */
 .dune {
   position: absolute;
-  left: -10%;
-  width: 120%;
-  border-radius: 50% 50% 0 0;
+  left: 0;
+  width: 100%;
+  image-rendering: pixelated;
+  background-size: 100% 100%;
 }
 
 .dune-back {
-  bottom: 92px;
-  height: 150px;
-  background: linear-gradient(180deg, #7c5228 0%, #563718 100%);
-  transform: translateX(-6%);
-  opacity: 0.85;
+  bottom: 72px;
+  height: 140px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V8h8V6h10V4h10V6h8v3h10v2h8V8h10v8z' fill='%236b4420'/%3E%3Cpath d='M0 16V10h12V8h14V7h12v3h14v2h12v4z' fill='%23593718'/%3E%3C/svg%3E");
 }
 
 .dune-mid {
-  bottom: 42px;
-  height: 140px;
-  background: linear-gradient(180deg, #966432 0%, #63401c 100%);
-  transform: translateX(7%);
+  bottom: 24px;
+  height: 135px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V10h10V8h12V6h12V4h12v2h10v3h8v7z' fill='%238c5a2b'/%3E%3Cpath d='M0 16V12h16v-2h18V8h14v3h16v5z' fill='%23744920'/%3E%3C/svg%3E");
 }
 
 .dune-front {
-  bottom: -48px;
-  height: 145px;
-  background: linear-gradient(180deg, #b0783d 0%, #6d4720 100%);
+  bottom: 0;
+  height: 110px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 16V6h12v2h14v2h14V8h12V6h12v10z' fill='%23b07537'/%3E%3Cpath d='M0 16V9h16v2h18v1h16V9h14v7z' fill='%238f5b25'/%3E%3C/svg%3E");
 }
 
-/* ---------------- 8 Obelisk Pillars Colonnade ---------------- */
+/* ---------------- 8 Monumental Obelisk Pillars Colonnade ---------------- */
 .obelisk-colonnade {
   position: relative;
   z-index: 4;
-  width: min(1240px, 98%);
+  width: min(1320px, 98%);
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 14px;
-  margin-top: 8px;
-  margin-bottom: -165px;
+  gap: 18px;
+  margin-top: 2px;
+  margin-bottom: -245px;
 }
 
 .obelisk-spacer {
-  width: 230px;
+  width: 245px;
   flex-shrink: 0;
 }
 
@@ -226,19 +208,19 @@ body {
   transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-/* Arc height progression: outer obelisks slightly taller, framing the center pyramid */
+/* Monumental height progression grounded in the desert sand */
 .obelisk[data-panel="status"],
-.obelisk[data-panel="danger"] { height: 295px; }
+.obelisk[data-panel="danger"] { height: 405px; }
 .obelisk[data-panel="cpu"],
-.obelisk[data-panel="brain"] { height: 265px; }
+.obelisk[data-panel="brain"] { height: 370px; }
 .obelisk[data-panel="ram"],
-.obelisk[data-panel="temperature"] { height: 240px; }
+.obelisk[data-panel="temperature"] { height: 340px; }
 .obelisk[data-panel="disk"],
-.obelisk[data-panel="network"] { height: 220px; }
+.obelisk[data-panel="network"] { height: 315px; }
 
 .obelisk:hover,
 .obelisk.active {
-  transform: translateY(-8px);
+  transform: translateY(-10px);
 }
 
 .obelisk-cap {
@@ -246,12 +228,12 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   margin-bottom: 6px;
   border-radius: 8px;
-  background: rgba(13, 17, 26, 0.88);
-  border: 1px solid rgba(245, 197, 66, 0.32);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  background: rgba(13, 17, 26, 0.9);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -259,16 +241,16 @@ body {
 .obelisk:hover .obelisk-cap,
 .obelisk.active .obelisk-cap {
   border-color: var(--accent);
-  box-shadow: 0 0 14px rgba(245, 197, 66, 0.38);
+  box-shadow: 0 0 16px rgba(245, 197, 66, 0.45);
 }
 
 .obelisk[data-panel="danger"].has-alert .obelisk-cap {
   border-color: var(--crit);
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
 }
 
 .obelisk-name {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -276,53 +258,85 @@ body {
 }
 
 .obelisk-stat {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-style: italic;
-  font-weight: 600;
+  font-weight: 700;
   color: #f8fafc;
 }
 
 .obelisk-tip {
-  width: 34px;
-  height: 24px;
+  width: 48px;
+  height: 32px;
   background: linear-gradient(135deg, #ffe57f 0%, #c99214 60%, #7a5005 100%);
   clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  transition: filter 0.3s ease;
 }
 
 .obelisk-shaft {
+  position: relative;
   flex: 1;
-  width: 44px;
+  width: 62px;
   background:
     repeating-linear-gradient(
       to bottom,
-      rgba(20, 14, 6, 0.14) 0px,
-      rgba(20, 14, 6, 0.14) 2px,
+      rgba(20, 14, 6, 0.16) 0px,
+      rgba(20, 14, 6, 0.16) 2px,
       transparent 2px,
-      transparent 24px
+      transparent 28px
     ),
-    linear-gradient(90deg, #e0c392 0%, #b9935a 55%, #7d5b2d 100%);
-  clip-path: polygon(11% 0%, 89% 0%, 100% 100%, 0% 100%);
+    linear-gradient(90deg, #d7b988 0%, #ae8852 55%, #735327 100%);
+  clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.28);
+}
+
+/* Golden Progress Glow rising up the Obelisk shaft based on --fill (0%..100%) */
+.obelisk-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fill, 0%);
+  background: linear-gradient(
+    to top,
+    rgba(245, 197, 66, 0.78) 0%,
+    rgba(255, 229, 127, 0.62) 65%,
+    rgba(255, 245, 180, 0.35) 100%
+  );
+  box-shadow: 0 -4px 16px rgba(245, 197, 66, 0.75);
+  transition: height 0.55s ease, background 0.4s ease;
+  pointer-events: none;
+}
+
+.obelisk[data-panel="danger"].has-alert .obelisk-fill {
+  background: linear-gradient(
+    to top,
+    rgba(239, 68, 68, 0.85) 0%,
+    rgba(248, 113, 113, 0.6) 100%
+  );
+  box-shadow: 0 -4px 18px rgba(239, 68, 68, 0.8);
 }
 
 .obelisk-glyphs {
+  position: relative;
+  z-index: 2;
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-size: 0.78rem;
-  letter-spacing: 4px;
-  color: rgba(45, 29, 10, 0.58);
+  font-size: 0.92rem;
+  letter-spacing: 5px;
+  color: rgba(40, 25, 8, 0.68);
   user-select: none;
 }
 
 .obelisk-base {
-  width: 58px;
-  height: 16px;
+  width: 82px;
+  height: 22px;
   background: linear-gradient(90deg, #9c7946 0%, #634822 100%);
-  border-top: 2px solid #d4af6a;
-  border-radius: 3px 3px 0 0;
+  border-top: 2px solid #e5c176;
+  border-radius: 4px 4px 0 0;
 }
 
 /* ---------------- Centered Pyramid Stage (Preserves Exact Pyramid) ---------------- */

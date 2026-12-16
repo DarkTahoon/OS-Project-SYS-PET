@@ -319,6 +319,8 @@ export class VoiceUI {
         }
         if (msg.command === "close") {
           this.#closeReportModal();
+          const drawerClose = document.getElementById("drawer-close-btn");
+          if (drawerClose) drawerClose.click();
           break;
         }
         if (msg.command === "minimize") {
