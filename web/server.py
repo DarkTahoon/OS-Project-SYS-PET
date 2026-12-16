@@ -6,6 +6,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,7 +32,7 @@ async def synthesize_human_audio(text: str) -> tuple[str, str] | None:
     if not text or edge_tts is None:
         return None
     try:
-        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE)
+        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE, rate="+12%")
         chunks = bytearray()
         async for part in comm.stream():
             if part.get("type") == "audio":
@@ -211,31 +212,20 @@ class VoskDirectSession:
             return []
 
         now = time.monotonic()
-        if self.recognizer.AcceptWaveform(pcm_s16le):
-            result = json.loads(self.recognizer.Result() or "{}")
-            text = (result.get("text") or "").strip().lower()
-            if not text or text == "[unk]":
-                if self.command_deadline and now > self.command_deadline:
-                    self.command_deadline = 0.0
-                    return [status_event("listening")]
-                return []
-            return self._route_text(text)
+        if not self.recognizer.AcceptWaveform(pcm_s16le):
+            if self.command_deadline and now > self.command_deadline:
+                self.command_deadline = 0.0
+                return [status_event("listening")]
+            return []
 
-        # While armed after wake word, check PartialResult for instant command response
-        if self.ptt_mode or (self.command_deadline > 0.0 and now <= self.command_deadline):
-            partial = json.loads(self.recognizer.PartialResult() or "{}")
-            ptext = (partial.get("partial") or "").replace("[unk]", "").strip().lower()
-            if ptext:
-                all_cmds = sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True)
-                for cmd in all_cmds:
-                    if cmd in ptext.split() or ptext.endswith(cmd):
-                        self.recognizer.Reset()
-                        return self._route_text(cmd)
-
-        if self.command_deadline and now > self.command_deadline:
-            self.command_deadline = 0.0
-            return [status_event("listening")]
-        return []
+        result = json.loads(self.recognizer.Result() or "{}")
+        text = (result.get("text") or "").strip().lower()
+        if not text or text == "[unk]":
+            if self.command_deadline and now > self.command_deadline:
+                self.command_deadline = 0.0
+                return [status_event("listening")]
+            return []
+        return self._route_text(text)
 
     def _route_text(self, text: str) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
@@ -267,12 +257,15 @@ class VoskDirectSession:
         if not cleaned:
             return events
 
-        # Extract known command if extra filler words exist
-        matched_cmd = cleaned
+        # Extract exact whole-word/phrase command only
+        matched_cmd = None
         for cmd in sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True):
-            if cmd in cleaned:
+            if re.search(rf"(?:^|\s){re.escape(cmd)}(?:\s|$)", cleaned):
                 matched_cmd = cmd
                 break
+
+        if matched_cmd is None:
+            return events
 
         self.command_deadline = 0.0
         print(f"[voice] routing command: '{matched_cmd}' (raw: '{text}')", flush=True)
