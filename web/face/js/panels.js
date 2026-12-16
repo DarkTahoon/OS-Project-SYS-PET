@@ -23,7 +23,8 @@ function escapeHtml(str) {
 }
 
 export class PanelsView {
-  constructor() {
+  constructor({ templeScene = null } = {}) {
+    this.templeScene = templeScene;
     this.tabView = document.getElementById("tab-view");
     this.drawer = document.getElementById("stats-drawer");
     this.drawerCloseBtn = document.getElementById("drawer-close-btn");
@@ -54,6 +55,7 @@ export class PanelsView {
 
   closeDrawer() {
     if (this.drawer) this.drawer.classList.add("hidden");
+    if (this.templeScene) this.templeScene.setActivePanel(null);
     for (const btn of document.querySelectorAll(".tab-btn")) {
       btn.classList.remove("active");
     }
@@ -67,6 +69,7 @@ export class PanelsView {
     const normalized = String(panelName || "status").toLowerCase();
     this.activePanel = valid.includes(normalized) ? normalized : "status";
 
+    if (this.templeScene) this.templeScene.setActivePanel(this.activePanel);
     for (const btn of document.querySelectorAll(".tab-btn")) {
       btn.classList.toggle("active", btn.dataset.panel === this.activePanel);
     }
@@ -123,15 +126,9 @@ export class PanelsView {
   #updateObeliskBadges(state) {
     const latest = state.metricsHistory[state.metricsHistory.length - 1];
     const m = latest?.metrics;
-    const setText = (id, text) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = text;
-    };
-    const setFill = (panel, pct) => {
-      const shaft = document.querySelector(`.obelisk[data-panel="${panel}"] .obelisk-shaft`);
-      if (shaft) {
-        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-        shaft.style.setProperty("--fill", `${clamped.toFixed(0)}%`);
+    const setOb = (panel, statText, fillPct, isAlert = false) => {
+      if (this.templeScene) {
+        this.templeScene.setObeliskState(panel, { statText, fillPct, isAlert });
       }
     };
 
@@ -143,33 +140,22 @@ export class PanelsView {
       const rates = this.#computeNetRates(state.metricsHistory);
       const moodLabel = document.getElementById("mood-name")?.textContent || "Live";
 
-      setText("ob-stat-status", moodLabel);
-      setText("ob-stat-cpu", `${cpuPct}%`);
-      setText("ob-stat-ram", `${ramPct}%`);
-      setText("ob-stat-disk", `${diskPct}%`);
-      setText("ob-stat-network", `${rates.rxKbps.toFixed(1)} KB/s`);
-      setText("ob-stat-temperature", tempC !== null ? `${tempC}°C` : "VM");
-
-      setFill("status", Math.max(cpuPct, ramPct, diskPct));
-      setFill("cpu", cpuPct);
-      setFill("ram", ramPct);
-      setFill("disk", diskPct);
-      setFill("network", Math.min(100, rates.rxKbps + rates.txKbps));
-      setFill("temperature", tempC !== null ? (tempC / 80) * 100 : ramPct);
+      setOb("status", moodLabel, Math.max(cpuPct, ramPct, diskPct));
+      setOb("cpu", `${cpuPct}%`, cpuPct);
+      setOb("ram", `${ramPct}%`, ramPct);
+      setOb("disk", `${diskPct}%`, diskPct);
+      setOb("network", `${rates.rxKbps.toFixed(1)} KB/s`, Math.min(100, rates.rxKbps + rates.txKbps));
+      setOb("temperature", tempC !== null ? `${tempC}°C` : "VM", tempC !== null ? (tempC / 80) * 100 : ramPct);
     }
 
     const latestPred = (state.predictions || [])[state.predictions.length - 1];
     const predStatus = latestPred?.status || "ok";
-    setText("ob-stat-brain", predStatus);
-    setFill("brain", predStatus === "warning" || predStatus === "critical" ? 85 : 25);
+    setOb("brain", predStatus, predStatus === "warning" || predStatus === "critical" ? 85 : 25);
 
     const secCount = (state.securityEvents || []).filter(
       (ev) => ev && ev.severity !== "info" && ev.severity !== "resolved"
     ).length;
-    setText("ob-stat-danger", `${secCount}`);
-    setFill("danger", secCount > 0 ? Math.min(100, 35 + secCount * 20) : 0);
-    const dangerBtn = document.querySelector('.obelisk[data-panel="danger"]');
-    if (dangerBtn) dangerBtn.classList.toggle("has-alert", secCount > 0);
+    setOb("danger", `${secCount}`, secCount > 0 ? Math.min(100, 35 + secCount * 20) : 0, secCount > 0);
   }
 
   #bindOverviewClicks() {

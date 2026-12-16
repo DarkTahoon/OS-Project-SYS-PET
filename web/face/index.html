@@ -20,78 +20,17 @@
     </div>
   </header>
 
-  <!-- Full-Viewport Egyptian Desert Sanctuary -->
+  <!-- Full-Viewport 3D Egyptian Desert Sanctuary -->
   <main class="desert-sanctuary">
-    <!-- Atmospheric Pixel-Art Desert Sky, Stars & Sand Dunes -->
-    <div class="desert-sky pixel-desert" aria-hidden="true">
+    <div class="desert-sky" aria-hidden="true">
       <div class="pixel-sun"></div>
-      <div class="dune dune-back"></div>
-      <div class="dune dune-mid"></div>
-      <div class="dune dune-front"></div>
     </div>
 
-    <!-- Temple Colonnade: 8 Monumental Clickable Egyptian Obelisks Behind the Pyramid -->
-    <nav class="obelisk-colonnade" aria-label="System Obelisks">
-      <button class="obelisk tab-btn" data-panel="status" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">Status</span><span class="obelisk-stat" id="ob-stat-status">--</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓂀 𓋹 𓊽</span></span>
-        <span class="obelisk-base"></span>
-      </button>
+    <!-- Three.js 3D Circular Obelisk Colonnade + Desert Terrain -->
+    <canvas id="temple-canvas" class="temple-canvas"></canvas>
+    <div id="obelisk-labels" class="obelisk-labels"></div>
 
-      <button class="obelisk tab-btn" data-panel="cpu" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">CPU</span><span class="obelisk-stat" id="ob-stat-cpu">--%</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓇳 𓏤 𓀀</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-
-      <button class="obelisk tab-btn" data-panel="ram" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">RAM</span><span class="obelisk-stat" id="ob-stat-ram">--%</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓎛 𓆼 𓏏</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-
-      <button class="obelisk tab-btn" data-panel="disk" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">Disk</span><span class="obelisk-stat" id="ob-stat-disk">--%</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓉐 𓐍 𓂓</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-
-      <div class="obelisk-spacer" aria-hidden="true"></div>
-
-      <button class="obelisk tab-btn" data-panel="network" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">Network</span><span class="obelisk-stat" id="ob-stat-network">--</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓈗 𓇋 𓈖</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-
-      <button class="obelisk tab-btn" data-panel="temperature" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">Temp</span><span class="obelisk-stat" id="ob-stat-temperature">--</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓊮 𓍿 𓏤</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-
-      <button class="obelisk tab-btn" data-panel="brain" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">Brain</span><span class="obelisk-stat" id="ob-stat-brain">--</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓁷 𓏤 𓆣</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-
-      <button class="obelisk tab-btn" data-panel="danger" type="button">
-        <span class="obelisk-cap"><span class="obelisk-name">Danger</span><span class="obelisk-stat" id="ob-stat-danger">0</span></span>
-        <span class="obelisk-tip"></span>
-        <span class="obelisk-shaft"><span class="obelisk-fill"></span><span class="obelisk-glyphs">𓌅 𓂝 𓅓</span></span>
-        <span class="obelisk-base"></span>
-      </button>
-    </nav>
-
-    <!-- Centered 3D Pyramid (Exact Model + Animations + Thought Bubble) -->
+    <!-- Centered 3D Pyramid Boss (Exact Model + Animations + Thought Bubble) -->
     <section class="center-pyramid-wrap">
       <div id="pyramid-stage" class="pyramid-stage desert-stage" data-mood="happy">
         <div class="pyramid-aura ring-1" aria-hidden="true"></div>

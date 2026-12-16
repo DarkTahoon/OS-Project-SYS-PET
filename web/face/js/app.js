@@ -4,6 +4,7 @@ import { PyramidView } from "./pyramid-view.js";
 import { DataClient } from "./data-client.js";
 import { PanelsView } from "./panels.js";
 import { VoiceUI } from "./voice-ui.js";
+import { Temple3DScene } from "./temple-3d.js";
 
 async function bootstrap() {
   const config = await loadRuntimeConfig();
@@ -15,7 +16,16 @@ async function bootstrap() {
   const hostEl = document.getElementById("host-name");
   const updatedEl = document.getElementById("last-updated");
 
-  const panelsView = new PanelsView();
+  let panelsView = null;
+  const templeScene = new Temple3DScene({
+    canvas: document.getElementById("temple-canvas"),
+    labelsContainer: document.getElementById("obelisk-labels"),
+    onSelectPanel: (panel) => {
+      if (panelsView) panelsView.focusPanel(panel);
+    }
+  });
+
+  panelsView = new PanelsView({ templeScene });
   const pyramidView = new PyramidView({
     onSelectManualMood: (key) => {
       manualMoodKey = key;
