@@ -6,7 +6,6 @@ import asyncio
 import base64
 import json
 import os
-import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +31,7 @@ async def synthesize_human_audio(text: str) -> tuple[str, str] | None:
     if not text or edge_tts is None:
         return None
     try:
-        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE, rate="+12%")
+        comm = edge_tts.Communicate(text, HUMAN_MALE_VOICE)
         chunks = bytearray()
         async for part in comm.stream():
             if part.get("type") == "audio":
@@ -190,8 +189,6 @@ class VoskDirectSession:
         self.vosk_path = Path(os.environ.get("SYSPET_VOSK_MODEL_PATH", ""))
         self.command_timeout = float(os.environ.get("SYSPET_COMMAND_TIMEOUT_SECONDS", "8"))
         self.command_deadline = 0.0
-        self._pending_cmd: str | None = None
-        self._pending_since: float = 0.0
         self.model = None
         self.recognizer = None
 
@@ -205,17 +202,9 @@ class VoskDirectSession:
             self.model = Model(str(self.vosk_path))
             self.recognizer = KaldiRecognizer(self.model, 16000, grammar)
             self.command_deadline = 0.0
-            self._pending_cmd = None
-            self._pending_since = 0.0
             return [status_event("listening")]
         except Exception as exc:
             return [error_event(f"Could not start Vosk recognizer: {exc}")]
-
-    def _match_whole_command(self, text: str) -> str | None:
-        for cmd in sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True):
-            if re.search(rf"(?:^|\s){re.escape(cmd)}(?:\s|$)", text):
-                return cmd
-        return None
 
     def feed_audio(self, pcm_s16le: bytes) -> list[dict[str, Any]]:
         if self.recognizer is None:
@@ -223,7 +212,6 @@ class VoskDirectSession:
 
         now = time.monotonic()
         if self.recognizer.AcceptWaveform(pcm_s16le):
-            self._pending_cmd = None
             result = json.loads(self.recognizer.Result() or "{}")
             text = (result.get("text") or "").strip().lower()
             if not text or text == "[unk]":
@@ -233,29 +221,19 @@ class VoskDirectSession:
                 return []
             return self._route_text(text)
 
-        # Middle ground: require whole-word match in PartialResult to remain stable for 0.35s
+        # While armed after wake word, check PartialResult for instant command response
         if self.ptt_mode or (self.command_deadline > 0.0 and now <= self.command_deadline):
             partial = json.loads(self.recognizer.PartialResult() or "{}")
             ptext = (partial.get("partial") or "").replace("[unk]", "").strip().lower()
-            matched = self._match_whole_command(ptext) if ptext else None
-            if matched:
-                if matched != self._pending_cmd:
-                    self._pending_cmd = matched
-                    self._pending_since = now
-                elif (now - self._pending_since) >= 0.35:
-                    self._pending_cmd = None
-                    self.recognizer.Reset()
-                    return self._route_text(matched)
-            else:
-                self._pending_cmd = None
+            if ptext:
+                all_cmds = sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True)
+                for cmd in all_cmds:
+                    if cmd in ptext.split() or ptext.endswith(cmd):
+                        self.recognizer.Reset()
+                        return self._route_text(cmd)
 
         if self.command_deadline and now > self.command_deadline:
-            pending = self._pending_cmd
-            self._pending_cmd = None
             self.command_deadline = 0.0
-            if pending:
-                self.recognizer.Reset()
-                return self._route_text(pending)
             return [status_event("listening")]
         return []
 
@@ -289,15 +267,12 @@ class VoskDirectSession:
         if not cleaned:
             return events
 
-        # Extract exact whole-word/phrase command only
-        matched_cmd = None
+        # Extract known command if extra filler words exist
+        matched_cmd = cleaned
         for cmd in sorted(list(COMMANDS) + list(EXTRA_COMMANDS), key=len, reverse=True):
-            if re.search(rf"(?:^|\s){re.escape(cmd)}(?:\s|$)", cleaned):
+            if cmd in cleaned:
                 matched_cmd = cmd
                 break
-
-        if matched_cmd is None:
-            return events
 
         self.command_deadline = 0.0
         print(f"[voice] routing command: '{matched_cmd}' (raw: '{text}')", flush=True)
