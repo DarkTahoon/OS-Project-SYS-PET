@@ -263,7 +263,7 @@ export class Temple3DScene {
         metalness: 0.06,
         flatShading: true
       });
-      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.72, 0.8, 4), baseMat);
+      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.94, 0.8, 4), baseMat);
       baseMesh.rotation.y = Math.PI / 4;
       baseMesh.position.y = 0.4;
       baseMesh.castShadow = true;
@@ -299,7 +299,7 @@ export class Temple3DScene {
           );
       };
 
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.41, 3.65, 4), shaftMat);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.54, 3.65, 4), shaftMat);
       shaft.rotation.y = Math.PI / 4;
       shaft.position.y = 2.625;
       shaft.castShadow = true;
@@ -316,7 +316,7 @@ export class Temple3DScene {
         metalness: 0.8,
         flatShading: true
       });
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.56, 4), tipMat);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.56, 4), tipMat);
       tip.rotation.y = Math.PI / 4;
       tip.position.y = 4.73;
       tip.castShadow = true;

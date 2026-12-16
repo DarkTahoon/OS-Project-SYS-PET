@@ -229,7 +229,7 @@ body {
   position: absolute;
   left: 50%;
   top: 56%;
-  transform: translate(-50%, calc(-100% + 42px));
+  transform: translate(-50%, calc(-100% + 52px));
   z-index: 6;
   display: flex;
   justify-content: center;
