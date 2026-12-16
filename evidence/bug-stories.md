@@ -74,6 +74,42 @@ review rather than presented as a captured runtime failure.
 - **Fix:** Switched `web/Dockerfile` base image from `python:3.12-slim` to `python:3.11-slim`. See commit `731be83`.
 - **Verification evidence:** Observed in `docker compose up --build` terminal output.
 
+## 8. `NameError: name 're' is not defined` in `web/server.py`
+
+- **Component:** VOICE / Web Server (`web/server.py`)
+- **Owner:** Omar
+- **Error / observation:** Sending voice commands over `/api/v1/voice` raised `NameError: name 're' is not defined` inside `_match_whole_command` and closed the WebSocket.
+- **Root cause:** A rollback/merge of `web/server.py` omitted `import re` at the top of the file.
+- **Fix:** Restored `import re` and wrapped WebSocket binary frame handling in error isolation.
+- **Verification evidence:** Observed in browser console / server logs and verified voice command routing after fix.
+
+## 9. Guard Dog flagging SysPet's own port `8080` as a security alert
+
+- **Component:** GUARD DOG (`guard/guarddog/monitor.sh`)
+- **Owner:** Omar & Ziad
+- **Error / observation:** Every run of the stack immediately triggered `Scared` / `Worried` mood because `8080` (SysPet's own web server) appeared as a newly opened listening port.
+- **Root cause:** `monitor.sh` treated all listening TCP ports not in the initial baseline equally, including the application's own `PORT=8080`.
+- **Fix:** Added port `8080` to the trusted listening-port allowlist so SysPet's own web port does not raise false alerts while other unexpected ports still trigger alerts.
+- **Verification evidence:** Verified `DANGER: 0` in live dashboard when only port `8080` is listening.
+
+## 10. Middle contact-shadow smudge & dais clipping on the 3D Pyramid
+
+- **Component:** FACE (`web/face/css/pyramid.css`, `web/face/css/main.css`, `web/face/js/temple-3d.js`)
+- **Owner:** Omar
+- **Error / observation:** The CSS 3D pyramid appeared to clip through the front of the 3D dais, `Tired` mood overrode the sandstone look with flat muddy brown, and a dark horizontal smudge appeared across the middle of the pyramid's front face.
+- **Root cause:** `.center-pyramid-wrap` (`translate(-50%, -78%)`) positioned the pyramid base below `daisAnchor`, mood rules overwrote the sandstone gradients, and `.pyramid-stage::after` painted after `.pyramid` in stacking order, drawing the floor shadow on top of the front face.
+- **Fix:** Unified all 7 moods with carved sandstone + golden capstone textures, aligned `.center-pyramid-wrap` flush onto the dais (`calc(-100% + 52px)`), moved the contact shadow to `.pyramid-stage::before` (`z-index: 1`) behind `.pyramid` (`z-index: 2`), and added an invisible Three.js `shadowProxy` for real directional shadows.
+- **Verification evidence:** Verified in browser screenshots across `Happy`, `Hungry`, and `Sleeping` moods.
+
+## 11. Cached `report.css` hiding translucent styling inside `#report-frame`
+
+- **Component:** FACE (`web/face/report.html`, `web/face/css/report.css`, `web/face/index.html`)
+- **Owner:** Omar
+- **Error / observation:** After updating `report.css` to transparent bronze glass, the 1-Hour Report modal still rendered the old opaque dark-blue stylesheet inside the `<iframe>`.
+- **Root cause:** The browser cached `css/report.css` (and the iframe lacked `allowtransparency="true"` / `html` transparent background).
+- **Fix:** Added `allowtransparency="true"` on `#report-frame`, cache-buster `?v=final1` on `report.css`, and `html, body { background: transparent !important; }`.
+- **Verification evidence:** Code-path verified; requires container rebuild (`docker compose up --build`) and hard refresh (`Ctrl+Shift+R`).
+
 ## 6. Windows CRLF line endings breaking `set -euo pipefail` in Linux containers
 
 - **Component:** Docker / SENSES & GUARD DOG (`collector/senses/collect.sh`, `guard/guarddog/monitor.sh`)
@@ -93,3 +129,39 @@ review rather than presented as a captured runtime failure.
 - **Root cause:** On Windows Docker Desktop, `/var/log/auth.log` does not exist on the host, so Docker mounts an empty directory at `/var/log/auth.log`. `[[ -r "$AUTH_LOG_PATH" ]]` returned true for a directory, causing `wc -c < "$auth_file"` to fail.
 - **Fix:** Updated `guard/guarddog/monitor.sh` to check `[[ -f "$AUTH_LOG_PATH" && -r "$AUTH_LOG_PATH" ]]` so directories are skipped cleanly.
 - **Verification evidence:** Observed in `docker compose up --build` terminal output.
+
+## 8. `NameError: name 're' is not defined` in `web/server.py`
+
+- **Component:** VOICE / Web Server (`web/server.py`)
+- **Owner:** Omar
+- **Error / observation:** Sending voice commands over `/api/v1/voice` raised `NameError: name 're' is not defined` inside `_match_whole_command` and closed the WebSocket.
+- **Root cause:** A rollback/merge of `web/server.py` omitted `import re` at the top of the file.
+- **Fix:** Restored `import re` and wrapped WebSocket binary frame handling in error isolation.
+- **Verification evidence:** Observed in browser console / server logs and verified voice command routing after fix.
+
+## 9. Guard Dog flagging SysPet's own port `8080` as a security alert
+
+- **Component:** GUARD DOG (`guard/guarddog/monitor.sh`)
+- **Owner:** Omar & Ziad
+- **Error / observation:** Every run of the stack immediately triggered `Scared` / `Worried` mood because `8080` (SysPet's own web server) appeared as a newly opened listening port.
+- **Root cause:** `monitor.sh` treated all listening TCP ports not in the initial baseline equally, including the application's own `PORT=8080`.
+- **Fix:** Added port `8080` to the trusted listening-port allowlist so SysPet's own web port does not raise false alerts while other unexpected ports still trigger alerts.
+- **Verification evidence:** Verified `DANGER: 0` in live dashboard when only port `8080` is listening.
+
+## 10. Middle contact-shadow smudge & dais clipping on the 3D Pyramid
+
+- **Component:** FACE (`web/face/css/pyramid.css`, `web/face/css/main.css`, `web/face/js/temple-3d.js`)
+- **Owner:** Omar
+- **Error / observation:** The CSS 3D pyramid appeared to clip through the front of the 3D dais, `Tired` mood overrode the sandstone look with flat muddy brown, and a dark horizontal smudge appeared across the middle of the pyramid's front face.
+- **Root cause:** `.center-pyramid-wrap` (`translate(-50%, -78%)`) positioned the pyramid base below `daisAnchor`, mood rules overwrote the sandstone gradients, and `.pyramid-stage::after` painted after `.pyramid` in stacking order, drawing the floor shadow on top of the front face.
+- **Fix:** Unified all 7 moods with carved sandstone + golden capstone textures, aligned `.center-pyramid-wrap` flush onto the dais (`calc(-100% + 52px)`), moved the contact shadow to `.pyramid-stage::before` (`z-index: 1`) behind `.pyramid` (`z-index: 2`), and added an invisible Three.js `shadowProxy` for real directional shadows.
+- **Verification evidence:** Verified in browser screenshots across `Happy`, `Hungry`, and `Sleeping` moods.
+
+## 11. Cached `report.css` hiding translucent styling inside `#report-frame`
+
+- **Component:** FACE (`web/face/report.html`, `web/face/css/report.css`, `web/face/index.html`)
+- **Owner:** Omar
+- **Error / observation:** After updating `report.css` to transparent bronze glass, the 1-Hour Report modal still rendered the old opaque dark-blue stylesheet inside the `<iframe>`.
+- **Root cause:** The browser cached `css/report.css` (and the iframe lacked `allowtransparency="true"` / `html` transparent background).
+- **Fix:** Added `allowtransparency="true"` on `#report-frame`, cache-buster `?v=final1` on `report.css`, and `html, body { background: transparent !important; }`.
+- **Verification evidence:** Code-path verified; requires container rebuild (`docker compose up --build`) and hard refresh (`Ctrl+Shift+R`).

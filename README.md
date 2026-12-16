@@ -42,7 +42,7 @@ The web dashboard will be available at `http://localhost:8080`.
 
 ### Voice Commands (Wake Word: `Ram-Sys` / `Ramses`)
 Say **"Ramses"** (plays a rising wake **ding**), then say any command (plays a distinct confirmation **chime** and opens the view):
-- `status`, `cpu`, `ram`, `disk`, `network`, `temperature`, `brain`, `danger`, `report`, `minimize`, `close` (closes the report modal when open).
+- `status`, `cpu`, `ram`, `disk`, `network`, `temperature`, `brain`, `danger`, `report`, `minimize`, `enlarge`, `close` (closes the report modal or active obelisk drawer when open).
 
 ---
 

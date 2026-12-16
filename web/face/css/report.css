@@ -1,7 +1,8 @@
+html,
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: transparent;
+  background: transparent !important;
   color: #fdf6e7;
   padding: 20px;
 }

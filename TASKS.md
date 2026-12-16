@@ -26,7 +26,8 @@
   - Non-root `web/Dockerfile` (`python:3.12-slim` + `espeak-ng`, UID `10001`, port `8080`) and root `docker-compose.yml` (`collector`, `guard`, `brain`, `web` sharing `syspet_data` volume).
   - Shared JSON schemas (`shared/schemas/*.json`), `README.md`, `ARCHITECTURE.md`, `DESIGN.md`, `INTEGRATION.md`, `CHANGELOG.md`, `AI_LOG.md`, `evidence/` templates, and `tests/face-moods.test.mjs` (passing).
 
-## Final Handoff
-1. Open/merge the Pull Request `face` -> `main` on GitHub.
-2. Run `docker compose up --build` on a Linux/WSL2/Docker Desktop host and open `http://localhost:8080`.
-3. Capture live `evidence/stress-diary/` screenshots (with username & hostname visible) and `evidence/bug-stories.md` during your machine runs.
+## Final Handoff (Final Version 1)
+1. Saved as branch `final-version-1` (matching `face`), with fallback branches `face-daytime-fallback` and `face-temple-v2-fallback` preserved on GitHub.
+2. Open/merge the Pull Request `face` -> `main` on GitHub when ready.
+3. Run `docker compose up --build` (or `powershell -ExecutionPolicy Bypass -File .\start-syspet.ps1` on Windows) and hard-refresh `http://localhost:8080`.
+4. Next phase: walkthrough & explanation of each component, followed by TA live-modification readiness.
