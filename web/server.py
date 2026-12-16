@@ -21,6 +21,9 @@ PORT = int(os.environ.get("PORT", "8080"))
 VOICE_FOCUS_STATE: dict[str, Any] = {"seq": 0, "panel": "status", "action": "restore"}
 HUMAN_MALE_VOICE = os.environ.get("SYSPET_TTS_VOICE", "en-US-AndrewNeural")
 EXTRA_COMMANDS = ("report", "minimize", "close")
+HOST_METRICS_BUFFER: list[dict[str, Any]] = []
+HOST_METRICS_LAST_TS: float = 0.0
+SSE_QUEUES: set[asyncio.Queue[str]] = set()
 
 
 async def synthesize_human_audio(text: str) -> tuple[str, str] | None:
@@ -101,8 +104,14 @@ def load_thresholds() -> dict[str, Any]:
     return defaults
 
 
+def get_active_metrics(limit: int = 50) -> list[dict[str, Any]]:
+    if HOST_METRICS_BUFFER and (time.time() - HOST_METRICS_LAST_TS) < 20.0:
+        return HOST_METRICS_BUFFER[-limit:] if limit > 0 else list(HOST_METRICS_BUFFER)
+    return read_jsonl("metrics.jsonl", limit)
+
+
 def build_voice_snapshot() -> dict[str, Any]:
-    metrics_list = read_jsonl("metrics.jsonl", 1)
+    metrics_list = get_active_metrics(1)
     sec_list = read_jsonl("security-events.jsonl", 20)
     pred_list = read_jsonl("predictions.jsonl", 1)
     active_sec = [e for e in sec_list if e.get("severity") not in ("info", "resolved")]
@@ -335,7 +344,7 @@ async def handle_config(_: web.Request) -> web.Response:
 async def handle_metrics(request: web.Request) -> web.Response:
     if request.query.get("window") == "1h":
         cutoff = datetime.now(timezone.utc).timestamp() - 3600
-        records = read_jsonl("metrics.jsonl", 720)
+        records = get_active_metrics(720)
         filtered = []
         for rec in records:
             try:
@@ -346,7 +355,25 @@ async def handle_metrics(request: web.Request) -> web.Response:
                 continue
         return web.json_response(filtered)
     limit = int(request.query.get("limit", "30"))
-    return web.json_response(read_jsonl("metrics.jsonl", limit))
+    return web.json_response(get_active_metrics(limit))
+
+
+async def handle_post_host_metrics(request: web.Request) -> web.Response:
+    global HOST_METRICS_LAST_TS
+    try:
+        record = await request.json()
+    except Exception:
+        return web.json_response({"error": "invalid json"}, status=400)
+    if not isinstance(record, dict) or record.get("type") != "metrics":
+        return web.json_response({"error": "expected metrics record"}, status=400)
+    HOST_METRICS_BUFFER.append(record)
+    if len(HOST_METRICS_BUFFER) > 720:
+        del HOST_METRICS_BUFFER[:-720]
+    HOST_METRICS_LAST_TS = time.time()
+    line = json.dumps(record)
+    for q in list(SSE_QUEUES):
+        q.put_nowait(line)
+    return web.json_response({"ok": True})
 
 
 async def handle_alerts(request: web.Request) -> web.Response:
@@ -373,6 +400,9 @@ async def handle_events(request: web.Request) -> web.StreamResponse:
     await response.prepare(request)
     await response.write(b": connected\n\n")
 
+    queue: asyncio.Queue[str] = asyncio.Queue()
+    SSE_QUEUES.add(queue)
+
     offsets: dict[str, int] = {}
     files = ("metrics.jsonl", "alerts.jsonl", "predictions.jsonl", "security-events.jsonl")
     for fname in files:
@@ -381,7 +411,13 @@ async def handle_events(request: web.Request) -> web.StreamResponse:
 
     try:
         while True:
+            while not queue.empty():
+                item = queue.get_nowait()
+                await response.write(f"data: {item}\n\n".encode("utf-8"))
+
             for fname in files:
+                if fname == "metrics.jsonl" and (time.time() - HOST_METRICS_LAST_TS) < 20.0:
+                    continue
                 fpath = DATA_DIR / fname
                 if not fpath.is_file():
                     continue
@@ -397,9 +433,11 @@ async def handle_events(request: web.Request) -> web.StreamResponse:
                         line = line.strip()
                         if line:
                             await response.write(f"data: {line}\n\n".encode("utf-8"))
-            await asyncio.sleep(2)
+            await asyncio.sleep(1)
     except (asyncio.CancelledError, ConnectionResetError):
         pass
+    finally:
+        SSE_QUEUES.discard(queue)
     return response
 
 
@@ -471,6 +509,7 @@ def create_app() -> web.Application:
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/v1/config", handle_config)
     app.router.add_get("/api/v1/metrics", handle_metrics)
+    app.router.add_post("/api/v1/host-metrics", handle_post_host_metrics)
     app.router.add_get("/api/v1/alerts", handle_alerts)
     app.router.add_get("/api/v1/predictions", handle_predictions)
     app.router.add_get("/api/v1/security-events", handle_security)
