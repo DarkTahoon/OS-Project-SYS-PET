@@ -121,16 +121,32 @@ class VoskDirectSession:
     def feed_audio(self, pcm_s16le: bytes) -> list[dict[str, Any]]:
         if self.recognizer is None:
             return []
-        if not self.recognizer.AcceptWaveform(pcm_s16le):
-            return []
-        result = json.loads(self.recognizer.Result() or "{}")
-        text = (result.get("text") or "").strip().lower()
-        if not text or text == "[unk]":
-            if self.command_deadline and time.monotonic() > self.command_deadline:
-                self.command_deadline = 0.0
-                return [status_event("listening")]
-            return []
-        return self._route_text(text)
+
+        now = time.monotonic()
+        if self.recognizer.AcceptWaveform(pcm_s16le):
+            result = json.loads(self.recognizer.Result() or "{}")
+            text = (result.get("text") or "").strip().lower()
+            if not text or text == "[unk]":
+                if self.command_deadline and now > self.command_deadline:
+                    self.command_deadline = 0.0
+                    return [status_event("listening")]
+                return []
+            return self._route_text(text)
+
+        # While armed after wake word, check PartialResult for instant command response
+        if self.ptt_mode or (self.command_deadline > 0.0 and now <= self.command_deadline):
+            partial = json.loads(self.recognizer.PartialResult() or "{}")
+            ptext = (partial.get("partial") or "").replace("[unk]", "").strip().lower()
+            if ptext:
+                for cmd in sorted(COMMANDS, key=len, reverse=True):
+                    if cmd in ptext.split() or ptext.endswith(cmd):
+                        self.recognizer.Reset()
+                        return self._route_text(cmd)
+
+        if self.command_deadline and now > self.command_deadline:
+            self.command_deadline = 0.0
+            return [status_event("listening")]
+        return []
 
     def _route_text(self, text: str) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
@@ -162,8 +178,21 @@ class VoskDirectSession:
         if not cleaned:
             return events
 
+        # Extract known command if extra filler words exist
+        matched_cmd = cleaned
+        for cmd in sorted(COMMANDS, key=len, reverse=True):
+            if cmd in cleaned:
+                matched_cmd = cmd
+                break
+
         self.command_deadline = 0.0
-        routed = route_transcript_events(cleaned, build_voice_snapshot())
+        wake_prefix = os.environ.get("SYSPET_WAKE_WORD", "Ram-Sys")
+        print(f"[voice] routing command: '{matched_cmd}' (raw: '{text}')", flush=True)
+        routed = route_transcript_events(
+            f"{wake_prefix} {matched_cmd}",
+            build_voice_snapshot(),
+            wake_word=wake_prefix,
+        )
         for ev in routed:
             if ev.get("type") == "voice.response" and synthesize_wav is not None:
                 try:
