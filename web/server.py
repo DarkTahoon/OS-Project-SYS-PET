@@ -18,6 +18,7 @@ FACE_DIR = Path(__file__).resolve().parent / "face"
 DATA_DIR = Path(os.environ.get("SYSPET_DATA_DIR", ROOT_DIR / "data"))
 THRESHOLDS_FILE = Path(os.environ.get("SYSPET_THRESHOLDS_FILE", ROOT_DIR / "shared" / "config" / "thresholds.json"))
 PORT = int(os.environ.get("PORT", "8080"))
+VOICE_FOCUS_STATE: dict[str, Any] = {"last_command_ts": 0.0, "panel": "status"}
 
 try:
     from voice.audio_pipeline import COMMANDS, LocalVoicePipeline  # type: ignore
@@ -330,6 +331,9 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
             elif msg.type == WSMsgType.BINARY:
                 events = await asyncio.to_thread(pipeline.feed_audio, msg.data)
                 for ev in events:
+                    if ev.get("type") == "voice.command_recognized":
+                        VOICE_FOCUS_STATE["last_command_ts"] = time.time()
+                        VOICE_FOCUS_STATE["panel"] = ev.get("command", "status")
                     await ws.send_json(ev)
             elif msg.type == WSMsgType.ERROR:
                 break
@@ -337,6 +341,10 @@ async def handle_voice_ws(request: web.Request) -> web.WebSocketResponse:
         await asyncio.to_thread(pipeline.stop)
         await ws.close()
     return ws
+
+
+async def handle_voice_focus(_: web.Request) -> web.Response:
+    return web.json_response(VOICE_FOCUS_STATE)
 
 
 async def handle_index(_: web.Request) -> web.FileResponse:
@@ -353,6 +361,7 @@ def create_app() -> web.Application:
     app.router.add_get("/api/v1/security-events", handle_security)
     app.router.add_get("/api/v1/events", handle_events)
     app.router.add_get("/api/v1/voice", handle_voice_ws)
+    app.router.add_get("/api/v1/voice-focus", handle_voice_focus)
     app.router.add_static("/", FACE_DIR, show_index=False)
     return app
 

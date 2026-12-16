@@ -323,7 +323,10 @@ export class VoiceUI {
       }
       case "voice.command_unrecognized":
         this.cmdEl.textContent = msg.command_text || "Unrecognized";
-        if (msg.response_text) this.spokenEl.textContent = msg.response_text;
+        if (msg.response_text) {
+          this.spokenEl.textContent = msg.response_text;
+          this.#speakHumanized(msg.response_text, null);
+        }
         break;
       case "voice.response":
         this.#setStatus("speaking", "Speaking response...");
@@ -368,15 +371,21 @@ export class VoiceUI {
     if (text && "speechSynthesis" in window) {
       const voices = window.speechSynthesis.getVoices();
       if (voices.length > 0) {
+        const isFemale = (v) => /(aria|jenny|zira|hazel|susan|libby|sonia|natasha|female|samantha|victoria|karen|moira)/i.test(v.name);
+        const isMale = (v) => /(guy|ryan|george|christopher|eric|steffan|andrew|brian|mark|david|daniel|alex|male)/i.test(v.name);
+        const enVoices = voices.filter((v) => /en/i.test(v.lang));
         const preferred =
-          voices.find((v) => /en/i.test(v.lang) && /(natural|online|google|aria|jenny|guy|zira)/i.test(v.name)) ||
-          voices.find((v) => /en/i.test(v.lang)) ||
+          enVoices.find((v) => isMale(v) && /(natural|online|google)/i.test(v.name)) ||
+          enVoices.find((v) => isMale(v)) ||
+          enVoices.find((v) => !isFemale(v) && /(natural|online|google)/i.test(v.name)) ||
+          enVoices.find((v) => !isFemale(v)) ||
+          enVoices[0] ||
           voices[0];
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.voice = preferred;
-        utter.rate = 1.02;
-        utter.pitch = 1.04;
+        utter.rate = 1.0;
+        utter.pitch = 0.92;
         utter.onend = () => {
           if (this.enabled) this.#setStatus("listening", "Listening");
         };
